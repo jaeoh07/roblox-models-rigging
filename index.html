@@ -505,7 +505,7 @@ footer .fnote { margin: 10px 0 0; color: #7d92ab; }
           <circle cx="40" cy="234" r="11" fill="#f0b657"></circle>
           <text x="40" y="238" text-anchor="middle" font-size="12" font-weight="700" fill="#3a2a06">5</text>
           <text x="60" y="238" font-size="14" font-weight="800" fill="#0c1a2b">포즈 렌더 검수</text>
-          <text x="32" y="266" font-size="11.5" fill="#7a5a15">정면·측면 이미지 2장</text>
+          <text x="32" y="266" font-size="11.5" fill="#7a5a15">정면·측면 등 2~4장</text>
           <text x="32" y="284" font-size="11.5" fill="#7a5a15">어색한 관절만 짚기</text>
           <text x="32" y="302" font-size="11" font-weight="700" fill="#94600a">사람이 하는 일</text>
         </g>
@@ -578,7 +578,7 @@ footer .fnote { margin: 10px 0 0; color: #7d92ab; }
         <g>
           <rect x="8" y="430" width="344" height="88" rx="12" fill="#fff8ec" stroke="#f0b657"></rect>
           <text x="24" y="456" font-size="13" font-weight="800" fill="#0c1a2b">5 · 포즈 렌더 검수</text>
-          <text x="24" y="478" font-size="11.5" fill="#7a5a15">정면·측면 이미지 2장을 보고 짚기</text>
+          <text x="24" y="478" font-size="11.5" fill="#7a5a15">정면·측면 등 2~4장을 보고 짚기</text>
           <text x="24" y="500" font-size="11" font-weight="700" fill="#94600a">사람이 하는 일</text>
         </g>
         <line x1="180" y1="518" x2="180" y2="532" stroke="#9fb3c8" stroke-width="2" marker-end="url(#ard)"></line>
@@ -957,8 +957,8 @@ blender --background --python rig/rig_batch.py -- --spec rig_spec.json --models 
           <h4>4. 포즈 테스트 렌더 — 사람이 보는 유일한 화면</h4>
           <ol>
             <li>관절을 <code>bend_deg</code>(기본 15도)만큼 구부리고, 종류별로 다른 동작(꼬리 흔들기·다리 들기·턱 벌리기)을 넣습니다.</li>
-            <li>512px 정면·측면 이미지 2장을 <code>out/&lt;모델&gt;_pose_*.png</code>로 저장합니다.</li>
-            <li>사람은 이 2장을 보고 어색한 곳만 말합니다. 고치는 건 ⑤ 검수·수정 세션에서 값만 바꿔 다시 실행합니다.</li>
+            <li>512px 정면·측면 등 2~4장을 <code>out/&lt;모델&gt;_pose_*.png</code>로 저장합니다.</li>
+            <li>사람은 이 이미지들을 보고 어색한 곳만 말합니다. 고치는 건 ⑤ 검수·수정 세션에서 값만 바꿔 다시 실행합니다.</li>
           </ol>
 
           <h4>5. FBX 내보내기 — 규칙 4개는 spec에 고정</h4>
