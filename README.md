@@ -3,6 +3,7 @@
 Meshy로 만든 수중 펫 GLB 62종을 Three.js로 직접 렌더링하고, 메시 구조(파츠 수·비율·폴리곤)를 분석해 **리깅 필요도를 3단계로 분류**한 정적 카탈로그입니다.
 
 - 사이트: https://jaeoh07.github.io/roblox-models-rigging/
+- 저장소: https://github.com/jaeoh07/roblox-models-rigging (Pages는 `gh-pages` 브랜치에서 배포)
 - 대상: 드라이브 원본 76개 → SHA256 중복 14개 제거 → **고유 62종**
 
 ## 분류 결과
