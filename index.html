@@ -1,0 +1,2036 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>로블록스 3D 모델 리깅 분석 · 수중 펫 62종</title>
+<meta name="description" content="Meshy로 만든 수중 펫 GLB 62종을 직접 렌더링하고 메시 구조를 분석해 리깅 필요도를 3단계로 분류한 카탈로그.">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐟</text></svg>">
+<style>
+:root {
+  --ink: #0c1a2b; --ink-2: #24384f; --muted: #66788e; --line: #e3eaf3;
+  --bg: #f4f7fb; --card: #ffffff; --navy: #081627; --mint: #2ed3bf;
+  --rose: #f43f5e; --amber: #e08c14; --teal: #0f9e8e;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0; background: var(--bg); color: var(--ink);
+  font-family: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, system-ui,
+    "Apple SD Gothic Neo", "Malgun Gothic", "Segoe UI", Roboto, sans-serif;
+  -webkit-font-smoothing: antialiased; word-break: keep-all;
+}
+.wrap { width: min(1240px, calc(100% - 48px)); margin: 0 auto; }
+
+/* hero */
+.hero {
+  position: relative; overflow: hidden; color: #eaf2fb;
+  background:
+    radial-gradient(900px 420px at 12% -10%, rgba(46,211,191,.22), transparent 60%),
+    radial-gradient(700px 380px at 92% 0%, rgba(96,165,250,.18), transparent 55%),
+    linear-gradient(180deg, #081627 0%, #0b1d33 62%, #0a1a2d 100%);
+}
+.hero::after { content: ""; position: absolute; inset: auto 0 0; height: 1px; background: rgba(255,255,255,.08); }
+.hero .wrap { padding: 74px 0 54px; position: relative; }
+.eyebrow { display: inline-flex; align-items: center; gap: 8px; font-size: 12px; letter-spacing: .16em;
+  font-weight: 700; color: var(--mint); text-transform: uppercase; }
+.eyebrow::before { content: ""; width: 22px; height: 1px; background: var(--mint); display: inline-block; }
+h1 { margin: 18px 0 16px; font-size: clamp(32px, 4.4vw, 54px); line-height: 1.16; letter-spacing: -.03em; font-weight: 800; }
+h1 span { color: var(--mint); }
+.lede { max-width: 720px; margin: 0; font-size: 16px; line-height: 1.75; color: #b9c8db; }
+.lede b { color: #eaf2fb; font-weight: 600; }
+.stat-row { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 14px; margin-top: 40px; }
+.stat {
+  background: rgba(255,255,255,.045); border: 1px solid rgba(255,255,255,.09);
+  border-radius: 16px; padding: 18px 20px; backdrop-filter: blur(6px);
+}
+.stat .n { font-size: 30px; font-weight: 800; letter-spacing: -.02em; color: #fff; }
+.stat .n small { font-size: 14px; font-weight: 600; color: #9fb3ca; margin-left: 3px; }
+.stat .k { margin-top: 4px; font-size: 12.5px; color: #93a8c1; }
+.hero-note { margin-top: 18px; font-size: 12.5px; color: #8ea4bd; }
+.hero-note b { color: #cfe0f2; font-weight: 600; }
+
+/* toolbar */
+.toolbar { position: sticky; top: 0; z-index: 20; background: rgba(244,247,251,.9);
+  backdrop-filter: blur(12px); border-bottom: 1px solid var(--line); }
+.toolbar .wrap { display: flex; align-items: center; gap: 18px; padding: 14px 0; flex-wrap: wrap; }
+.tabs { display: flex; gap: 6px; background: #e9eff7; padding: 5px; border-radius: 999px; flex-wrap: wrap; }
+.tab { border: 0; background: transparent; padding: 9px 16px; border-radius: 999px; font: inherit;
+  font-size: 13.5px; font-weight: 600; color: var(--ink-2); cursor: pointer; display: inline-flex;
+  align-items: center; gap: 7px; transition: .18s; }
+.tab b { font-weight: 700; color: var(--muted); font-size: 12px; }
+.tab:hover { color: var(--ink); }
+.tab.active { background: #fff; color: var(--ink); box-shadow: 0 2px 8px rgba(12,26,43,.10); }
+.tab.active b { color: var(--ink); }
+.dot { width: 7px; height: 7px; border-radius: 50%; display: inline-block; }
+.d1 { background: var(--rose); } .d2 { background: var(--amber); } .d3 { background: var(--teal); }
+.search { margin-left: auto; position: relative; flex: 1 1 260px; max-width: 340px; }
+.search input { width: 100%; padding: 12px 16px 12px 42px; border-radius: 12px; border: 1px solid var(--line);
+  background: #fff; font: inherit; font-size: 14px; color: var(--ink); outline: none; transition: .18s; }
+.search input:focus { border-color: #9fd9d1; box-shadow: 0 0 0 4px rgba(46,211,191,.13); }
+.search svg { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); width: 17px; height: 17px; stroke: #8b9cb0; }
+.result { font-size: 13px; color: var(--muted); padding: 18px 0 2px; display: flex; justify-content: space-between; }
+
+/* grid */
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(318px, 1fr)); gap: 22px; padding: 8px 0 72px; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 18px; overflow: hidden;
+  display: flex; flex-direction: column; transition: transform .2s, box-shadow .2s, border-color .2s; }
+.card:hover { transform: translateY(-3px); box-shadow: 0 18px 38px -22px rgba(12,26,43,.35); border-color: #d4e0ee; }
+.thumb { position: relative; display: block; width: 100%; padding: 0; border: 0; background: #eef3fa; cursor: pointer; }
+.thumb img { width: 100%; aspect-ratio: 1/1; object-fit: cover; display: block; }
+.thumb::after { content: ""; position: absolute; inset: 0; box-shadow: inset 0 -40px 50px -40px rgba(9,22,39,.35); pointer-events: none; }
+.badge { position: absolute; top: 12px; left: 12px; font-size: 11.5px; font-weight: 700; letter-spacing: -.01em;
+  padding: 6px 10px; border-radius: 999px; color: #fff; box-shadow: 0 4px 12px rgba(9,22,39,.18); }
+.b1 { background: var(--rose); } .b2 { background: var(--amber); } .b3 { background: var(--teal); }
+.card-body { padding: 18px 18px 16px; display: flex; flex-direction: column; gap: 10px; flex: 1; }
+.titles { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+.titles h3 { margin: 0; font-size: 18px; font-weight: 800; letter-spacing: -.02em; }
+.en { font-size: 11.5px; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+.file { margin: 0; font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, monospace; font-size: 10.5px;
+  color: #7a8ca1; background: #f5f8fc; border: 1px solid #eaf0f7; border-radius: 7px; padding: 6px 8px;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.reason { margin: 2px 0 0; font-size: 13.5px; line-height: 1.68; color: #33475e; }
+.tip { border-left: 3px solid #bfe9e3; background: #f3fbfa; border-radius: 0 10px 10px 0; padding: 9px 12px; }
+.tip-label { display: block; font-size: 10.5px; font-weight: 800; letter-spacing: .08em; color: var(--teal); margin-bottom: 3px; }
+.tip p { margin: 0; font-size: 12.5px; line-height: 1.62; color: #3d556b; }
+.note { margin: 0; font-size: 12px; color: #a05a12; background: #fff7ea; border: 1px solid #ffe8c7;
+  border-radius: 8px; padding: 7px 10px; }
+.chips { display: flex; gap: 6px; flex-wrap: wrap; margin-top: auto; }
+.chips span { font-size: 11.5px; color: #5c6f86; background: #f4f7fb; border: 1px solid #e8eef6;
+  border-radius: 999px; padding: 4px 9px; font-variant-numeric: tabular-nums; }
+.card-foot { display: flex; align-items: center; justify-content: flex-end; }
+.more { border: 0; background: none; font: inherit; font-size: 12.5px; font-weight: 700; color: #0e8f83; cursor: pointer; padding: 2px 0; }
+.more:hover { color: #0b7a70; }
+.empty { grid-column: 1 / -1; text-align: center; padding: 90px 0; color: var(--muted); font-size: 15px; }
+
+/* guide */
+.guide { border-top: 1px solid var(--line); background: #fff; padding: 72px 0 84px; }
+.guide h2 { margin: 0 0 10px; font-size: 26px; letter-spacing: -.02em; }
+.guide .sub { margin: 0 0 34px; color: var(--muted); font-size: 14.5px; line-height: 1.7; }
+.cats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+.cat-card { border: 1px solid var(--line); border-radius: 16px; padding: 24px; background: #fbfdff; }
+.cat-card .cat-no { font-size: 12px; font-weight: 800; letter-spacing: .12em; }
+.cat-card h3 { margin: 10px 0 8px; font-size: 16.5px; letter-spacing: -.02em; }
+.cat-card p { margin: 0 0 16px; font-size: 13px; line-height: 1.65; color: var(--muted); }
+.cat-card strong { font-size: 22px; font-weight: 800; }
+.c1 { border-top: 3px solid var(--rose); } .c1 .cat-no, .c1 strong { color: var(--rose); }
+.c2 { border-top: 3px solid var(--amber); } .c2 .cat-no, .c2 strong { color: var(--amber); }
+.c3 { border-top: 3px solid var(--teal); } .c3 .cat-no, .c3 strong { color: var(--teal); }
+.steps { margin: 40px 0 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px; counter-reset: s; }
+.steps li { position: relative; background: #f7f9fd; border: 1px solid var(--line); border-radius: 14px; padding: 18px 16px; }
+.steps li::before { counter-increment: s; content: counter(s); display: inline-flex; align-items: center; justify-content: center;
+  width: 24px; height: 24px; border-radius: 50%; background: var(--ink); color: #fff; font-size: 12px; font-weight: 700; margin-bottom: 10px; }
+.steps b { display: block; font-size: 13.5px; margin-bottom: 4px; }
+.steps p { margin: 0; font-size: 12px; line-height: 1.6; color: var(--muted); }
+
+/* footer */
+footer { background: var(--navy); color: #93a8c1; padding: 44px 0 52px; font-size: 12.5px; line-height: 1.8; }
+footer b { color: #dce8f5; font-weight: 600; }
+footer a { color: var(--mint); text-decoration: none; }
+
+/* modal */
+.modal { position: fixed; inset: 0; z-index: 60; display: none; }
+.modal.open { display: block; }
+.modal-back { position: absolute; inset: 0; background: rgba(6,15,26,.62); backdrop-filter: blur(3px); }
+.dialog { position: relative; width: min(980px, calc(100% - 32px)); max-height: calc(100vh - 64px); overflow: auto;
+  margin: 32px auto; background: #fff; border-radius: 20px; box-shadow: 0 30px 80px rgba(3,10,20,.4); }
+.dialog-inner { display: grid; grid-template-columns: 380px 1fr; }
+.dialog .pic { background: linear-gradient(180deg, #ffffff 0%, #e6eef8 100%); display: flex; align-items: center; justify-content: center; }
+.dialog .pic img { width: 100%; display: block; mix-blend-mode: normal; }
+.dialog .content { padding: 28px 30px 30px; }
+.dialog h3 { margin: 6px 0 2px; font-size: 24px; letter-spacing: -.02em; }
+.dialog .en { font-size: 12px; }
+.dialog .file { margin: 12px 0 16px; }
+.dialog .reason { font-size: 14px; }
+.dialog .field { margin-top: 18px; }
+.dialog h4 { margin: 0 0 8px; font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+.bones { margin: 0; font-size: 14px; line-height: 1.7; background: #f6f9fd; border: 1px solid var(--line);
+  border-radius: 10px; padding: 12px 14px; }
+.code { margin: 0; background: #0b1a2c; color: #cfe1f4; border-radius: 12px; padding: 16px 18px; overflow: auto;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; line-height: 1.68; }
+.code code { white-space: pre; }
+.copy { margin-top: 8px; border: 1px solid var(--line); background: #fff; border-radius: 8px; padding: 7px 12px;
+  font: inherit; font-size: 12px; font-weight: 600; color: var(--ink-2); cursor: pointer; }
+.dialog .close { position: absolute; top: 14px; right: 14px; width: 34px; height: 34px; border-radius: 50%;
+  border: 0; background: rgba(255,255,255,.9); box-shadow: 0 2px 10px rgba(9,22,39,.15); font-size: 18px; cursor: pointer; color: #33475e; }
+.dialog .meta { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 16px; }
+.dialog .meta span { font-size: 11.5px; color: #5c6f86; background: #f4f7fb; border: 1px solid #e8eef6; border-radius: 999px; padding: 4px 9px; }
+
+@media (max-width: 980px) {
+  .stat-row { grid-template-columns: repeat(2, 1fr); }
+  .cats, .steps { grid-template-columns: 1fr 1fr; }
+  .dialog-inner { grid-template-columns: 1fr; }
+  .dialog .pic img { max-height: 320px; object-fit: contain; }
+}
+@media (max-width: 620px) {
+  .wrap { width: calc(100% - 32px); }
+  .hero .wrap { padding: 52px 0 40px; }
+  .stat-row { grid-template-columns: 1fr 1fr; gap: 10px; }
+  .stat .n { font-size: 24px; }
+  .toolbar .wrap { gap: 10px; }
+  .search { max-width: none; }
+  .cats, .steps { grid-template-columns: 1fr; }
+  .grid { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="wrap">
+    <div class="eyebrow">Meshy GLB · Roblox Pet Catalog</div>
+    <h1>로블록스 3D 모델<br><span>리깅 분석</span> 카탈로그</h1>
+    <p class="lede">Meshy로 만든 수중 펫 GLB를 <b>Three.js로 직접 렌더링</b>하고, 메시 구조와 비율을 분석해
+      <b>리깅 필요도를 3단계</b>로 나눴습니다. 각 카드에는 판단 이유와 Roblox 구현 방향(본 구조 또는 Luau 코드)이 함께 있습니다.</p>
+    <div class="stat-row">
+      <div class="stat"><div class="n">76<small>개</small></div><div class="k">드라이브 원본 파일</div></div>
+      <div class="stat"><div class="n">14<small>개</small></div><div class="k">SHA256 중복 제거</div></div>
+      <div class="stat"><div class="n">62<small>종</small></div><div class="k">분석한 고유 모델</div></div>
+      <div class="stat"><div class="n">14 <small>·</small> 38 <small>·</small> 10</div><div class="k">리깅 필수 · 부분 · 코드</div></div>
+    </div>
+    <p class="hero-note">모든 모델은 <b>스킨·본·애니메이션이 없는 정적 GLB</b>입니다(62/62 확인). 썸네일은 512×512 WebP로, 원본은 3/4 뷰에서 1024px로 렌더링했습니다.</p>
+  </div>
+</header>
+
+<div class="toolbar">
+  <div class="wrap">
+      <div class="tabs" role="tablist">
+        <button class="tab active" data-filter="all" role="tab">전체 <b>62</b></button>
+        <button class="tab" data-filter="1" role="tab"><i class="dot d1"></i>리깅 필수 <b>14</b></button>
+        <button class="tab" data-filter="2" role="tab"><i class="dot d2"></i>부분 리깅 <b>38</b></button>
+        <button class="tab" data-filter="3" role="tab"><i class="dot d3"></i>코드만으로 <b>10</b></button>
+      </div>
+    <div class="search">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>
+      <input id="q" type="search" placeholder="이름·파일명 검색 (예: 상어, crab)" autocomplete="off">
+    </div>
+  </div>
+</div>
+
+<main class="wrap">
+  <div class="result"><span id="count">전체 62종</span><span>폴리곤 합계 3,636,069 tris</span></div>
+  <section class="grid" id="grid">
+      <article class="card" data-cat="1" data-search="고스트 사이렌 ghost siren meshy_ai_textured_ghost_siren_3d_20261126_texture">
+        <button class="thumb" type="button" aria-label="고스트 사이렌 자세히 보기">
+          <img src="images/Meshy_AI_Textured_Ghost_Siren_3D_20261126_texture.webp" alt="고스트 사이렌 3D 렌더링" loading="lazy" width="512" height="512">
+          <span class="badge b1">리깅 필수</span>
+        </button>
+        <div class="card-body">
+          <div class="titles">
+            <h3>고스트 사이렌</h3>
+            <span class="en">Ghost Siren</span>
+          </div>
+          <p class="file" title="Meshy_AI_Textured_Ghost_Siren_3D_20261126_texture.glb">Meshy_AI_Textured_Ghost_Siren_3D_20261126_texture.glb</p>
+          <p class="reason">인간형 상체에 긴 지느러미와 촉수가 흐르는 7파츠 모델이에요. 흐르는 부분마다 본이 없으면 뻣뻣한 인형처럼 보입니다.</p>
+          <div class="tip"><span class="tip-label">구현 팁</span><p>몸통 3본 + 목·머리 2본 + 머리카락 지느러미 3×3 + 팔 지느러미 2×2 + 꼬리 촉수 4×2, 총 25본 내외.</p></div>
+          
+          <div class="chips">
+            <span>15,288 tris</span>
+            <span>파츠 7</span>
+            <span>0.33×0.94×2.00</span>
+          </div>
+          <div class="card-foot">
+            <button class="more" type="button">자세히 보기 →</button>
+          </div>
+          <div class="detail" hidden><div class="field"><h4>본 구조</h4><p class="bones">Spine 3 · Head 2 · HairFins 9 · ArmFins 4 · Tendrils 8</p></div></div>
+        </div>
+      </article>
+      <article class="card" data-cat="1" data-search="고스트 플레시오사우루스 ghost plesiosaur meshy_ai_textured_ghost_plesiosaur_3d_20261126_texture">
+        <button class="thumb" type="button" aria-label="고스트 플레시오사우루스 자세히 보기">
+          <img src="images/Meshy_AI_Textured_Ghost_Plesiosaur_3D_20261126_texture.webp" alt="고스트 플레시오사우루스 3D 렌더링" loading="lazy" width="512" height="512">
+          <span class="badge b1">리깅 필수</span>
+        </button>
+        <div class="card-body">
+          <div class="titles">
+            <h3>고스트 플레시오사우루스</h3>
+            <span class="en">Ghost Plesiosaur</span>
+          </div>
+          <p class="file" title="Meshy_AI_Textured_Ghost_Plesiosaur_3D_20261126_texture.glb">Meshy_AI_Textured_Ghost_Plesiosaur_3D_20261126_texture.glb</p>
+          <p class="reason">긴 목과 4개의 물갈퀴가 한 덩어리(1파츠)인 수장룡이에요. 목을 S자로 굽히고 물갈퀴를 젓는 동작에는 본이 필수입니다.</p>
+          <div class="tip"><span class="tip-label">구현 팁</span><p>척추 4본 + 목 4본 + 꼬리 3본 + 물갈퀴 4개(각 2본), 총 19본. 목은 8자 궤적으로 천천히 흔드세요.</p></div>
+          
+          <div class="chips">
+            <span>15,823 tris</span>
+            <span>파츠 1</span>
+            <span>1.18×0.75×2.00</span>
+          </div>
+          <div class="card-foot">
+            <button class="more" type="button">자세히 보기 →</button>
+          </div>
+          <div class="detail" hidden><div class="field"><h4>본 구조</h4><p class="bones">Spine 4 · Neck 4 · Tail 3 · Flippers 4×2</p></div></div>
+        </div>
+      </article>
+      <article class="card" data-cat="1" data-search="고스트 히드라 ghost hydra meshy_ai_textured_ghost_hydra_3d_20261126_texture">
+        <button class="thumb" type="button" aria-label="고스트 히드라 자세히 보기">
+          <img src="images/Meshy_AI_Textured_Ghost_Hydra_3D_20261126_texture.webp" alt="고스트 히드라 3D 렌더링" loading="lazy" width="512" height="512">
+          <span class="badge b1">리깅 필수</span>
+        </button>
+        <div class="card-body">
+          <div class="titles">
+            <h3>고스트 히드라</h3>
+            <span class="en">Ghost Hydra</span>
+          </div>
+          <p class="file" title="Meshy_AI_Textured_Ghost_Hydra_3D_20261126_texture.glb">Meshy_AI_Textured_Ghost_Hydra_3D_20261126_texture.glb</p>
+          <p class="reason">S자로 세워진 긴 목과 용 머리(4파츠)를 가진 히드라예요. 목과 몸통을 따라 본이 없으면 조각상처럼 굳어 버립니다.</p>
+          <div class="tip"><span class="tip-label">구현 팁</span><p>척추 8본 + 목 3본 + 턱 1본 + 꼬리 2본, 총 14본. 목은 천천히 좌우로 흔들고 머리는 살짝 끄덕이세요.</p></div>
+          
+          <div class="chips">
+            <span>15,804 tris</span>
+            <span>파츠 4</span>
+            <span>0.27×1.08×2.00</span>
+          </div>
+          <div class="card-foot">
+            <button class="more" type="button">자세히 보기 →</button>
+          </div>
+          <div class="detail" hidden><div class="field"><h4>본 구조</h4><p class="bones">Spine 8 · Neck 3 · Jaw 1 · Tail 2</p></div></div>
+        </div>
+      </article>
+      <article class="card" data-cat="1" data-search="긴몸 모레이 long-body moray eel meshy_ai_long_body_moray_eel_pet_3d_20261125_texture">
+        <button class="thumb" type="button" aria-label="긴몸 모레이 자세히 보기">
+          <img src="images/Meshy_AI_Long_Body_Moray_Eel_Pet_3D_20261125_texture.webp" alt="긴몸 모레이 3D 렌더링" loading="lazy" width="512" height="512">
+          <span class="badge b1">리깅 필수</span>
+        </button>
+        <div class="card-body">
+          <div class="titles">
+            <h3>긴몸 모레이</h3>
+            <span class="en">Long-body Moray Eel</span>
+          </div>
+          <p class="file" title="Meshy_AI_Long_Body_Moray_Eel_Pet_3D_20261125_texture.glb">Meshy_AI_Long_Body_Moray_Eel_Pet_3D_20261125_texture.glb</p>
+          <p class="reason">길이 0.95에 S자로 휘어진 긴 몸통(123파츠)이에요. 몸통을 따라 척추 본이 없으면 뱀처럼 유영하는 느낌이 전혀 나지 않습니다.</p>
+          <div class="tip"><span class="tip-label">구현 팁</span><p>루트 → 척추 6본 → 꼬리 2본, 턱 1본까지 총 9본. 자동 웨이트 후 S자 곡선을 따라 본을 배치하세요.</p></div>
+          
+          <div class="chips">
+            <span>10,866 tris</span>
+            <span>파츠 123</span>
+            <span>0.58×0.30×0.95</span>
+          </div>
+          <div class="card-foot">
+            <button class="more" type="button">자세히 보기 →</button>
+          </div>
+          <div class="detail" hidden><div class="field"><h4>본 구조</h4><p class="bones">Spine 6 · Tail 2 · Jaw 1 (총 9본)</p></div></div>
+        </div>
+      </article>
+      <article class="card" data-cat="1" data-search="만타레이 manta ray meshy_ai_symmetrical_manta_ray_3d_20261125_texture">
+        <button class="thumb" type="button" aria-label="만타레이 자세히 보기">
+          <img src="images/Meshy_AI_Symmetrical_Manta_Ray_3D_20261125_texture.webp" alt="만타레이 3D 렌더링" loading="lazy" width="512" height="512">
+          <span class="badge b1">리깅 필수</span>
+        </button>
+        <div class="card-body">
+          <div class="titles">
+            <h3>만타레이</h3>
+            <span class="en">Manta Ray</span>
+          </div>
+          <p class="file" title="Meshy_AI_Symmetrical_Manta_Ray_3D_20261125_texture.glb">Meshy_AI_Symmetrical_Manta_Ray_3D_20261125_texture.glb</p>
+          <p class="reason">날개 폭 0.77, 길이 0.95의 넓은 날개가 1파츠로 이어진 가오리예요. 날개 폭 전체에 본 체인이 없으면 뻣뻣한 삼각형이 되어 버립니다.</p>
+          <div class="tip"><span class="tip-label">구현 팁</span><p>날개 좌우 각각 4본(뿌리→끝) + 꼬리 3본. 끝으로 갈수록 위상이 늦는 사인 웨이브로 물결을 만드세요.</p></div>
+          
+          <div class="chips">
+            <span>10,209 tris</span>
+            <span>파츠 1</span>
+            <span>0.77×0.14×0.95</span>
+          </div>
+          <div class="card-foot">
+            <button class="more" type="button">자세히 보기 →</button>
+          </div>
+          <div class="detail" hidden><div class="field"><h4>본 구조</h4><p class="bones">Wing_L/R 각 4 · Tail 3 (총 11본)</p></div></div>
+        </div>
+      </article>
+      <article class="card" data-cat="1" data-search="바다뱀 sea snake meshy_ai_sea_snake_pet_3d_20261125_texture">
+        <button class="thumb" type="button" aria-label="바다뱀 자세히 보기">
+          <img src="images/Meshy_AI_Sea_Snake_Pet_3D_20261125_texture.webp" alt="바다뱀 3D 렌더링" loading="lazy" width="512" height="512">
+          <span class="badge b1">리깅 필수</span>
+        </button>
+        <div class="card-body">
+          <div class="titles">
+            <h3>바다뱀</h3>
+            <span class="en">Sea Snake</span>
+          </div>
+          <p class="file" title="Meshy_AI_Sea_Snake_Pet_3D_20261125_texture.glb">Meshy_AI_Sea_Snake_Pet_3D_20261125_texture.glb</p>
+          <p class="reason">길이 0.95에 폭 0.43의 가느다란 몸통(3파츠)이에요. 몸 전체를 따라 8개 이상의 척추 본이 있어야 뱀처럼 흐르는 유영이 됩니다.</p>
+          <div class="tip"><span class="tip-label">구현 팁</span><p>척추 8본 + 턱 1본. 각 본에 20~30°씩 위상차를 준 사인 웨이브로 물결을 만드세요.</p></div>
+          
+          <div class="chips">
+            <span>10,420 tris</span>
+            <span>파츠 3</span>
+            <span>0.43×0.29×0.95</span>
+          </div>
+          <div class="card-foot">
+            <button class="more" type="button">자세히 보기 →</button>
+          </div>
+          <div class="detail" hidden><div class="field"><h4>본 구조</h4><p class="bones">Spine 8 · Jaw 1 (총 9본)</p></div></div>
+        </div>
+      </article>
+      <article class="card" data-cat="1" data-search="볼캐닉 옥토퍼스 volcanic octopus meshy_ai_textured_volcanic_octopus_3d_20261125_texture">
+        <button class="thumb" type="button" aria-label="볼캐닉 옥토퍼스 자세히 보기">
+          <img src="images/Meshy_AI_Textured_Volcanic_Octopus_3D_20261125_texture.webp" alt="볼캐닉 옥토퍼스 3D 렌더링" loading="lazy" width="512" height="512">
+          <span class="badge b1">리깅 필수</span>
+        </button>
+        <div class="card-body">
+          <div class="titles">
+            <h3>볼캐닉 옥토퍼스</h3>
+            <span class="en">Volcanic Octopus</span>
+          </div>
+          <p class="file" title="Meshy_AI_Textured_Volcanic_Octopus_3D_20261125_texture.glb">Meshy_AI_Textured_Volcanic_Octopus_3D_20261125_texture.glb</p>
+          <p class="reason">8개의 다리가 사방으로 뻗은 문어(3파츠)예요. 다리마다 관절이 있어야 문어의 유영이 표현됩니다.</p>
+          <div class="tip"><span class="tip-label">구현 팁</span><p>몸통 2본 + 다리 8개 × 3본 = 26본. 다리 끝이 늦게 따라오는 사인 웨이브를 주세요.</p></div>
+          
+          <div class="chips">
+            <span>15,792 tris</span>
+            <span>파츠 3</span>
+            <span>2.00×1.04×1.88</span>
+          </div>
+          <div class="card-foot">
+            <button class="more" type="button">자세히 보기 →</button>
+          </div>
+          <div class="detail" hidden><div class="field"><h4>본 구조</h4><p class="bones">Body 2 · Arms 8×3</p></div></div>
+        </div>
+      </article>
+      <article class="card" data-cat="1" data-search="산갈치 oarfish meshy_ai_textured_oarfish_pet_3d_20261126_texture">
+        <button class="thumb" type="button" aria-label="산갈치 자세히 보기">
+          <img src="images/Meshy_AI_Textured_Oarfish_Pet_3D_20261126_texture.webp" alt="산갈치 3D 렌더링" loading="lazy" width="512" height="512">
+          <span class="badge b1">리깅 필수</span>
+        </button>
+        <div class="card-body">
+          <div class="titles">
+            <h3>산갈치</h3>
+            <span class="en">Oarfish</span>
+          </div>
+          <p class="file" title="Meshy_AI_Textured_Oarfish_Pet_3D_20261126_texture.glb">Meshy_AI_Textured_Oarfish_Pet_3D_20261126_texture.glb</p>
+          <p class="reason">길이 2.0의 리본 같은 몸통과 긴 등지느러미 줄기(24파츠)를 가진 산갈치예요. 몸통을 따라 본이 없으면 막대기처럼 보입니다.</p>
+          <div class="tip"><span class="tip-label">구현 팁</span><p>척추 6본 + 꼬리 2본 + 등지느러미 줄기 6~8본 + 배지느러미 2본. 등지느러미는 몸통보다 늦게 흔들어 파도를 만드세요.</p></div>
+          
+          <div class="chips">
+            <span>14,896 tris</span>
+            <span>파츠 24</span>
+            <span>0.28×0.80×2.00</span>
+          </div>
+          <div class="card-foot">
+            <button class="more" type="button">자세히 보기 →</button>
+          </div>
+          <div class="detail" hidden><div class="field"><h4>본 구조</h4><p class="bones">Spine 6 · Tail 2 · DorsalRay 8 · Pelvic 2</p></div></div>
+        </div>
+      </article>
+      <article class="card" data-cat="1" data-search="아머드 레이 armored ray meshy_ai_textured_armored_ray_pet_3d_20261125_texture">
+        <button class="thumb" type="button" aria-label="아머드 레이 자세히 보기">
+          <img src="images/Meshy_AI_Textured_Armored_Ray_Pet_3D_20261125_texture.webp" alt="아머드 레이 3D 렌더링" loading="lazy" width="512" height="512">
+          <span class="badge b1">리깅 필수</span>
+        </button>
+        <div class="card-body">
+          <div class="titles">
+            <h3>아머드 레이</h3>
+            <span class="en">Armored Ray</span>
+          </div>
+          <p class="file" title="Meshy_AI_Textured_Armored_Ray_Pet_3D_20261125_texture.glb">Meshy_AI_Textured_Armored_Ray_Pet_3D_20261125_texture.glb</p>
+          <p class="reason">뾰족한 판금이 붙은 넓은 날개(53파츠)를 가진 가오리예요. 날개를 물결치게 하려면 날개당 여러 본이 필요합니다.</p>
+          <div class="tip"><span class="tip-label">구현 팁</span><p>날개 4본씩 + 꼬리 3본 + 몸통 1본. 판금 조각마다 웨이트가 끊기지 않게 주의하세요.</p></div>
+          
+          <div class="chips">
+            <span>15,410 tris</span>
+            <span>파츠 53</span>
+            <span>2.00×0.67×1.99</span>
+          </div>
+          <div class="card-foot">
+            <button class="more" type="button">자세히 보기 →</button>
+          </div>
+          <div class="detail" hidden><div class="field"><h4>본 구조</h4><p class="bones">Wing_L/R 각 4 · Tail 3 · Body 1</p></div></div>
+        </div>
+      </article>
+      <article class="card" data-cat="1" data-search="아머드 옥토퍼스 armored octopus meshy_ai_textured_armored_octopus_pet_3d_20261125_texture">
+        <button class="thumb" type="button" aria-label="아머드 옥토퍼스 자세히 보기">
+          <img src="images/Meshy_AI_Textured_Armored_Octopus_Pet_3D_20261125_texture.webp" alt="아머드 옥토퍼스 3D 렌더링" loading="lazy" width="512" height="512">
+          <span class="badge b1">리깅 필수</span>
+        </button>
+        <div class="card-body">
+          <div class="titles">
+            <h3>아머드 옥토퍼스</h3>
+            <span class="en">Armored Octopus</span>
+          </div>
+          <p class="file" title="Meshy_AI_Textured_Armored_Octopus_Pet_3D_20261125_texture.glb">Meshy_AI_Textured_Armored_Octopus_Pet_3D_20261125_texture.glb</p>
+          <p class="reason">8개의 다리가 방사형으로 뻗은 99파츠 모델이에요. 다리마다 관절이 필요해 본 리깅 없이는 문어의 물결 움직임이 나오지 않습니다.</p>
+          <div class="tip"><span class="tip-label">구현 팁</span><p>몸통 1 + 다리 8개 × 3본 = 25본 이상. 각 다리에 위상차를 주는 사인 웨이브로 흘러가듯 움직이세요.</p></div>
+          
+          <div class="chips">
+            <span>15,404 tris</span>
+            <span>파츠 99</span>
+            <span>2.00×1.04×1.94</span>
+          </div>
+          <div class="card-foot">
+            <button class="more" type="button">자세히 보기 →</button>
+          </div>
+          <div class="detail" hidden><div class="field"><h4>본 구조</h4><p class="bones">Body 1 · Arms 8×3 (총 25본 이상)</p></div></div>
+        </div>
+      </article>
+      <article class="card" data-cat="1" data-search="아이스 스쿼드 ice squid meshy_ai_textured_ice_squid_3d_20261125_texture">
+        <button class="thumb" type="button" aria-label="아이스 스쿼드 자세히 보기">
+          <img src="images/Meshy_AI_Textured_Ice_Squid_3D_20261125_texture.webp" alt="아이스 스쿼드 3D 렌더링" loading="lazy" width="512" height="512">
+          <span class="badge b1">리깅 필수</span>
+        </button>
+        <div class="card-body">
+          <div class="titles">
+            <h3>아이스 스쿼드</h3>
+            <span class="en">Ice Squid</span>
+          </div>
+          <p class="file" title="Meshy_AI_Textured_Ice_Squid_3D_20261125_texture.glb">Meshy_AI_Textured_Ice_Squid_3D_20261125_texture.glb</p>
+          <p class="reason">얼음 조각 다리가 27파츠로 뻗은 오징어예요. 다리마다 본이 없으면 얼음 조형물처럼 굳어 보입니다.</p>
+          <div class="tip"><span class="tip-label">구현 팁</span><p>몸통 2본 + 다리 8개 × 2~3본 + 지느러미 2본. 다리 끝을 늦게 따라오게 하면 물속 느낌이 납니다.</p></div>
+          
+          <div class="chips">
+            <span>13,940 tris</span>
+            <span>파츠 27</span>
+            <span>1.35×0.75×2.00</span>
+          </div>
+          <div class="card-foot">
+            <button class="more" type="button">자세히 보기 →</button>
+          </div>
+          <div class="detail" hidden><div class="field"><h4>본 구조</h4><p class="bones">Mantle 2 · Arms 8×3 · Fins 2</p></div></div>
+        </div>
+      </article>
+      <article class="card" data-cat="1" data-search="크리스탈 모레이 crystal moray eel meshy_ai_textured_crystal_moray_eel_3d_20261125_texture">
+        <button class="thumb" type="button" aria-label="크리스탈 모레이 자세히 보기">
+          <img src="images/Meshy_AI_Textured_Crystal_Moray_Eel_3D_20261125_texture.webp" alt="크리스탈 모레이 3D 렌더링" loading="lazy" width="512" height="512">
+          <span class="badge b1">리깅 필수</span>
+        </button>
+        <div class="card-body">
+          <div class="titles">
+            <h3>크리스탈 모레이</h3>
+            <span class="en">Crystal Moray Eel</span>
+          </div>
+          <p class="file" title="Meshy_AI_Textured_Crystal_Moray_Eel_3D_20261125_texture.glb">Meshy_AI_Textured_Crystal_Moray_Eel_3D_20261125_texture.glb</p>
+          <p class="reason">S자로 크게 휘어진 몸통(9파츠)을 가진 모레이라, 척추 본 없이는 그 곡선을 살릴 수 없어요.</p>
+          <div class="tip"><span class="tip-label">구현 팁</span><p>척추 6본 + 꼬리 2본 + 턱 1본. 이미 휘어진 곡선을 기준으로 본을 배치하고, 작은 진폭의 웨이브를 주세요.</p></div>
+          
+          <div class="chips">
+            <span>13,851 tris</span>
+            <span>파츠 9</span>
+            <span>1.15×1.33×2.00</span>
+          </div>
+          <div class="card-foot">
+            <button class="more" type="button">자세히 보기 →</button>
+          </div>
+          <div class="detail" hidden><div class="field"><h4>본 구조</h4><p class="bones">Spine 6 · Tail 2 · Jaw 1</p></div></div>
+        </div>
+      </article>
+      <article class="card" data-cat="1" data-search="크리스탈 스퀴드 crystal squid meshy_ai_textured_crystal_squid_3d_20261125_texture">
+        <button class="thumb" type="button" aria-label="크리스탈 스퀴드 자세히 보기">
+          <img src="images/Meshy_AI_Textured_Crystal_Squid_3D_20261125_texture.webp" alt="크리스탈 스퀴드 3D 렌더링" loading="lazy" width="512" height="512">
+          <span class="badge b1">리깅 필수</span>
+        </button>
+        <div class="card-body">
+          <div class="titles">
+            <h3>크리스탈 스퀴드</h3>
+            <span class="en">Crystal Squid</span>
+          </div>
+          <p class="file" title="Meshy_AI_Textured_Crystal_Squid_3D_20261125_texture.glb">Meshy_AI_Textured_Crystal_Squid_3D_20261125_texture.glb</p>
+          <p class="reason">8~10개의 다리와 지느러미가 7파츠로 뭉친 오징어예요. 다리마다 관절이 없으면 결정 덩어리처럼 보입니다.</p>
+          <div class="tip"><span class="tip-label">구현 팁</span><p>몸통 2본 + 다리 8개 × 3본 + 지느러미 2본. 다리는 끝으로 갈수록 늦게 흔들리게 하세요.</p></div>
+          
+          <div class="chips">
+            <span>15,220 tris</span>
+            <span>파츠 7</span>
+            <span>0.64×0.60×2.00</span>
+          </div>
+          <div class="card-foot">
+            <button class="more" type="button">자세히 보기 →</button>
+          </div>
+          <div class="detail" hidden><div class="field"><h4>본 구조</h4><p class="bones">Mantle 2 · Arms 8×3 · Fins 2</p></div></div>
+        </div>
+      </article>
+      <article class="card" data-cat="1" data-search="크림슨 리바이어던 crimson leviathan meshy_ai_textured_crimson_leviathan_3d_20261126_texture">
+        <button class="thumb" type="button" aria-label="크림슨 리바이어던 자세히 보기">
+          <img src="images/Meshy_AI_Textured_Crimson_Leviathan_3D_20261126_texture.webp" alt="크림슨 리바이어던 3D 렌더링" loading="lazy" width="512" height="512">
+          <span class="badge b1">리깅 필수</span>
+        </button>
+        <div class="card-body">
+          <div class="titles">
+            <h3>크림슨 리바이어던</h3>
+            <span class="en">Crimson Leviathan</span>
+          </div>
+          <p class="file" title="Meshy_AI_Textured_Crimson_Leviathan_3D_20261126_texture.glb">Meshy_AI_Textured_Crimson_Leviathan_3D_20261126_texture.glb</p>
+          <p class="reason">도마뱀형 긴 몸통에 네 다리와 가시가 달린 3파츠 모델이에요. 몸통을 따라 척추가 없으면 S자 유영이 불가능합니다.</p>
+          <div class="tip"><span class="tip-label">구현 팁</span><p>척추 7본 + 목 2본 + 꼬리 2본 + 다리 4개(각 3본), 총 20본 이상. 다리는 물갈퀴처럼 저어 주세요.</p></div>
+          
+          <div class="chips">
+            <span>15,800 tris</span>
+            <span>파츠 3</span>
+            <span>1.09×0.49×2.00</span>
+          </div>
+          <div class="card-foot">
+            <button class="more" type="button">자세히 보기 →</button>
+          </div>
+          <div class="detail" hidden><div class="field"><h4>본 구조</h4><p class="bones">Spine 7 · Neck 2 · Tail 2 · Legs 4×3</p></div></div>
+        </div>
+      </article>
+      <article class="card" data-cat="2" data-search="고스트 메갈로돈 ghost megalodon meshy_ai_textured_ghost_megalodon_3d_20261126_texture">
+        <button class="thumb" type="button" aria-label="고스트 메갈로돈 자세히 보기">
+          <img src="images/Meshy_AI_Textured_Ghost_Megalodon_3D_20261126_texture.webp" alt="고스트 메갈로돈 3D 렌더링" loading="lazy" width="512" height="512">
+          <span class="badge b2">부분 리깅</span>
+        </button>
+        <div class="card-body">
+          <div class="titles">
+            <h3>고스트 메갈로돈</h3>
+            <span class="en">Ghost Megalodon</span>
+          </div>
+          <p class="file" title="Meshy_AI_Textured_Ghost_Megalodon_3D_20261126_texture.glb">Meshy_AI_Textured_Ghost_Megalodon_3D_20261126_texture.glb</p>
+          <p class="reason">거대한 상어(2파츠)예요. 몸통이 길지만 곧게 뻗어 있어 꼬리와 턱만 리깅해도 충분히 웅장합니다.</p>
+          <div class="tip"><span class="tip-label">구현 팁</span><p>꼬리 3본 + 턱 1본. 몸통은 좌우로 8° 롤을 주어 무게감을 살리세요.</p></div>
+          
+          <div class="chips">
+            <span>15,411 tris</span>
+            <span>파츠 2</span>
+            <span>0.82×0.59×2.00</span>
+          </div>
+          <div class="card-foot">
+            <button class="more" type="button">자세히 보기 →</button>
+          </div>
+          <div class="detail" hidden><div class="field"><h4>본 구조</h4><p class="bones">Tail 3 · Jaw 1</p></div></div>
+        </div>
+      </article>
+      <article class="card" data-cat="2" data-search="고스트 젤리피시 ghost jellyfish meshy_ai_textured_ghost_jellyfish_3d_20261126_texture">
+        <button class="thumb" type="button" aria-label="고스트 젤리피시 자세히 보기">
+          <img src="images/Meshy_AI_Textured_Ghost_Jellyfish_3D_20261126_texture.webp" alt="고스트 젤리피시 3D 렌더링" loading="lazy" width="512" height="512">
+          <span class="badge b2">부분 리깅</span>
+        </button>
+        <div class="card-body">
+          <div class="titles">
+            <h3>고스트 젤리피시</h3>
+            <span class="en">Ghost Jellyfish</span>
+          </div>
+          <p class="file" title="Meshy_AI_Textured_Ghost_Jellyfish_3D_20261126_texture.glb">Meshy_AI_Textured_Ghost_Jellyfish_3D_20261126_texture.glb</p>
+          <p class="reason">우산과 긴 촉수가 한 덩어리(1파츠)로 붙은 해파리예요. 우산만 맥동시키려면 촉수를 분리해야 해서 부분 리깅이 필요합니다.</p>
+          <div class="tip"><span class="tip-label">구현 팁</span><p>우산 3본 + 촉수 6본. 촉수는 끝으로 갈수록 늦게 따라오는 사인 웨이브로 흐르게 하세요.</p></div>
+          
+          <div class="chips">
+            <span>15,717 tris</span>
+            <span>파츠 1</span>
+            <span>1.70×2.00×1.71</span>
+          </div>
+          <div class="card-foot">
+            <button class="more" type="button">자세히 보기 →</button>
+          </div>
+          <div class="detail" hidden><div class="field"><h4>본 구조</h4><p class="bones">Bell 3 · Tentacles 6</p></div></div>
+        </div>
+      </article>
+      <article class="card" data-cat="2" data-search="고스트 킹크랩 ghost king crab meshy_ai_textured_ghost_king_crab_3d_20261126_texture">
+        <button class="thumb" type="button" aria-label="고스트 킹크랩 자세히 보기">
+          <img src="images/Meshy_AI_Textured_Ghost_King_Crab_3D_20261126_texture.webp" alt="고스트 킹크랩 3D 렌더링" loading="lazy" width="512" height="512">
+          <span class="badge b2">부분 리깅</span>
+        </button>
+        <div class="card-body">
+          <div class="titles">
+            <h3>고스트 킹크랩</h3>
+            <span class="en">Ghost King Crab</span>
+          </div>
+          <p class="file" title="Meshy_AI_Textured_Ghost_King_Crab_3D_20261126_texture.glb">Meshy_AI_Textured_Ghost_King_Crab_3D_20261126_texture.glb</p>
+          <p class="reason">길쭉한 다리 8개가 사방으로 뻗은 왕게(1파츠)예요. 다리 뿌리 관절만 있어도 옆으로 걷는 느낌이 납니다.</p>
+          <div class="tip"><span class="tip-label">구현 팁</span><p>다리 8본 + 집게 2본. 긴 다리일수록 위상차를 크게 주면 파도타기처럼 걷습니다.</p></div>
+          
+          <div class="chips">
+            <span>15,787 tris</span>
+            <span>파츠 1</span>
+            <span>1.74×0.77×2.00</span>
+          </div>
+          <div class="card-foot">
+            <button class="more" type="button">자세히 보기 →</button>
+          </div>
+          <div class="detail" hidden><div class="field"><h4>본 구조</h4><p class="bones">Legs 8 · Claws 2</p></div></div>
+        </div>
+      </article>
+      <article class="card" data-cat="2" data-search="광어 flounder meshy_ai_flounder_flat_pet_3d_20261125_texture">
+        <button class="thumb" type="button" aria-label="광어 자세히 보기">
+          <img src="images/Meshy_AI_Flounder_Flat_Pet_3D_20261125_texture.webp" alt="광어 3D 렌더링" loading="lazy" width="512" height="512">
+          <span class="badge b2">부분 리깅</span>
+        </button>
+        <div class="card-body">
+          <div class="titles">
+            <h3>광어</h3>
+            <span class="en">Flounder</span>
+          </div>
+          <p class="file" title="Meshy_AI_Flounder_Flat_Pet_3D_20261125_texture.glb">Meshy_AI_Flounder_Flat_Pet_3D_20261125_texture.glb</p>
+          <p class="reason">납작한 타원형 몸통(55파츠)이에요. 몸 가장자리를 따라 파도처럼 흐르는 움직임이 핵심이라 몸통 본 3~4개와 꼬리가 필요합니다.</p>
+          <div class="tip"><span class="tip-label">구현 팁</span><p>몸통을 가로지르는 본 3~4개 + 꼬리 1본. 좌우로 낮은 진폭의 사인 웨이브를 주세요.</p></div>
+          
+          <div class="chips">
+            <span>10,202 tris</span>
+            <span>파츠 55</span>
+            <span>0.95×0.48×0.15</span>
+          </div>
+          <div class="card-foot">
+            <button class="more" type="button">자세히 보기 →</button>
+          </div>
+          <div class="detail" hidden><div class="field"><h4>본 구조</h4><p class="bones">Spine 4(가로) · Tail 1</p></div></div>
+        </div>
+      </article>
+      <article class="card" data-cat="2" data-search="라바 돌핀 lava dolphin meshy_ai_textured_lava_dolphin_3d_20261125_texture">
+        <button class="thumb" type="button" aria-label="라바 돌핀 자세히 보기">
+          <img src="images/Meshy_AI_Textured_Lava_Dolphin_3D_20261125_texture.webp" alt="라바 돌핀 3D 렌더링" loading="lazy" width="512" height="512">
+          <span class="badge b2">부분 리깅</span>
+        </button>
+        <div class="card-body">
+          <div class="titles">
+            <h3>라바 돌핀</h3>
+            <span class="en">Lava Dolphin</span>
+          </div>
+          <p class="file" title="Meshy_AI_Textured_Lava_Dolphin_3D_20261125_texture.glb">Meshy_AI_Textured_Lava_Dolphin_3D_20261125_texture.glb</p>
+          <p class="reason">유선형 몸통(3파츠)이라 꼬리와 등지느러미만 리깅해도 역동적인 헤엄이 나옵니다.</p>
+          <div class="tip"><span class="tip-label">구현 팁</span><p>꼬리 3본 + 등지느러미 1본. 점프할 때 꼬리를 크게 젓는 트윈을 넣으면 좋습니다.</p></div>
+          
+          <div class="chips">
+            <span>15,371 tris</span>
+            <span>파츠 3</span>
+            <span>0.86×0.83×2.00</span>
+          </div>
+          <div class="card-foot">
+            <button class="more" type="button">자세히 보기 →</button>
+          </div>
+          <div class="detail" hidden><div class="field"><h4>본 구조</h4><p class="bones">Tail 3 · Dorsal 1</p></div></div>
+        </div>
+      </article>
+      <article class="card" data-cat="2" data-search="라바 둔클레오스테우스 lava dunkleosteus meshy_ai_textured_lava_dunkleosteus_3d_20261125_texture">
+        <button class="thumb" type="button" aria-label="라바 둔클레오스테우스 자세히 보기">
+          <img src="images/Meshy_AI_Textured_Lava_Dunkleosteus_3D_20261125_texture.webp" alt="라바 둔클레오스테우스 3D 렌더링" loading="lazy" width="512" height="512">
+          <span class="badge b2">부분 리깅</span>
+        </button>
+        <div class="card-body">
+          <div class="titles">
+            <h3>라바 둔클레오스테우스</h3>
+            <span class="en">Lava Dunkleosteus</span>
+          </div>
+          <p class="file" title="Meshy_AI_Textured_Lava_Dunkleosteus_3D_20261125_texture.glb">Meshy_AI_Textured_Lava_Dunkleosteus_3D_20261125_texture.glb</p>
+          <p class="reason">판금 턱을 가진 고대어(19파츠)예요. 턱과 꼬리만 움직여도 위압적인 헤엄이 표현됩니다.</p>
+          <div class="tip"><span class="tip-label">구현 팁</span><p>턱 1본(위·아래 분리) + 꼬리 2본. 턱은 크게 벌렸다 천천히 닫으세요.</p></div>
+          
+          <div class="chips">
+            <span>15,572 tris</span>
+            <span>파츠 19</span>
+            <span>0.77×0.90×2.00</span>
+          </div>
+          <div class="card-foot">
+            <button class="more" type="button">자세히 보기 →</button>
+          </div>
+          <div class="detail" hidden><div class="field"><h4>본 구조</h4><p class="bones">Jaw 2 · Tail 2</p></div></div>
+        </div>
+      </article>
+      <article class="card" data-cat="2" data-search="라바 랍스터 lava lobster meshy_ai_textured_lava_lobster_3d_20261125_texture">
+        <button class="thumb" type="button" aria-label="라바 랍스터 자세히 보기">
+          <img src="images/Meshy_AI_Textured_Lava_Lobster_3D_20261125_texture.webp" alt="라바 랍스터 3D 렌더링" loading="lazy" width="512" height="512">
+          <span class="badge b2">부분 리깅</span>
+        </button>
+        <div class="card-body">
+          <div class="titles">
+            <h3>라바 랍스터</h3>
+            <span class="en">Lava Lobster</span>
+          </div>
+          <p class="file" title="Meshy_AI_Textured_Lava_Lobster_3D_20261125_texture.glb">Meshy_AI_Textured_Lava_Lobster_3D_20261125_texture.glb</p>
+          <p class="reason">집게와 다리, 부채꼬리가 15파츠로 나뉜 바닷가재예요. 집게와 다리만 움직여도 충분합니다.</p>
+          <div class="tip"><span class="tip-label">구현 팁</span><p>집게 2본 + 다리 4본 + 꼬리 1본. 꼬리는 위험할 때 말아 올리는 트윈으로 쓰세요.</p></div>
+          
+          <div class="chips">
+            <span>15,760 tris</span>
+            <span>파츠 15</span>
+            <span>0.88×0.67×2.00</span>
+          </div>
+          <div class="card-foot">
+            <button class="more" type="button">자세히 보기 →</button>
+          </div>
+          <div class="detail" hidden><div class="field"><h4>본 구조</h4><p class="bones">Claws 2 · Legs 4 · Tail 1</p></div></div>
+        </div>
+      </article>
+      <article class="card" data-cat="2" data-search="라바 샤크 lava shark meshy_ai_textured_lava_shark_3d_20261125_texture">
+        <button class="thumb" type="button" aria-label="라바 샤크 자세히 보기">
+          <img src="images/Meshy_AI_Textured_Lava_Shark_3D_20261125_texture.webp" alt="라바 샤크 3D 렌더링" loading="lazy" width="512" height="512">
+          <span class="badge b2">부분 리깅</span>
+        </button>
+        <div class="card-body">
+          <div class="titles">
+            <h3>라바 샤크</h3>
+            <span class="en">Lava Shark</span>
+          </div>
+          <p class="file" title="Meshy_AI_Textured_Lava_Shark_3D_20261125_texture.glb">Meshy_AI_Textured_Lava_Shark_3D_20261125_texture.glb</p>
+          <p class="reason">용암 판금이 붙은 상어(64파츠)예요. 꼬리와 턱, 가슴지느러미만 다뤄도 사나운 헤엄이 나옵니다.</p>
+          <div class="tip"><span class="tip-label">구현 팁</span><p>꼬리 2본 + 턱 1본 + 가슴지느러미 2본. 용암 파편은 몸통에 고정하세요.</p></div>
+          
+          <div class="chips">
+            <span>14,401 tris</span>
+            <span>파츠 64</span>
+            <span>0.64×0.81×2.00</span>
+          </div>
+          <div class="card-foot">
+            <button class="more" type="button">자세히 보기 →</button>
+          </div>
+          <div class="detail" hidden><div class="field"><h4>본 구조</h4><p class="bones">Tail 2 · Jaw 1 · Pectoral_L/R 1</p></div></div>
+        </div>
+      </article>
+      <article class="card" data-cat="2" data-search="리파인드 젤리피시 refined jellyfish meshy_ai_textured_refined_jellyfish_pet_3d_20261125_texture">
+        <button class="thumb" type="button" aria-label="리파인드 젤리피시 자세히 보기">
+          <img src="images/Meshy_AI_Textured_Refined_Jellyfish_Pet_3D_20261125_texture.webp" alt="리파인드 젤리피시 3D 렌더링" loading="lazy" width="512" height="512">
+          <span class="badge b2">부분 리깅</span>
+        </button>
+        <div class="card-body">
+          <div class="titles">
+            <h3>리파인드 젤리피시</h3>
+            <span class="en">Refined Jellyfish</span>
+          </div>
+          <p class="file" title="Meshy_AI_Textured_Refined_Jellyfish_Pet_3D_20261125_texture.glb">Meshy_AI_Textured_Refined_Jellyfish_Pet_3D_20261125_texture.glb</p>
+          <p class="reason">두꺼운 촉수 6개가 우산과 분리된 6파츠 모델이에요. 우산은 코드로 맥동시키고 촉수는 파츠 회전으로 흔들면 됩니다.</p>
+          <div class="tip"><span class="tip-label">구현 팁</span><p>촉수 6본(뿌리 회전) + 우산은 Model:ScaleTo 맥동. 촉수는 0.15초 위상차로 따라오게 하세요.</p></div>
+          
+          <div class="chips">
+            <span>15,698 tris</span>
+            <span>파츠 6</span>
+            <span>1.76×2.00×1.42</span>
+          </div>
+          <div class="card-foot">
+            <button class="more" type="button">자세히 보기 →</button>
+          </div>
+          <div class="detail" hidden><div class="field"><h4>본 구조</h4><p class="bones">Tentacles 6 (우산은 스케일)</p></div></div>
+        </div>
+      </article>
+      <article class="card" data-cat="2" data-search="바다거북 sea turtle meshy_ai_sea_turtle_pet_3d_20261125_image-to-3d-texture">
+        <button class="thumb" type="button" aria-label="바다거북 자세히 보기">
+          <img src="images/Meshy_AI_Sea_Turtle_Pet_3D_20261125_image-to-3d-texture.webp" alt="바다거북 3D 렌더링" loading="lazy" width="512" height="512">
+          <span class="badge b2">부분 리깅</span>
+        </button>
+        <div class="card-body">
+          <div class="titles">
+            <h3>바다거북</h3>
+            <span class="en">Sea Turtle</span>
+          </div>
+          <p class="file" title="Meshy_AI_Sea_Turtle_Pet_3D_20261125_image-to-3d-texture.glb">Meshy_AI_Sea_Turtle_Pet_3D_20261125_image-to-3d-texture.glb</p>
+          <p class="reason">단단한 등딱지와 앞뒤 4개의 물갈퀴가 한 덩어리(1파츠)예요. 물갈퀴와 목만 리깅하면 거북이 헤엄이 완성됩니다.</p>
+          <div class="tip"><span class="tip-label">구현 팁</span><p>앞 물갈퀴 2본씩 + 뒤 물갈퀴 1본씩 + 목 2본. 앞다리는 위아래 8자 궤적으로 젓습니다.</p></div>
+          <p class="note">⚠ 56만 트라이앵글 — 업로드 전 데시메이트 필수</p>
+          <div class="chips">
+            <span>561,888 tris</span>
+            <span>파츠 1</span>
+            <span>1.53×1.10×1.90</span>
+          </div>
+          <div class="card-foot">
+            <button class="more" type="button">자세히 보기 →</button>
+          </div>
+          <div class="detail" hidden><div class="field"><h4>본 구조</h4><p class="bones">Flipper_FL/FR 2 · BL/BR 1 · Neck 2</p></div></div>
+        </div>
+      </article>
+      <article class="card" data-cat="2" data-search="슈림프 shrimp meshy_ai_textured_shrimp_pet_3d_20261125_texture">
+        <button class="thumb" type="button" aria-label="슈림프 자세히 보기">
+          <img src="images/Meshy_AI_Textured_Shrimp_Pet_3D_20261125_texture.webp" alt="슈림프 3D 렌더링" loading="lazy" width="512" height="512">
+          <span class="badge b2">부분 리깅</span>
+        </button>
+        <div class="card-body">
+          <div class="titles">
+            <h3>슈림프</h3>
+            <span class="en">Shrimp</span>
+          </div>
+          <p class="file" title="Meshy_AI_Textured_Shrimp_Pet_3D_20261125_texture.glb">Meshy_AI_Textured_Shrimp_Pet_3D_20261125_texture.glb</p>
+          <p class="reason">더듬이와 다리, 꼬리마디가 8파츠로 나뉜 새우예요. 다리와 꼬리만 움직여도 물속에서 떠다니는 느낌이 납니다.</p>
+          <div class="tip"><span class="tip-label">구현 팁</span><p>다리 4본 + 꼬리 2본 + 더듬이 2본. 꼬리는 위험 시 움찔 접는 동작으로 쓰세요.</p></div>
+          
+          <div class="chips">
+            <span>14,707 tris</span>
+            <span>파츠 8</span>
+            <span>0.75×0.68×2.00</span>
+          </div>
+          <div class="card-foot">
+            <button class="more" type="button">자세히 보기 →</button>
+          </div>
+          <div class="detail" hidden><div class="field"><h4>본 구조</h4><p class="bones">Legs 4 · Tail 2 · Antennae 2</p></div></div>
+        </div>
+      </article>
+      <article class="card" data-cat="2" data-search="스노우 씰 snow seal meshy_ai_textured_snow_seal_3d_20261125_texture">
+        <button class="thumb" type="button" aria-label="스노우 씰 자세히 보기">
+          <img src="images/Meshy_AI_Textured_Snow_Seal_3D_20261125_texture.webp" alt="스노우 씰 3D 렌더링" loading="lazy" width="512" height="512">
+          <span class="badge b2">부분 리깅</span>
+        </button>
+        <div class="card-body">
+          <div class="titles">
+            <h3>스노우 씰</h3>
+            <span class="en">Snow Seal</span>
+          </div>
+          <p class="file" title="Meshy_AI_Textured_Snow_Seal_3D_20261125_texture.glb">Meshy_AI_Textured_Snow_Seal_3D_20261125_texture.glb</p>
+          <p class="reason">물범(7파츠)이에요. 앞뒤 물갈퀴와 몸통 굽히기만으로 수영과 기어가기를 모두 표현할 수 있습니다.</p>
+          <div class="tip"><span class="tip-label">구현 팁</span><p>물갈퀴 4개 + 몸통 2본. 물에서는 몸통을 굽혀 물결치고, 땅에서는 앞다리로 끌며 이동하세요.</p></div>
+          
+          <div class="chips">
+            <span>15,340 tris</span>
+            <span>파츠 7</span>
+            <span>1.21×0.95×2.00</span>
+          </div>
+          <div class="card-foot">
+            <button class="more" type="button">자세히 보기 →</button>
+          </div>
+          <div class="detail" hidden><div class="field"><h4>본 구조</h4><p class="bones">Flippers 4 · Spine 2</p></div></div>
+        </div>
+      </article>
+      <article class="card" data-cat="2" data-search="스콜피언피시 scorpionfish meshy_ai_textured_scorpionfish_pet_3d_20261126_texture">
+        <button class="thumb" type="button" aria-label="스콜피언피시 자세히 보기">
+          <img src="images/Meshy_AI_Textured_Scorpionfish_Pet_3D_20261126_texture.webp" alt="스콜피언피시 3D 렌더링" loading="lazy" width="512" height="512">
+          <span class="badge b2">부분 리깅</span>
+        </button>
+        <div class="card-body">
+          <div class="titles">
+            <h3>스콜피언피시</h3>
+            <span class="en">Scorpionfish</span>
+          </div>
+          <p class="file" title="Meshy_AI_Textured_Scorpionfish_Pet_3D_20261126_texture.glb">Meshy_AI_Textured_Scorpionfish_Pet_3D_20261126_texture.glb</p>
+          <p class="reason">부채처럼 펼쳐진 큰 지느러미가 18파츠로 나뉜 쏠배감펭이에요. 가슴지느러미와 꼬리만 움직여도 충분합니다.</p>
+          <div class="tip"><span class="tip-label">구현 팁</span><p>가슴지느러미 3본씩 + 꼬리 2본 + 등지느러미 4본. 부채 지느러미는 접었다 펴는 트윈이 잘 어울립니다.</p></div>
+          
+          <div class="chips">
+            <span>14,793 tris</span>
+            <span>파츠 18</span>
+            <span>1.37×1.13×2.00</span>
+          </div>
+          <div class="card-foot">
+            <button class="more" type="button">자세히 보기 →</button>
+          </div>
+          <div class="detail" hidden><div class="field"><h4>본 구조</h4><p class="bones">Pectoral_L/R 3 · Tail 2 · Dorsal 4</p></div></div>
+        </div>
+      </article>
+      <article class="card" data-cat="2" data-search="스트라이프 피시 striped fish meshy_ai_striped_fish_pet_20261125_texture">
+        <button class="thumb" type="button" aria-label="스트라이프 피시 자세히 보기">
+          <img src="images/Meshy_AI_Striped_Fish_Pet_20261125_texture.webp" alt="스트라이프 피시 3D 렌더링" loading="lazy" width="512" height="512">
+          <span class="badge b2">부분 리깅</span>
+        </button>
+        <div class="card-body">
+          <div class="titles">
+            <h3>스트라이프 피시</h3>
+            <span class="en">Striped Fish</span>
+          </div>
+          <p class="file" title="Meshy_AI_Striped_Fish_Pet_20261125_texture.glb">Meshy_AI_Striped_Fish_Pet_20261125_texture.glb</p>
+          <p class="reason">통통한 그루퍼형 몸통에 지느러미가 12파츠로 나뉘어 있어요. 꼬리와 가슴지느러미만 움직여도 충분합니다.</p>
+          <div class="tip"><span class="tip-label">구현 팁</span><p>꼬리 2본 + 가슴지느러미 1본씩. 무게감 있게 느린 주기(1.2초)로 흔드세요.</p></div>
+          
+          <div class="chips">
+            <span>12,228 tris</span>
+            <span>파츠 12</span>
+            <span>0.43×0.42×0.95</span>
+          </div>
+          <div class="card-foot">
+            <button class="more" type="button">자세히 보기 →</button>
+          </div>
+          <div class="detail" hidden><div class="field"><h4>본 구조</h4><p class="bones">Tail 2 · Pectoral_L/R 1</p></div></div>
+        </div>
+      </article>
+      <article class="card" data-cat="2" data-search="아귀 anglerfish meshy_ai_textured_anglerfish_pet_3d_20261125_texture">
+        <button class="thumb" type="button" aria-label="아귀 자세히 보기">
+          <img src="images/Meshy_AI_Textured_Anglerfish_Pet_3D_20261125_texture.webp" alt="아귀 3D 렌더링" loading="lazy" width="512" height="512">
+          <span class="badge b2">부분 리깅</span>
+        </button>
+        <div class="card-body">
+          <div class="titles">
+            <h3>아귀</h3>
+            <span class="en">Anglerfish</span>
+          </div>
+          <p class="file" title="Meshy_AI_Textured_Anglerfish_Pet_3D_20261125_texture.glb">Meshy_AI_Textured_Anglerfish_Pet_3D_20261125_texture.glb</p>
+          <p class="reason">거대한 턱과 유인 돌기가 실루엣을 결정하는 모델이에요. 턱 벌리기와 안테나 흔들기만 하면 아귀다운 움직임이 나옵니다.</p>
+          <div class="tip"><span class="tip-label">구현 팁</span><p>턱 1본 + 안테나 2본. 안테나는 파츠로 분리하면 코드(CFrame)로 흔들 수 있어 리깅 없이도 됩니다.</p></div>
+          <p class="note">⚠ 43만 트라이앵글 — 업로드 전 데시메이트 필수</p>
+          <div class="chips">
+            <span>435,994 tris</span>
+            <span>파츠 1</span>
+            <span>1.25×1.16×2.00</span>
+          </div>
+          <div class="card-foot">
+            <button class="more" type="button">자세히 보기 →</button>
+          </div>
+          <div class="detail" hidden><div class="field"><h4>본 구조</h4><p class="bones">Jaw 1 · Lure 2</p></div></div>
+        </div>
+      </article>
+      <article class="card" data-cat="2" data-search="아머드 샤크 armored shark meshy_ai_textured_armored_shark_pet_3d_20261125_texture">
+        <button class="thumb" type="button" aria-label="아머드 샤크 자세히 보기">
+          <img src="images/Meshy_AI_Textured_Armored_Shark_Pet_3D_20261125_texture.webp" alt="아머드 샤크 3D 렌더링" loading="lazy" width="512" height="512">
+          <span class="badge b2">부분 리깅</span>
+        </button>
+        <div class="card-body">
+          <div class="titles">
+            <h3>아머드 샤크</h3>
+            <span class="en">Armored Shark</span>
+          </div>
+          <p class="file" title="Meshy_AI_Textured_Armored_Shark_Pet_3D_20261125_texture.glb">Meshy_AI_Textured_Armored_Shark_Pet_3D_20261125_texture.glb</p>
+          <p class="reason">판금 상어(50파츠)예요. 몸통 굴곡이 거의 필요 없어 꼬리·가슴지느러미·턱만 다뤄도 위화감이 없습니다.</p>
+          <div class="tip"><span class="tip-label">구현 팁</span><p>꼬리 2본 + 가슴지느러미 2본 + 턱 1본. 판금 틈이 벌어지지 않게 웨이트를 단단히 고정하세요.</p></div>
+          
+          <div class="chips">
+            <span>15,032 tris</span>
+            <span>파츠 50</span>
+            <span>1.07×0.83×2.00</span>
+          </div>
+          <div class="card-foot">
+            <button class="more" type="button">자세히 보기 →</button>
+          </div>
+          <div class="detail" hidden><div class="field"><h4>본 구조</h4><p class="bones">Tail 2 · Pectoral_L/R 1 · Jaw 1</p></div></div>
+        </div>
+      </article>
+      <article class="card" data-cat="2" data-search="아머드 크랩 armored crab meshy_ai_textured_armored_crab_pet_3d_20261125_texture">
+        <button class="thumb" type="button" aria-label="아머드 크랩 자세히 보기">
+          <img src="images/Meshy_AI_Textured_Armored_Crab_Pet_3D_20261125_texture.webp" alt="아머드 크랩 3D 렌더링" loading="lazy" width="512" height="512">
+          <span class="badge b2">부분 리깅</span>
+        </button>
+        <div class="card-body">
+          <div class="titles">
+            <h3>아머드 크랩</h3>
+            <span class="en">Armored Crab</span>
+          </div>
+          <p class="file" title="Meshy_AI_Textured_Armored_Crab_Pet_3D_20261125_texture.glb">Meshy_AI_Textured_Armored_Crab_Pet_3D_20261125_texture.glb</p>
+          <p class="reason">뾰족한 판금 다리와 집게가 9파츠로 나뉜 게(2.0×1.7)예요. 다리 뿌리 본만 있어도 사납게 걷는 느낌이 납니다.</p>
+          <div class="tip"><span class="tip-label">구현 팁</span><p>다리 6본 + 집게 2본. 집게는 위아래로 10°씩 까딱이게 하면 위협적으로 보입니다.</p></div>
+          
+          <div class="chips">
+            <span>15,195 tris</span>
+            <span>파츠 9</span>
+            <span>2.00×1.09×1.70</span>
+          </div>
+          <div class="card-foot">
+            <button class="more" type="button">자세히 보기 →</button>
+          </div>
+          <div class="detail" hidden><div class="field"><h4>본 구조</h4><p class="bones">Legs 6 · Claws 2</p></div></div>
+        </div>
+      </article>
+      <article class="card" data-cat="2" data-search="아머드 피시 armored fish meshy_ai_textured_armored_fish_pet_3d_20261125_texture">
+        <button class="thumb" type="button" aria-label="아머드 피시 자세히 보기">
+          <img src="images/Meshy_AI_Textured_Armored_Fish_Pet_3D_20261125_texture.webp" alt="아머드 피시 3D 렌더링" loading="lazy" width="512" height="512">
+          <span class="badge b2">부분 리깅</span>
+        </button>
+        <div class="card-body">
+          <div class="titles">
+            <h3>아머드 피시</h3>
+            <span class="en">Armored Fish</span>
+          </div>
+          <p class="file" title="Meshy_AI_Textured_Armored_Fish_Pet_3D_20261125_texture.glb">Meshy_AI_Textured_Armored_Fish_Pet_3D_20261125_texture.glb</p>
+          <p class="reason">갑옷 판금이 몸통을 덮은 통통한 물고기(36파츠)예요. 판금이 몸통에 붙어 있어 굴곡은 적고, 꼬리와 가슴지느러미로 충분합니다.</p>
+          <div class="tip"><span class="tip-label">구현 팁</span><p>꼬리 2본 + 가슴지느러미 2본. 판금이 겹치지 않도록 꼬리 회전 각도를 15° 이내로 제한하세요.</p></div>
+          
+          <div class="chips">
+            <span>13,880 tris</span>
+            <span>파츠 36</span>
+            <span>0.97×1.18×2.00</span>
+          </div>
+          <div class="card-foot">
+            <button class="more" type="button">자세히 보기 →</button>
+          </div>
+          <div class="detail" hidden><div class="field"><h4>본 구조</h4><p class="bones">Tail 2 · Pectoral_L/R 1</p></div></div>
+        </div>
+      </article>
+      <article class="card" data-cat="2" data-search="아이스 나왈 ice narwhal meshy_ai_textured_ice_narwhal_3d_20261125_texture">
+        <button class="thumb" type="button" aria-label="아이스 나왈 자세히 보기">
+          <img src="images/Meshy_AI_Textured_Ice_Narwhal_3D_20261125_texture.webp" alt="아이스 나왈 3D 렌더링" loading="lazy" width="512" height="512">
+          <span class="badge b2">부분 리깅</span>
+        </button>
+        <div class="card-body">
+          <div class="titles">
+            <h3>아이스 나왈</h3>
+            <span class="en">Ice Narwhal</span>
+          </div>
+          <p class="file" title="Meshy_AI_Textured_Ice_Narwhal_3D_20261125_texture.glb">Meshy_AI_Textured_Ice_Narwhal_3D_20261125_texture.glb</p>
+          <p class="reason">외뿔이 달린 작은 고래(12파츠)예요. 몸통이 짧고 둥글어 꼬리와 가슴지느러미만으로 충분합니다.</p>
+          <div class="tip"><span class="tip-label">구현 팁</span><p>꼬리 2본 + 가슴지느러미 1본씩. 외뿔은 고정하고 몸통을 살짝 기울여 헤엄치세요.</p></div>
+          
+          <div class="chips">
+            <span>15,154 tris</span>
+            <span>파츠 12</span>
+            <span>1.17×0.72×2.00</span>
+          </div>
+          <div class="card-foot">
+            <button class="more" type="button">자세히 보기 →</button>
+          </div>
+          <div class="detail" hidden><div class="field"><h4>본 구조</h4><p class="bones">Tail 2 · Pectoral_L/R 1</p></div></div>
+        </div>
+      </article>
+      <article class="card" data-cat="2" data-search="아이스 샤크 ice shark meshy_ai_textured_ice_shark_3d_20261125_texture">
+        <button class="thumb" type="button" aria-label="아이스 샤크 자세히 보기">
+          <img src="images/Meshy_AI_Textured_Ice_Shark_3D_20261125_texture.webp" alt="아이스 샤크 3D 렌더링" loading="lazy" width="512" height="512">
+          <span class="badge b2">부분 리깅</span>
+        </button>
+        <div class="card-body">
+          <div class="titles">
+            <h3>아이스 샤크</h3>
+            <span class="en">Ice Shark</span>
+          </div>
+          <p class="file" title="Meshy_AI_Textured_Ice_Shark_3D_20261125_texture.glb">Meshy_AI_Textured_Ice_Shark_3D_20261125_texture.glb</p>
+          <p class="reason">얼음 결정이 박힌 상어(18파츠)예요. 꼬리와 턱, 가슴지느러미만 리깅하면 됩니다.</p>
+          <div class="tip"><span class="tip-label">구현 팁</span><p>꼬리 2본 + 턱 1본 + 가슴지느러미 2본. 결정이 깨지지 않게 회전 각도를 작게 유지하세요.</p></div>
+          
+          <div class="chips">
+            <span>15,065 tris</span>
+            <span>파츠 18</span>
+            <span>0.78×0.71×2.00</span>
+          </div>
+          <div class="card-foot">
+            <button class="more" type="button">자세히 보기 →</button>
+          </div>
+          <div class="detail" hidden><div class="field"><h4>본 구조</h4><p class="bones">Tail 2 · Jaw 1 · Pectoral_L/R 1</p></div></div>
+        </div>
+      </article>
+      <article class="card" data-cat="2" data-search="아이스 월러스 ice walrus meshy_ai_textured_ice_walrus_3d_20261125_texture">
+        <button class="thumb" type="button" aria-label="아이스 월러스 자세히 보기">
+          <img src="images/Meshy_AI_Textured_Ice_Walrus_3D_20261125_texture.webp" alt="아이스 월러스 3D 렌더링" loading="lazy" width="512" height="512">
+          <span class="badge b2">부분 리깅</span>
+        </button>
+        <div class="card-body">
+          <div class="titles">
+            <h3>아이스 월러스</h3>
+            <span class="en">Ice Walrus</span>
+          </div>
+          <p class="file" title="Meshy_AI_Textured_Ice_Walrus_3D_20261125_texture.glb">Meshy_AI_Textured_Ice_Walrus_3D_20261125_texture.glb</p>
+          <p class="reason">엄니와 앞뒤 물갈퀴가 있는 바다코끼리(38파츠)예요. 물갈퀴와 몸통 굽히기만으로 헤엄이 표현됩니다.</p>
+          <div class="tip"><span class="tip-label">구현 팁</span><p>물갈퀴 4개 + 몸통 2본. 물갈퀴는 앞뒤 교대로 20°씩 젓고, 엄니는 고정하세요.</p></div>
+          
+          <div class="chips">
+            <span>15,208 tris</span>
+            <span>파츠 38</span>
+            <span>1.32×1.24×2.00</span>
+          </div>
+          <div class="card-foot">
+            <button class="more" type="button">자세히 보기 →</button>
+          </div>
+          <div class="detail" hidden><div class="field"><h4>본 구조</h4><p class="bones">Flippers 4 · Spine 2</p></div></div>
+        </div>
+      </article>
+      <article class="card" data-cat="2" data-search="아이스 피시 ice fish meshy_ai_textured_ice_fish_3d_20261125_texture">
+        <button class="thumb" type="button" aria-label="아이스 피시 자세히 보기">
+          <img src="images/Meshy_AI_Textured_Ice_Fish_3D_20261125_texture.webp" alt="아이스 피시 3D 렌더링" loading="lazy" width="512" height="512">
+          <span class="badge b2">부분 리깅</span>
+        </button>
+        <div class="card-body">
+          <div class="titles">
+            <h3>아이스 피시</h3>
+            <span class="en">Ice Fish</span>
+          </div>
+          <p class="file" title="Meshy_AI_Textured_Ice_Fish_3D_20261125_texture.glb">Meshy_AI_Textured_Ice_Fish_3D_20261125_texture.glb</p>
+          <p class="reason">얼음 결정 지느러미가 5파츠로 나뉜 물고기예요. 꼬리와 가슴지느러미만 움직여도 충분히 살아 있습니다.</p>
+          <div class="tip"><span class="tip-label">구현 팁</span><p>꼬리 2본 + 가슴지느러미 2본. 얼음 파편은 단단하게 두고 지느러미만 흔드세요.</p></div>
+          
+          <div class="chips">
+            <span>15,687 tris</span>
+            <span>파츠 5</span>
+            <span>0.73×0.94×2.00</span>
+          </div>
+          <div class="card-foot">
+            <button class="more" type="button">자세히 보기 →</button>
+          </div>
+          <div class="detail" hidden><div class="field"><h4>본 구조</h4><p class="bones">Tail 2 · Pectoral_L/R 1</p></div></div>
+        </div>
+      </article>
+      <article class="card" data-cat="2" data-search="조개 펫 clam pet meshy_ai_clam_pet_20261125_texture">
+        <button class="thumb" type="button" aria-label="조개 펫 자세히 보기">
+          <img src="images/Meshy_AI_Clam_Pet_20261125_texture.webp" alt="조개 펫 3D 렌더링" loading="lazy" width="512" height="512">
+          <span class="badge b2">부분 리깅</span>
+        </button>
+        <div class="card-body">
+          <div class="titles">
+            <h3>조개 펫</h3>
+            <span class="en">Clam Pet</span>
+          </div>
+          <p class="file" title="Meshy_AI_Clam_Pet_20261125_texture.glb">Meshy_AI_Clam_Pet_20261125_texture.glb</p>
+          <p class="reason">둥근 껍데기 두 짝이 맞물린 3파츠 구조예요. 껍데기를 여닫는 동작만 처리하면 나머지는 통째로 떠 있어도 자연스럽습니다.</p>
+          <div class="tip"><span class="tip-label">구현 팁</span><p>상·하 껍데기 파츠를 분리해 HingeConstraint나 Motor6D로 -10°~+20° 회전시키고, 몸통은 CFrame 부유로 처리하세요.</p></div>
+          
+          <div class="chips">
+            <span>12,336 tris</span>
+            <span>파츠 3</span>
+            <span>0.95×0.61×0.95</span>
+          </div>
+          <div class="card-foot">
+            <button class="more" type="button">자세히 보기 →</button>
+          </div>
+          <div class="detail" hidden><div class="field"><h4>본 구조</h4><p class="bones">ShellTop · ShellBottom (경첩 2본)</p></div></div>
+        </div>
+      </article>
+      <article class="card" data-cat="2" data-search="참치 tuna meshy_ai_textured_tuna_pet_3d_20261125_texture">
+        <button class="thumb" type="button" aria-label="참치 자세히 보기">
+          <img src="images/Meshy_AI_Textured_Tuna_Pet_3D_20261125_texture.webp" alt="참치 3D 렌더링" loading="lazy" width="512" height="512">
+          <span class="badge b2">부분 리깅</span>
+        </button>
+        <div class="card-body">
+          <div class="titles">
+            <h3>참치</h3>
+            <span class="en">Tuna</span>
+          </div>
+          <p class="file" title="Meshy_AI_Textured_Tuna_Pet_3D_20261125_texture.glb">Meshy_AI_Textured_Tuna_Pet_3D_20261125_texture.glb</p>
+          <p class="reason">유선형 참치(18파츠)예요. 꼬리와 가슴지느러미만 리깅하면 빠른 헤엄이 자연스럽게 나옵니다.</p>
+          <div class="tip"><span class="tip-label">구현 팁</span><p>꼬리 3본 + 가슴지느러미 2본. 꼬리는 빠르고 작게(초당 3회) 흔들어 속도감을 내세요.</p></div>
+          
+          <div class="chips">
+            <span>11,900 tris</span>
+            <span>파츠 18</span>
+            <span>0.79×1.07×2.00</span>
+          </div>
+          <div class="card-foot">
+            <button class="more" type="button">자세히 보기 →</button>
+          </div>
+          <div class="detail" hidden><div class="field"><h4>본 구조</h4><p class="bones">Tail 3 · Pectoral_L/R 1</p></div></div>
+        </div>
+      </article>
+      <article class="card" data-cat="2" data-search="컬러풀 피시 펫 colorful fish pet meshy_ai_colorful_fish_pet_3d_20261125_texture">
+        <button class="thumb" type="button" aria-label="컬러풀 피시 펫 자세히 보기">
+          <img src="images/Meshy_AI_Colorful_Fish_Pet_3D_20261125_texture.webp" alt="컬러풀 피시 펫 3D 렌더링" loading="lazy" width="512" height="512">
+          <span class="badge b2">부분 리깅</span>
+        </button>
+        <div class="card-body">
+          <div class="titles">
+            <h3>컬러풀 피시 펫</h3>
+            <span class="en">Colorful Fish Pet</span>
+          </div>
+          <p class="file" title="Meshy_AI_Colorful_Fish_Pet_3D_20261125_texture.glb">Meshy_AI_Colorful_Fish_Pet_3D_20261125_texture.glb</p>
+          <p class="reason">각진 상자형 몸통에 꼬리·등지느러미가 6파츠로 나뉘어 있어요. 큰 꼬리 한 마디만 돌려도 물고기처럼 보입니다.</p>
+          <div class="tip"><span class="tip-label">구현 팁</span><p>꼬리 2본 + 등지느러미 1본. 웨이트는 꼬리 경계에서 부드럽게 블렌딩하세요.</p></div>
+          
+          <div class="chips">
+            <span>9,621 tris</span>
+            <span>파츠 6</span>
+            <span>0.46×0.48×0.96</span>
+          </div>
+          <div class="card-foot">
+            <button class="more" type="button">자세히 보기 →</button>
+          </div>
+          <div class="detail" hidden><div class="field"><h4>본 구조</h4><p class="bones">Tail 2 · Dorsal 1</p></div></div>
+        </div>
+      </article>
+      <article class="card" data-cat="2" data-search="코럴 선피시 coral sunfish meshy_ai_textured_thin_coral_sunfish_pet_3d_20261125_texture">
+        <button class="thumb" type="button" aria-label="코럴 선피시 자세히 보기">
+          <img src="images/Meshy_AI_Textured_Thin_Coral_Sunfish_Pet_3D_20261125_texture.webp" alt="코럴 선피시 3D 렌더링" loading="lazy" width="512" height="512">
+          <span class="badge b2">부분 리깅</span>
+        </button>
+        <div class="card-body">
+          <div class="titles">
+            <h3>코럴 선피시</h3>
+            <span class="en">Coral Sunfish</span>
+          </div>
+          <p class="file" title="Meshy_AI_Textured_Thin_Coral_Sunfish_Pet_3D_20261125_texture.glb">Meshy_AI_Textured_Thin_Coral_Sunfish_Pet_3D_20261125_texture.glb</p>
+          <p class="reason">위아래로 긴 지느러미가 달린 개복치(1파츠)예요. 가슴·등·배 지느러미 세 쌍이 실루엣의 핵심이라 부분 리깅이 필요합니다.</p>
+          <div class="tip"><span class="tip-label">구현 팁</span><p>지느러미 3쌍(각 2본) + 꼬리 1본. 지느러미는 8자로 천천히 젓는 것이 개복치답습니다.</p></div>
+          <p class="note">⚠ 48만 트라이앵글 — 업로드 전 데시메이트 필수</p>
+          <div class="chips">
+            <span>482,322 tris</span>
+            <span>파츠 1</span>
+            <span>1.11×1.73×2.00</span>
+          </div>
+          <div class="card-foot">
+            <button class="more" type="button">자세히 보기 →</button>
+          </div>
+          <div class="detail" hidden><div class="field"><h4>본 구조</h4><p class="bones">Fin_Dorsal/Anal/Pectoral 각 2 · Tail 1</p></div></div>
+        </div>
+      </article>
+      <article class="card" data-cat="2" data-search="크랩 crab meshy_ai_refined_crab_pet_3d_20261125_texture">
+        <button class="thumb" type="button" aria-label="크랩 자세히 보기">
+          <img src="images/Meshy_AI_Refined_Crab_Pet_3D_20261125_texture.webp" alt="크랩 3D 렌더링" loading="lazy" width="512" height="512">
+          <span class="badge b2">부분 리깅</span>
+        </button>
+        <div class="card-body">
+          <div class="titles">
+            <h3>크랩</h3>
+            <span class="en">Crab</span>
+          </div>
+          <p class="file" title="Meshy_AI_Refined_Crab_Pet_3D_20261125_texture.glb">Meshy_AI_Refined_Crab_Pet_3D_20261125_texture.glb</p>
+          <p class="reason">집게 2개와 다리 6개가 25파츠로 나뉜 게 모델이에요. 다리를 좌우 교대로 흔드는 간단한 리깅이면 게처럼 옆으로 걷습니다.</p>
+          <div class="tip"><span class="tip-label">구현 팁</span><p>다리 6본(뿌리 회전) + 집게 2본. 0.15초 위상차로 좌우 교대 회전을 주면 걷는 느낌이 납니다.</p></div>
+          
+          <div class="chips">
+            <span>10,428 tris</span>
+            <span>파츠 25</span>
+            <span>0.95×0.30×0.70</span>
+          </div>
+          <div class="card-foot">
+            <button class="more" type="button">자세히 보기 →</button>
+          </div>
+          <div class="detail" hidden><div class="field"><h4>본 구조</h4><p class="bones">Legs 6 · Claws 2</p></div></div>
+        </div>
+      </article>
+      <article class="card" data-cat="2" data-search="크리스탈 샤크 crystal shark meshy_ai_crystal_shark_20261203_texture">
+        <button class="thumb" type="button" aria-label="크리스탈 샤크 자세히 보기">
+          <img src="images/Meshy_AI_Crystal_Shark_20261203_texture.webp" alt="크리스탈 샤크 3D 렌더링" loading="lazy" width="512" height="512">
+          <span class="badge b2">부분 리깅</span>
+        </button>
+        <div class="card-body">
+          <div class="titles">
+            <h3>크리스탈 샤크</h3>
+            <span class="en">Crystal Shark</span>
+          </div>
+          <p class="file" title="Meshy_AI_Crystal_Shark_20261203_texture.glb">Meshy_AI_Crystal_Shark_20261203_texture.glb</p>
+          <p class="reason">수정 파편이 박힌 상어지만 몸통 전체가 1파츠(4,728 tris)로 가벼워요. 수정 재질 덕에 몸통 굴곡이 거의 티 나지 않아 꼬리·가슴지느러미·턱만 다뤄도 됩니다.</p>
+          <div class="tip"><span class="tip-label">구현 팁</span><p>꼬리 2본 + 가슴지느러미 2본 + 턱 1본. 62종 중 폴리곤이 가장 적어 성능 부담이 없습니다.</p></div>
+          
+          <div class="chips">
+            <span>4,728 tris</span>
+            <span>파츠 1</span>
+            <span>0.52×0.44×0.95</span>
+          </div>
+          <div class="card-foot">
+            <button class="more" type="button">자세히 보기 →</button>
+          </div>
+          <div class="detail" hidden><div class="field"><h4>본 구조</h4><p class="bones">Tail 2 · Pectoral_L/R 1 · Jaw 1</p></div></div>
+        </div>
+      </article>
+      <article class="card" data-cat="2" data-search="크리스탈 소드피시 crystal swordfish meshy_ai_textured_crystal_swordfish_3d_20261125_texture">
+        <button class="thumb" type="button" aria-label="크리스탈 소드피시 자세히 보기">
+          <img src="images/Meshy_AI_Textured_Crystal_Swordfish_3D_20261125_texture.webp" alt="크리스탈 소드피시 3D 렌더링" loading="lazy" width="512" height="512">
+          <span class="badge b2">부분 리깅</span>
+        </button>
+        <div class="card-body">
+          <div class="titles">
+            <h3>크리스탈 소드피시</h3>
+            <span class="en">Crystal Swordfish</span>
+          </div>
+          <p class="file" title="Meshy_AI_Textured_Crystal_Swordfish_3D_20261125_texture.glb">Meshy_AI_Textured_Crystal_Swordfish_3D_20261125_texture.glb</p>
+          <p class="reason">긴 주둥이와 큰 등지느러미가 특징인 7파츠 모델이에요. 주둥이는 고정해도 꼬리와 등지느러미만으로 충분합니다.</p>
+          <div class="tip"><span class="tip-label">구현 팁</span><p>꼬리 2본 + 등지느러미 1본 + 가슴지느러미 2본. 등지느러미는 펄럭이듯 빠르게 흔드세요.</p></div>
+          
+          <div class="chips">
+            <span>15,334 tris</span>
+            <span>파츠 7</span>
+            <span>0.67×0.76×2.00</span>
+          </div>
+          <div class="card-foot">
+            <button class="more" type="button">자세히 보기 →</button>
+          </div>
+          <div class="detail" hidden><div class="field"><h4>본 구조</h4><p class="bones">Tail 2 · Dorsal 1 · Pectoral_L/R 1</p></div></div>
+        </div>
+      </article>
+      <article class="card" data-cat="2" data-search="크리스탈 웨일 crystal whale meshy_ai_textured_crystal_whale_3d_20261125_texture">
+        <button class="thumb" type="button" aria-label="크리스탈 웨일 자세히 보기">
+          <img src="images/Meshy_AI_Textured_Crystal_Whale_3D_20261125_texture.webp" alt="크리스탈 웨일 3D 렌더링" loading="lazy" width="512" height="512">
+          <span class="badge b2">부분 리깅</span>
+        </button>
+        <div class="card-body">
+          <div class="titles">
+            <h3>크리스탈 웨일</h3>
+            <span class="en">Crystal Whale</span>
+          </div>
+          <p class="file" title="Meshy_AI_Textured_Crystal_Whale_3D_20261125_texture.glb">Meshy_AI_Textured_Crystal_Whale_3D_20261125_texture.glb</p>
+          <p class="reason">수정 고래(56파츠)예요. 몸통은 단단하고 꼬리와 가슴지느러미만 리깅해도 느린 유영이 자연스럽습니다.</p>
+          <div class="tip"><span class="tip-label">구현 팁</span><p>꼬리 2본 + 가슴지느러미 2본. 4초 주기의 아주 느린 상하 운동이 고래답습니다.</p></div>
+          
+          <div class="chips">
+            <span>9,811 tris</span>
+            <span>파츠 56</span>
+            <span>0.85×0.75×2.00</span>
+          </div>
+          <div class="card-foot">
+            <button class="more" type="button">자세히 보기 →</button>
+          </div>
+          <div class="detail" hidden><div class="field"><h4>본 구조</h4><p class="bones">Tail 2 · Pectoral_L/R 1</p></div></div>
+        </div>
+      </article>
+      <article class="card" data-cat="2" data-search="크리스탈 이소포드 crystal isopod meshy_ai_textured_crystal_isopod_3d_20261125_texture">
+        <button class="thumb" type="button" aria-label="크리스탈 이소포드 자세히 보기">
+          <img src="images/Meshy_AI_Textured_Crystal_Isopod_3D_20261125_texture.webp" alt="크리스탈 이소포드 3D 렌더링" loading="lazy" width="512" height="512">
+          <span class="badge b2">부분 리깅</span>
+        </button>
+        <div class="card-body">
+          <div class="titles">
+            <h3>크리스탈 이소포드</h3>
+            <span class="en">Crystal Isopod</span>
+          </div>
+          <p class="file" title="Meshy_AI_Textured_Crystal_Isopod_3D_20261125_texture.glb">Meshy_AI_Textured_Crystal_Isopod_3D_20261125_texture.glb</p>
+          <p class="reason">갑각에 다리가 여러 개 달린 쥐며느리형(22파츠)이에요. 다리를 좌우로 파도타기 하듯 움직이면 바닥을 기어갑니다.</p>
+          <div class="tip"><span class="tip-label">구현 팁</span><p>다리 4쌍(각 1본)을 0.1초 위상차로 회전. 몸통은 낮게 유지하고 이동 방향으로 살짝 기울이세요.</p></div>
+          
+          <div class="chips">
+            <span>13,117 tris</span>
+            <span>파츠 22</span>
+            <span>1.14×0.67×2.00</span>
+          </div>
+          <div class="card-foot">
+            <button class="more" type="button">자세히 보기 →</button>
+          </div>
+          <div class="detail" hidden><div class="field"><h4>본 구조</h4><p class="bones">Legs 4×2 · Body 1</p></div></div>
+        </div>
+      </article>
+      <article class="card" data-cat="2" data-search="크림슨 샤크 crimson shark meshy_ai_textured_crimson_shark_pet_3d_20261126_texture">
+        <button class="thumb" type="button" aria-label="크림슨 샤크 자세히 보기">
+          <img src="images/Meshy_AI_Textured_Crimson_Shark_Pet_3D_20261126_texture.webp" alt="크림슨 샤크 3D 렌더링" loading="lazy" width="512" height="512">
+          <span class="badge b2">부분 리깅</span>
+        </button>
+        <div class="card-body">
+          <div class="titles">
+            <h3>크림슨 샤크</h3>
+            <span class="en">Crimson Shark</span>
+          </div>
+          <p class="file" title="Meshy_AI_Textured_Crimson_Shark_Pet_3D_20261126_texture.glb">Meshy_AI_Textured_Crimson_Shark_Pet_3D_20261126_texture.glb</p>
+          <p class="reason">날렵한 몸통에 크게 벌어진 턱이 7파츠로 나뉜 상어예요. 꼬리와 턱만 움직여도 사나운 헤엄이 나옵니다.</p>
+          <div class="tip"><span class="tip-label">구현 팁</span><p>꼬리 2본 + 턱 1본 + 가슴지느러미 2본. 턱은 물 때 25°까지 벌리세요.</p></div>
+          
+          <div class="chips">
+            <span>15,740 tris</span>
+            <span>파츠 7</span>
+            <span>0.55×0.51×2.00</span>
+          </div>
+          <div class="card-foot">
+            <button class="more" type="button">자세히 보기 →</button>
+          </div>
+          <div class="detail" hidden><div class="field"><h4>본 구조</h4><p class="bones">Tail 2 · Jaw 1 · Pectoral_L/R 1</p></div></div>
+        </div>
+      </article>
+      <article class="card" data-cat="2" data-search="클리오네 clione (sea angel) meshy_ai_textured_clione_pet_3d_20261126_texture">
+        <button class="thumb" type="button" aria-label="클리오네 자세히 보기">
+          <img src="images/Meshy_AI_Textured_Clione_Pet_3D_20261126_texture.webp" alt="클리오네 3D 렌더링" loading="lazy" width="512" height="512">
+          <span class="badge b2">부분 리깅</span>
+        </button>
+        <div class="card-body">
+          <div class="titles">
+            <h3>클리오네</h3>
+            <span class="en">Clione (Sea Angel)</span>
+          </div>
+          <p class="file" title="Meshy_AI_Textured_Clione_Pet_3D_20261126_texture.glb">Meshy_AI_Textured_Clione_Pet_3D_20261126_texture.glb</p>
+          <p class="reason">두 개의 날개(파라포디아)가 11파츠로 분리된 바다천사예요. 날개를 젓는 본만 있으면 우아한 수영이 나옵니다.</p>
+          <div class="tip"><span class="tip-label">구현 팁</span><p>날개 좌우 각 2본 + 꼬리 1본. 날개는 위아래로 크게(30°), 꼬리는 좌우로 작게 흔드세요.</p></div>
+          
+          <div class="chips">
+            <span>15,153 tris</span>
+            <span>파츠 11</span>
+            <span>2.00×1.09×1.36</span>
+          </div>
+          <div class="card-foot">
+            <button class="more" type="button">자세히 보기 →</button>
+          </div>
+          <div class="detail" hidden><div class="field"><h4>본 구조</h4><p class="bones">Wing_L/R 각 2 · Tail 1</p></div></div>
+        </div>
+      </article>
+      <article class="card" data-cat="2" data-search="템플 웨일 temple whale meshy_ai_refined_temple_whale_pet_3d_20261125_texture">
+        <button class="thumb" type="button" aria-label="템플 웨일 자세히 보기">
+          <img src="images/Meshy_AI_Refined_Temple_Whale_Pet_3D_20261125_texture.webp" alt="템플 웨일 3D 렌더링" loading="lazy" width="512" height="512">
+          <span class="badge b2">부분 리깅</span>
+        </button>
+        <div class="card-body">
+          <div class="titles">
+            <h3>템플 웨일</h3>
+            <span class="en">Temple Whale</span>
+          </div>
+          <p class="file" title="Meshy_AI_Refined_Temple_Whale_Pet_3D_20261125_texture.glb">Meshy_AI_Refined_Temple_Whale_Pet_3D_20261125_texture.glb</p>
+          <p class="reason">등에 사원이 얹힌 고래(58파츠)예요. 몸통과 사원은 단단하게 두고 꼬리와 가슴지느러미만 리깅해도 거대한 고래의 느린 유영이 나옵니다.</p>
+          <div class="tip"><span class="tip-label">구현 팁</span><p>꼬리 2본 + 가슴지느러미 2본. 사원이 흔들리지 않게 몸통 웨이트는 고정하세요.</p></div>
+          
+          <div class="chips">
+            <span>13,449 tris</span>
+            <span>파츠 58</span>
+            <span>0.65×0.44×0.95</span>
+          </div>
+          <div class="card-foot">
+            <button class="more" type="button">자세히 보기 →</button>
+          </div>
+          <div class="detail" hidden><div class="field"><h4>본 구조</h4><p class="bones">Tail 2 · Pectoral_L/R 1</p></div></div>
+        </div>
+      </article>
+      <article class="card" data-cat="2" data-search="톱상어 sawshark meshy_ai_final_sawshark_3d_20261125_texture">
+        <button class="thumb" type="button" aria-label="톱상어 자세히 보기">
+          <img src="images/Meshy_AI_Final_Sawshark_3D_20261125_texture.webp" alt="톱상어 3D 렌더링" loading="lazy" width="512" height="512">
+          <span class="badge b2">부분 리깅</span>
+        </button>
+        <div class="card-body">
+          <div class="titles">
+            <h3>톱상어</h3>
+            <span class="en">Sawshark</span>
+          </div>
+          <p class="file" title="Meshy_AI_Final_Sawshark_3D_20261125_texture.glb">Meshy_AI_Final_Sawshark_3D_20261125_texture.glb</p>
+          <p class="reason">길쭉한 톱 로스터가 특징인 35파츠 모델이에요. 로스터는 단단하게 두고 꼬리·가슴지느러미·턱만 움직여도 위화감이 없습니다.</p>
+          <div class="tip"><span class="tip-label">구현 팁</span><p>꼬리 2본, 가슴지느러미 2본, 턱 1본. 로스터(톱)는 별도 본 없이 고정해도 됩니다.</p></div>
+          
+          <div class="chips">
+            <span>9,510 tris</span>
+            <span>파츠 35</span>
+            <span>0.26×0.31×0.95</span>
+          </div>
+          <div class="card-foot">
+            <button class="more" type="button">자세히 보기 →</button>
+          </div>
+          <div class="detail" hidden><div class="field"><h4>본 구조</h4><p class="bones">Tail 2 · Pectoral_L/R 1 · Jaw 1</p></div></div>
+        </div>
+      </article>
+      <article class="card" data-cat="2" data-search="피라냐 piranha meshy_ai_piranha_pet_3d_20261125_image-to-3d-texture">
+        <button class="thumb" type="button" aria-label="피라냐 자세히 보기">
+          <img src="images/Meshy_AI_Piranha_Pet_3D_20261125_image-to-3d-texture.webp" alt="피라냐 3D 렌더링" loading="lazy" width="512" height="512">
+          <span class="badge b2">부분 리깅</span>
+        </button>
+        <div class="card-body">
+          <div class="titles">
+            <h3>피라냐</h3>
+            <span class="en">Piranha</span>
+          </div>
+          <p class="file" title="Meshy_AI_Piranha_Pet_3D_20261125_image-to-3d-texture.glb">Meshy_AI_Piranha_Pet_3D_20261125_image-to-3d-texture.glb</p>
+          <p class="reason">큰 턱과 이빨이 실루엣의 핵심인 2파츠 모델이에요. 턱을 벌리는 것과 꼬리 흔들기만으로 공격적인 느낌이 살아납니다.</p>
+          <div class="tip"><span class="tip-label">구현 팁</span><p>턱 1본(아래턱 회전) + 꼬리 2본. 물 때는 턱을 크게 벌리고 앞으로 돌진하는 트윈을 조합하세요.</p></div>
+          
+          <div class="chips">
+            <span>310,566 tris</span>
+            <span>파츠 1</span>
+            <span>0.82×1.06×1.90</span>
+          </div>
+          <div class="card-foot">
+            <button class="more" type="button">자세히 보기 →</button>
+          </div>
+          <div class="detail" hidden><div class="field"><h4>본 구조</h4><p class="bones">Jaw 1 · Tail 2</p></div></div>
+        </div>
+      </article>
+      <article class="card" data-cat="2" data-search="해마 seahorse meshy_ai_seahorse_pet_3d_20261125_image-to-3d-texture">
+        <button class="thumb" type="button" aria-label="해마 자세히 보기">
+          <img src="images/Meshy_AI_Seahorse_Pet_3D_20261125_image-to-3d-texture.webp" alt="해마 3D 렌더링" loading="lazy" width="512" height="512">
+          <span class="badge b2">부분 리깅</span>
+        </button>
+        <div class="card-body">
+          <div class="titles">
+            <h3>해마</h3>
+            <span class="en">Seahorse</span>
+          </div>
+          <p class="file" title="Meshy_AI_Seahorse_Pet_3D_20261125_image-to-3d-texture.glb">Meshy_AI_Seahorse_Pet_3D_20261125_image-to-3d-texture.glb</p>
+          <p class="reason">세로로 선 몸통에 말린 꼬리와 잎사귀 지느러미가 붙어 있어요. 꼬리 말기와 등지느러미 파닥임이 핵심이라 2~3본이면 충분합니다.</p>
+          <div class="tip"><span class="tip-label">구현 팁</span><p>꼬리 2본 + 등지느러미 1본. 꼬리는 천천히 말았다 풀었다 하고, 몸통은 위아래로 부유시키세요.</p></div>
+          <p class="note">⚠ 21만 트라이앵글 — 업로드 전 데시메이트 필수</p>
+          <div class="chips">
+            <span>216,252 tris</span>
+            <span>파츠 1</span>
+            <span>0.70×1.67×1.90</span>
+          </div>
+          <div class="card-foot">
+            <button class="more" type="button">자세히 보기 →</button>
+          </div>
+          <div class="detail" hidden><div class="field"><h4>본 구조</h4><p class="bones">Tail 2 · Dorsal 1</p></div></div>
+        </div>
+      </article>
+      <article class="card" data-cat="2" data-search="흰동가리 펫 clownfish pet meshy_ai_clownfish_pet_3d_20261125_texture">
+        <button class="thumb" type="button" aria-label="흰동가리 펫 자세히 보기">
+          <img src="images/Meshy_AI_Clownfish_Pet_3D_20261125_texture.webp" alt="흰동가리 펫 3D 렌더링" loading="lazy" width="512" height="512">
+          <span class="badge b2">부분 리깅</span>
+        </button>
+        <div class="card-body">
+          <div class="titles">
+            <h3>흰동가리 펫</h3>
+            <span class="en">Clownfish Pet</span>
+          </div>
+          <p class="file" title="Meshy_AI_Clownfish_Pet_3D_20261125_texture.glb">Meshy_AI_Clownfish_Pet_3D_20261125_texture.glb</p>
+          <p class="reason">통통한 몸통에 꼬리지느러미가 뚜렷한 9파츠 모델이에요. 꼬리와 가슴지느러미만 흔들어도 헤엄치는 느낌이 충분히 살아납니다.</p>
+          <div class="tip"><span class="tip-label">구현 팁</span><p>꼬리 2본(루트→꼬리끝)과 가슴지느러미 좌우 1본씩, 총 4~5본이면 됩니다. 몸통은 좌우로 6° 정도 롤.</p></div>
+          
+          <div class="chips">
+            <span>10,291 tris</span>
+            <span>파츠 9</span>
+            <span>0.57×0.57×0.96</span>
+          </div>
+          <div class="card-foot">
+            <button class="more" type="button">자세히 보기 →</button>
+          </div>
+          <div class="detail" hidden><div class="field"><h4>본 구조</h4><p class="bones">Tail 2 · Pectoral_L/R 각 1</p></div></div>
+        </div>
+      </article>
+      <article class="card" data-cat="3" data-search="고비 goby meshy_ai_stylized_goby_pet_3d_20261125_texture">
+        <button class="thumb" type="button" aria-label="고비 자세히 보기">
+          <img src="images/Meshy_AI_Stylized_Goby_Pet_3D_20261125_texture.webp" alt="고비 3D 렌더링" loading="lazy" width="512" height="512">
+          <span class="badge b3">코드만으로</span>
+        </button>
+        <div class="card-body">
+          <div class="titles">
+            <h3>고비</h3>
+            <span class="en">Goby</span>
+          </div>
+          <p class="file" title="Meshy_AI_Stylized_Goby_Pet_3D_20261125_texture.glb">Meshy_AI_Stylized_Goby_Pet_3D_20261125_texture.glb</p>
+          <p class="reason">바닥에 배를 붙이고 사는 망둥어형(35파츠)이에요. 통통 뛰어오르는 호핑과 좌우 흔들기만으로 바닥을 기는 느낌이 납니다.</p>
+          <div class="tip"><span class="tip-label">구현 팁</span><p>짧고 빠른 호핑(초당 3회) + 착지 시 살짝 눌리는 스케일. 가슴지느러미는 같이 흔들려도 거슬리지 않습니다.</p></div>
+          
+          <div class="chips">
+            <span>9,270 tris</span>
+            <span>파츠 35</span>
+            <span>0.32×0.33×0.96</span>
+          </div>
+          <div class="card-foot">
+            <button class="more" type="button">자세히 보기 →</button>
+          </div>
+          <div class="detail" hidden><div class="field"><h4>Luau 예시</h4><pre class="code"><code>local RunService = game:GetService(&quot;RunService&quot;)
+local model = script.Parent          -- 펫 모델 (PrimaryPart 설정)
+local base = model:GetPivot()        -- 펫이 이동하면 매 프레임 갱신하세요
+local t = 0
+
+RunService.Heartbeat:Connect(function(dt)
+    t += dt
+    -- 통통 튀는 호핑 + 착지 시 살짝 기울기
+    local hop = math.abs(math.sin(t * 3)) * 0.18
+    local tilt = math.rad(6) * math.sin(t * 3)
+    model:PivotTo(base * CFrame.new(0, hop, 0) * CFrame.Angles(0, 0, tilt))
+end)</code></pre></div></div>
+        </div>
+      </article>
+      <article class="card" data-cat="3" data-search="고스트 블룹 ghost bloop meshy_ai_textured_ghost_bloop_3d_20261126_texture">
+        <button class="thumb" type="button" aria-label="고스트 블룹 자세히 보기">
+          <img src="images/Meshy_AI_Textured_Ghost_Bloop_3D_20261126_texture.webp" alt="고스트 블룹 3D 렌더링" loading="lazy" width="512" height="512">
+          <span class="badge b3">코드만으로</span>
+        </button>
+        <div class="card-body">
+          <div class="titles">
+            <h3>고스트 블룹</h3>
+            <span class="en">Ghost Bloop</span>
+          </div>
+          <p class="file" title="Meshy_AI_Textured_Ghost_Bloop_3D_20261126_texture.glb">Meshy_AI_Textured_Ghost_Bloop_3D_20261126_texture.glb</p>
+          <p class="reason">입이 몸통 절반을 차지하는 통통한 고래(31파츠, 대부분 이빨)예요. 통째로 둥실둥실 떠다니며 입을 내미는 움직임이면 충분합니다.</p>
+          <div class="tip"><span class="tip-label">구현 팁</span><p>느린 부유 + 앞으로 살짝 기울이기 + 입을 벌렸다 닫는 스케일. 별도 리깅 없이 10줄이면 됩니다.</p></div>
+          
+          <div class="chips">
+            <span>15,483 tris</span>
+            <span>파츠 31</span>
+            <span>1.00×0.72×2.00</span>
+          </div>
+          <div class="card-foot">
+            <button class="more" type="button">자세히 보기 →</button>
+          </div>
+          <div class="detail" hidden><div class="field"><h4>Luau 예시</h4><pre class="code"><code>local RunService = game:GetService(&quot;RunService&quot;)
+local model = script.Parent          -- 펫 모델 (PrimaryPart 설정)
+local base = model:GetPivot()        -- 펫이 이동하면 매 프레임 갱신하세요
+local t = 0
+
+RunService.Heartbeat:Connect(function(dt)
+    t += dt
+    -- 느린 부유 + 앞으로 살짝 기울이며 입 내밀기
+    local bob = math.sin(t * 1.4) * 0.12
+    local pitch = math.rad(4) * math.sin(t * 0.7)
+    model:PivotTo(base * CFrame.new(0, bob, 0) * CFrame.Angles(pitch, 0, 0))
+end)</code></pre></div></div>
+        </div>
+      </article>
+      <article class="card" data-cat="3" data-search="노틸러스 nautilus meshy_ai_textured_symmetrical_nautilus_pet_3d_20261125_texture">
+        <button class="thumb" type="button" aria-label="노틸러스 자세히 보기">
+          <img src="images/Meshy_AI_Textured_Symmetrical_Nautilus_Pet_3D_20261125_texture.webp" alt="노틸러스 3D 렌더링" loading="lazy" width="512" height="512">
+          <span class="badge b3">코드만으로</span>
+        </button>
+        <div class="card-body">
+          <div class="titles">
+            <h3>노틸러스</h3>
+            <span class="en">Nautilus</span>
+          </div>
+          <p class="file" title="Meshy_AI_Textured_Symmetrical_Nautilus_Pet_3D_20261125_texture.glb">Meshy_AI_Textured_Symmetrical_Nautilus_Pet_3D_20261125_texture.glb</p>
+          <p class="reason">나선 껍데기와 촉수가 한 덩어리(1파츠)인 노틸러스예요. 껍데기는 단단한 구조라 천천히 떠다니며 회전하면 충분합니다.</p>
+          <div class="tip"><span class="tip-label">구현 팁</span><p>아주 느린 상승·하강 + 15° 회전. 촉수까지 살리려면 파츠를 분리해 회전만 주면 됩니다(리깅 불필요).</p></div>
+          <p class="note">⚠ 63만 트라이앵글 — 업로드 전 데시메이트 필수</p>
+          <div class="chips">
+            <span>635,637 tris</span>
+            <span>파츠 1</span>
+            <span>1.12×1.35×2.00</span>
+          </div>
+          <div class="card-foot">
+            <button class="more" type="button">자세히 보기 →</button>
+          </div>
+          <div class="detail" hidden><div class="field"><h4>Luau 예시</h4><pre class="code"><code>local RunService = game:GetService(&quot;RunService&quot;)
+local model = script.Parent          -- 펫 모델 (PrimaryPart 설정)
+local base = model:GetPivot()        -- 펫이 이동하면 매 프레임 갱신하세요
+local t = 0
+
+RunService.Heartbeat:Connect(function(dt)
+    t += dt
+    -- 아주 느린 상승·하강 + 15°/s 회전
+    local bob = math.sin(t * 0.6) * 0.10
+    model:PivotTo(base * CFrame.new(0, bob, 0) * CFrame.Angles(0, t * math.rad(15), 0))
+end)</code></pre></div></div>
+        </div>
+      </article>
+      <article class="card" data-cat="3" data-search="라바 블롭피시 lava blobfish meshy_ai_textured_lava_blobfish_3d_20261125_texture">
+        <button class="thumb" type="button" aria-label="라바 블롭피시 자세히 보기">
+          <img src="images/Meshy_AI_Textured_Lava_Blobfish_3D_20261125_texture.webp" alt="라바 블롭피시 3D 렌더링" loading="lazy" width="512" height="512">
+          <span class="badge b3">코드만으로</span>
+        </button>
+        <div class="card-body">
+          <div class="titles">
+            <h3>라바 블롭피시</h3>
+            <span class="en">Lava Blobfish</span>
+          </div>
+          <p class="file" title="Meshy_AI_Textured_Lava_Blobfish_3D_20261125_texture.glb">Meshy_AI_Textured_Lava_Blobfish_3D_20261125_texture.glb</p>
+          <p class="reason">푹 퍼진 젤리 같은 몸(28파츠)이에요. 팔다리처럼 움직일 관절이 없어 천천히 흘러가듯 떠다니면 충분합니다.</p>
+          <div class="tip"><span class="tip-label">구현 팁</span><p>아주 느린 부유(0.7Hz)와 무거운 회전. 착지할 때 살짝 퍼지는 스케일을 더하면 젤리감이 납니다.</p></div>
+          
+          <div class="chips">
+            <span>15,298 tris</span>
+            <span>파츠 28</span>
+            <span>1.63×0.77×2.00</span>
+          </div>
+          <div class="card-foot">
+            <button class="more" type="button">자세히 보기 →</button>
+          </div>
+          <div class="detail" hidden><div class="field"><h4>Luau 예시</h4><pre class="code"><code>local RunService = game:GetService(&quot;RunService&quot;)
+local model = script.Parent          -- 펫 모델 (PrimaryPart 설정)
+local base = model:GetPivot()        -- 펫이 이동하면 매 프레임 갱신하세요
+local t = 0
+
+RunService.Heartbeat:Connect(function(dt)
+    t += dt
+    -- 젤리처럼 아주 느리게 흘러가기
+    local d = math.sin(t * 0.5)
+    model:PivotTo(base * CFrame.new(d * 0.10, math.sin(t * 0.7) * 0.10, 0)
+        * CFrame.Angles(0, math.rad(6) * d, math.rad(4) * d))
+end)</code></pre></div></div>
+        </div>
+      </article>
+      <article class="card" data-cat="3" data-search="라바 성게 lava sea urchin meshy_ai_textured_lava_sea_urchin_3d_20261125_texture">
+        <button class="thumb" type="button" aria-label="라바 성게 자세히 보기">
+          <img src="images/Meshy_AI_Textured_Lava_Sea_Urchin_3D_20261125_texture.webp" alt="라바 성게 3D 렌더링" loading="lazy" width="512" height="512">
+          <span class="badge b3">코드만으로</span>
+        </button>
+        <div class="card-body">
+          <div class="titles">
+            <h3>라바 성게</h3>
+            <span class="en">Lava Sea Urchin</span>
+          </div>
+          <p class="file" title="Meshy_AI_Textured_Lava_Sea_Urchin_3D_20261125_texture.glb">Meshy_AI_Textured_Lava_Sea_Urchin_3D_20261125_texture.glb</p>
+          <p class="reason">가시가 사방으로 뻗은 구체(53파츠)예요. 관절이 필요 없는 형태라 제자리에서 천천히 회전하며 떠다니면 충분합니다.</p>
+          <div class="tip"><span class="tip-label">구현 팁</span><p>초당 20° 회전 + 위아래 부유. 가시가 서로 겹치지 않으니 통째로 돌려도 이질감이 없습니다.</p></div>
+          
+          <div class="chips">
+            <span>15,132 tris</span>
+            <span>파츠 53</span>
+            <span>2.00×1.92×1.76</span>
+          </div>
+          <div class="card-foot">
+            <button class="more" type="button">자세히 보기 →</button>
+          </div>
+          <div class="detail" hidden><div class="field"><h4>Luau 예시</h4><pre class="code"><code>local RunService = game:GetService(&quot;RunService&quot;)
+local model = script.Parent          -- 펫 모델 (PrimaryPart 설정)
+local base = model:GetPivot()        -- 펫이 이동하면 매 프레임 갱신하세요
+local t = 0
+
+RunService.Heartbeat:Connect(function(dt)
+    t += dt
+    -- 제자리에서 천천히 회전 + 위아래 부유
+    local bob = math.sin(t * 0.9) * 0.06
+    model:PivotTo(base * CFrame.new(0, bob, 0) * CFrame.Angles(0, t * math.rad(20), 0))
+end)</code></pre></div></div>
+        </div>
+      </article>
+      <article class="card" data-cat="3" data-search="리파인드 아머드 스네일 refined armored snail meshy_ai_textured_refined_armored_snail_pet_3d_20261125_texture">
+        <button class="thumb" type="button" aria-label="리파인드 아머드 스네일 자세히 보기">
+          <img src="images/Meshy_AI_Textured_Refined_Armored_Snail_Pet_3D_20261125_texture.webp" alt="리파인드 아머드 스네일 3D 렌더링" loading="lazy" width="512" height="512">
+          <span class="badge b3">코드만으로</span>
+        </button>
+        <div class="card-body">
+          <div class="titles">
+            <h3>리파인드 아머드 스네일</h3>
+            <span class="en">Refined Armored Snail</span>
+          </div>
+          <p class="file" title="Meshy_AI_Textured_Refined_Armored_Snail_Pet_3D_20261125_texture.glb">Meshy_AI_Textured_Refined_Armored_Snail_Pet_3D_20261125_texture.glb</p>
+          <p class="reason">장식이 많아진 판금 달팽이(4파츠)예요. 관절이 필요한 부위가 없어 미끄러지는 이동과 낮은 부유만으로 충분합니다.</p>
+          <div class="tip"><span class="tip-label">구현 팁</span><p>AlignPosition으로 부드럽게 이동 + 0.03 진폭의 상하 흔들기. 눈자루 파츠는 CFrame으로 5°씩 까딱이세요.</p></div>
+          
+          <div class="chips">
+            <span>15,568 tris</span>
+            <span>파츠 4</span>
+            <span>1.53×1.30×2.00</span>
+          </div>
+          <div class="card-foot">
+            <button class="more" type="button">자세히 보기 →</button>
+          </div>
+          <div class="detail" hidden><div class="field"><h4>Luau 예시</h4><pre class="code"><code>local RunService = game:GetService(&quot;RunService&quot;)
+local model = script.Parent          -- 펫 모델 (PrimaryPart 설정)
+local base = model:GetPivot()        -- 펫이 이동하면 매 프레임 갱신하세요
+local t = 0
+
+RunService.Heartbeat:Connect(function(dt)
+    t += dt
+    -- 미끄러지듯 이동 + 낮은 진폭의 흔들기
+    local bob = math.sin(t * 0.9) * 0.03
+    local sway = math.rad(3) * math.sin(t * 0.6)
+    model:PivotTo(base * CFrame.new(0, bob, 0) * CFrame.Angles(0, 0, sway))
+end)</code></pre></div></div>
+        </div>
+      </article>
+      <article class="card" data-cat="3" data-search="복어 pufferfish meshy_ai_multi_view_pufferfish_pet_3d_20261125_image-to-3d-texture">
+        <button class="thumb" type="button" aria-label="복어 자세히 보기">
+          <img src="images/Meshy_AI_Multi_View_Pufferfish_Pet_3D_20261125_image-to-3d-texture.webp" alt="복어 3D 렌더링" loading="lazy" width="512" height="512">
+          <span class="badge b3">코드만으로</span>
+        </button>
+        <div class="card-body">
+          <div class="titles">
+            <h3>복어</h3>
+            <span class="en">Pufferfish</span>
+          </div>
+          <p class="file" title="Meshy_AI_Multi_View_Pufferfish_Pet_3D_20261125_image-to-3d-texture.glb">Meshy_AI_Multi_View_Pufferfish_Pet_3D_20261125_image-to-3d-texture.glb</p>
+          <p class="reason">거의 완전한 구형(1.69×1.61×1.90)에 가시가 박힌 1파츠예요. 부유와 몸집 부풀리기(스케일)만으로 복어 특유의 움직임이 완성됩니다.</p>
+          <div class="tip"><span class="tip-label">구현 팁</span><p>사인파 부유 + Model:ScaleTo로 6% 정도 맥동. 가시까지 같이 커져서 오히려 복어답습니다.</p></div>
+          
+          <div class="chips">
+            <span>232,626 tris</span>
+            <span>파츠 1</span>
+            <span>1.69×1.61×1.90</span>
+          </div>
+          <div class="card-foot">
+            <button class="more" type="button">자세히 보기 →</button>
+          </div>
+          <div class="detail" hidden><div class="field"><h4>Luau 예시</h4><pre class="code"><code>local RunService = game:GetService(&quot;RunService&quot;)
+local model = script.Parent          -- 펫 모델 (PrimaryPart 설정)
+local base = model:GetPivot()        -- 펫이 이동하면 매 프레임 갱신하세요
+local t = 0
+
+RunService.Heartbeat:Connect(function(dt)
+    t += dt
+    -- 둥실 떠다니며 몸집을 6%씩 부풀리기
+    local bob = math.sin(t * 1.2) * 0.08
+    model:PivotTo(base * CFrame.new(0, bob, 0) * CFrame.Angles(0, 0, 0))
+    model:ScaleTo(1 + math.sin(t * 1.8) * 0.06)
+end)</code></pre></div></div>
+        </div>
+      </article>
+      <article class="card" data-cat="3" data-search="아머드 스네일 armored snail meshy_ai_textured_armored_snail_pet_3d_20261125_texture">
+        <button class="thumb" type="button" aria-label="아머드 스네일 자세히 보기">
+          <img src="images/Meshy_AI_Textured_Armored_Snail_Pet_3D_20261125_texture.webp" alt="아머드 스네일 3D 렌더링" loading="lazy" width="512" height="512">
+          <span class="badge b3">코드만으로</span>
+        </button>
+        <div class="card-body">
+          <div class="titles">
+            <h3>아머드 스네일</h3>
+            <span class="en">Armored Snail</span>
+          </div>
+          <p class="file" title="Meshy_AI_Textured_Armored_Snail_Pet_3D_20261125_texture.glb">Meshy_AI_Textured_Armored_Snail_Pet_3D_20261125_texture.glb</p>
+          <p class="reason">무거운 껍데기와 넓은 발이 2파츠로 나뉜 달팽이예요. 미끄러지듯 이동하면서 살짝 흔들리는 것만으로 충분합니다.</p>
+          <div class="tip"><span class="tip-label">구현 팁</span><p>이동은 AlignPosition으로, 시각 효과는 낮은 진폭의 부유 + 3° 흔들기. 눈자루가 분리돼 있으면 CFrame으로 까딱이세요.</p></div>
+          
+          <div class="chips">
+            <span>15,898 tris</span>
+            <span>파츠 2</span>
+            <span>1.42×1.27×2.00</span>
+          </div>
+          <div class="card-foot">
+            <button class="more" type="button">자세히 보기 →</button>
+          </div>
+          <div class="detail" hidden><div class="field"><h4>Luau 예시</h4><pre class="code"><code>local RunService = game:GetService(&quot;RunService&quot;)
+local model = script.Parent          -- 펫 모델 (PrimaryPart 설정)
+local base = model:GetPivot()        -- 펫이 이동하면 매 프레임 갱신하세요
+local t = 0
+
+RunService.Heartbeat:Connect(function(dt)
+    t += dt
+    -- 미끄러지듯 이동 + 낮은 진폭의 흔들기
+    local bob = math.sin(t * 0.9) * 0.03
+    local sway = math.rad(3) * math.sin(t * 0.6)
+    model:PivotTo(base * CFrame.new(0, bob, 0) * CFrame.Angles(0, 0, sway))
+end)</code></pre></div></div>
+        </div>
+      </article>
+      <article class="card" data-cat="3" data-search="아이스 펭귄 ice penguin meshy_ai_textured_ice_penguin_3d_20261125_texture">
+        <button class="thumb" type="button" aria-label="아이스 펭귄 자세히 보기">
+          <img src="images/Meshy_AI_Textured_Ice_Penguin_3D_20261125_texture.webp" alt="아이스 펭귄 3D 렌더링" loading="lazy" width="512" height="512">
+          <span class="badge b3">코드만으로</span>
+        </button>
+        <div class="card-body">
+          <div class="titles">
+            <h3>아이스 펭귄</h3>
+            <span class="en">Ice Penguin</span>
+          </div>
+          <p class="file" title="Meshy_AI_Textured_Ice_Penguin_3D_20261125_texture.glb">Meshy_AI_Textured_Ice_Penguin_3D_20261125_texture.glb</p>
+          <p class="reason">둥글둥글한 몸통(8파츠)이라 날개의 미세한 움직임 없이도 펭귄다운 실루엣이 나와요. 좌우로 갸우뚱거리며 뛰는 것만으로 충분합니다.</p>
+          <div class="tip"><span class="tip-label">구현 팁</span><p>6Hz 좌우 흔들기 + 통통 튀는 상하 운동. 날개를 살짝 벌리려면 파츠 분리 후 회전만 주면 됩니다.</p></div>
+          
+          <div class="chips">
+            <span>15,252 tris</span>
+            <span>파츠 8</span>
+            <span>1.72×1.69×2.00</span>
+          </div>
+          <div class="card-foot">
+            <button class="more" type="button">자세히 보기 →</button>
+          </div>
+          <div class="detail" hidden><div class="field"><h4>Luau 예시</h4><pre class="code"><code>local RunService = game:GetService(&quot;RunService&quot;)
+local model = script.Parent          -- 펫 모델 (PrimaryPart 설정)
+local base = model:GetPivot()        -- 펫이 이동하면 매 프레임 갱신하세요
+local t = 0
+
+RunService.Heartbeat:Connect(function(dt)
+    t += dt
+    -- 좌우로 갸우뚱 + 짧게 튀기
+    local sway = math.rad(9) * math.sin(t * 6)
+    local hop = math.abs(math.sin(t * 6)) * 0.08
+    model:PivotTo(base * CFrame.new(0, hop, 0) * CFrame.Angles(0, 0, sway))
+end)</code></pre></div></div>
+        </div>
+      </article>
+      <article class="card" data-cat="3" data-search="해초 불가사리 seaweed starfish meshy_ai_flat_seaweed_starfish_pet_3d_20261125_texture">
+        <button class="thumb" type="button" aria-label="해초 불가사리 자세히 보기">
+          <img src="images/Meshy_AI_Flat_Seaweed_Starfish_Pet_3D_20261125_texture.webp" alt="해초 불가사리 3D 렌더링" loading="lazy" width="512" height="512">
+          <span class="badge b3">코드만으로</span>
+        </button>
+        <div class="card-body">
+          <div class="titles">
+            <h3>해초 불가사리</h3>
+            <span class="en">Seaweed Starfish</span>
+          </div>
+          <p class="file" title="Meshy_AI_Flat_Seaweed_Starfish_Pet_3D_20261125_texture.glb">Meshy_AI_Flat_Seaweed_Starfish_Pet_3D_20261125_texture.glb</p>
+          <p class="reason">바닥에 붙은 납작한 별 모양(높이 0.17, 30파츠)이에요. 다리를 따로 움직이지 않아도 통째로 살짝 떠오르며 회전하면 충분히 살아 있어 보입니다.</p>
+          <div class="tip"><span class="tip-label">구현 팁</span><p>바닥에서 0.1 정도 떠오르는 사인파 + 천천히 좌우로 흔들기. 해초는 같이 흔들리게 두면 자연스럽습니다.</p></div>
+          
+          <div class="chips">
+            <span>12,534 tris</span>
+            <span>파츠 30</span>
+            <span>0.95×0.78×0.17</span>
+          </div>
+          <div class="card-foot">
+            <button class="more" type="button">자세히 보기 →</button>
+          </div>
+          <div class="detail" hidden><div class="field"><h4>Luau 예시</h4><pre class="code"><code>local RunService = game:GetService(&quot;RunService&quot;)
+local model = script.Parent          -- 펫 모델 (PrimaryPart 설정)
+local base = model:GetPivot()        -- 펫이 이동하면 매 프레임 갱신하세요
+local t = 0
+
+RunService.Heartbeat:Connect(function(dt)
+    t += dt
+    -- 바닥에서 살짝 떠올랐다 내려오기 + 천천히 좌우로
+    local lift = math.max(0, math.sin(t * 0.8)) * 0.12
+    local sway = math.rad(8) * math.sin(t * 0.35)
+    model:PivotTo(base * CFrame.new(0, lift, 0) * CFrame.Angles(0, sway, 0))
+end)</code></pre></div></div>
+        </div>
+      </article>
+    <p class="empty" id="empty" hidden>검색 결과가 없습니다. 다른 이름으로 찾아보세요.</p>
+  </section>
+</main>
+
+<section class="guide">
+  <div class="wrap">
+    <h2>분류 기준</h2>
+    <p class="sub">"본이 몇 개 필요한가"가 아니라 "코드만으로 실루엣이 살아 움직이는가"를 기준으로 나눴습니다. 카드의 <b>파츠 수</b>는 GLB 메시 안에서 서로 떨어진 조각(loose parts) 수로, Blender에서 분리해 쓸 수 있는 단위입니다.</p>
+    <div class="cats">
+        <div class="cat-card c1">
+          <span class="cat-no">01</span>
+          <h3>리깅이 꼭 필요한 모델</h3>
+          <p>긴 몸통·여러 다리·넓은 날개를 따라 본 체인이 없으면 실루엣 자체가 살지 않는 모델</p>
+          <strong>14종</strong>
+        </div>
+        <div class="cat-card c2">
+          <span class="cat-no">02</span>
+          <h3>리깅이 어느 정도 필요한 모델</h3>
+          <p>꼬리·지느러미·턱·다리 등 몇 개 관절만 잡거나 파츠를 분리하면 해결되는 모델</p>
+          <strong>38종</strong>
+        </div>
+        <div class="cat-card c3">
+          <span class="cat-no">03</span>
+          <h3>리깅 없이 코드로 구현 가능한 모델</h3>
+          <p>CFrame·Tween·사인파만으로 충분히 자연스러운 움직임이 나오는 모델</p>
+          <strong>10종</strong>
+        </div>
+    </div>
+    <h2 style="margin-top:52px">Roblox까지 가는 순서</h2>
+    <p class="sub">Meshy GLB는 대부분 리깅이 없는 정적 메시라, 위 분류에 따라 두 갈래로 작업합니다.</p>
+    <ol class="steps">
+      <li><b>Blender 임포트</b><p>GLB를 열고 스케일을 1스터드 기준으로 맞춘 뒤, 회전을 적용합니다.</p></li>
+      <li><b>아마추어 구성</b><p>Root → Spine → Tail 순서로 본을 배치하고, 다리·지느러미는 대칭 이름(_L/_R)으로 만듭니다.</p></li>
+      <li><b>웨이트</b><p>자동 웨이트 후 관절 경계만 수동 보정. 판금·수정 파츠는 단단하게 고정합니다.</p></li>
+      <li><b>3D Importer 업로드</b><p>Roblox 3D Importer로 FBX/GLB를 올리고, 10만 트라이앵글 이상은 데시메이트합니다.</p></li>
+      <li><b>애니메이션</b><p>Animation Editor로 Idle·Swim 클립을 만들고 Animator:LoadAnimation으로 재생합니다.</p></li>
+    </ol>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <p><b>로블록스 3D 모델 리깅 분석</b> · 수중 펫 62종 · 썸네일 Three.js 렌더링(1024px → 512px WebP) · 구조 분석은 GLB JSON 청크와 삼각형 연결 요소 기준입니다.</p>
+    <p>드라이브 원본 76개에서 SHA256이 같은 중복 14개를 제외한 62종을 분석했습니다. GitHub: <a href="https://github.com/jaeoh07/roblox-models-rigging" target="_blank" rel="noopener">jaeoh07/roblox-models-rigging</a></p>
+  </div>
+</footer>
+
+<div class="modal" id="modal" aria-hidden="true">
+  <div class="modal-back" data-close></div>
+  <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="m-title">
+    <button class="close" data-close aria-label="닫기">×</button>
+    <div class="dialog-inner">
+      <div class="pic"><img id="m-img" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" alt=""></div>
+      <div class="content">
+        <span class="app-badge" id="m-badge"></span>
+        <h3 id="m-title"></h3>
+        <span class="en" id="m-en"></span>
+        <p class="file" id="m-file"></p>
+        <p class="reason" id="m-reason"></p>
+        <div class="tip" id="m-tip"></div>
+        <div class="meta" id="m-meta"></div>
+        <div id="m-detail"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  var tabs = document.querySelectorAll('.tab');
+  var cards = Array.prototype.slice.call(document.querySelectorAll('.card'));
+  var q = document.getElementById('q');
+  var count = document.getElementById('count');
+  var empty = document.getElementById('empty');
+  var filter = 'all';
+
+  function apply() {
+    var term = (q.value || '').trim().toLowerCase();
+    var shown = 0;
+    cards.forEach(function (c) {
+      var okCat = filter === 'all' || c.dataset.cat === filter;
+      var okTerm = !term || c.dataset.search.indexOf(term) !== -1 || c.querySelector('.reason').textContent.toLowerCase().indexOf(term) !== -1;
+      var ok = okCat && okTerm;
+      c.hidden = !ok;
+      if (ok) shown++;
+    });
+    count.textContent = (filter === 'all' ? '전체 ' : '선택 ') + shown + '종';
+    empty.hidden = shown !== 0;
+  }
+  tabs.forEach(function (t) {
+    t.addEventListener('click', function () {
+      tabs.forEach(function (x) { x.classList.remove('active'); });
+      t.classList.add('active');
+      filter = t.dataset.filter;
+      apply();
+    });
+  });
+  q.addEventListener('input', apply);
+
+  // modal
+  var modal = document.getElementById('modal');
+  var mImg = document.getElementById('m-img');
+  function label(cat) {
+    return { '1': ['리깅 필수', 'b1'], '2': ['부분 리깅', 'b2'], '3': ['코드만으로', 'b3'] }[cat];
+  }
+  function openCard(card) {
+    var cat = card.dataset.cat;
+    var l = label(cat);
+    var badge = document.getElementById('m-badge');
+    badge.textContent = l[0];
+    badge.className = 'badge ' + l[1];
+    badge.style.position = 'static';
+    badge.style.display = 'inline-block';
+    document.getElementById('m-title').textContent = card.querySelector('h3').textContent;
+    document.getElementById('m-en').textContent = card.querySelector('.en').textContent;
+    document.getElementById('m-file').textContent = card.querySelector('.file').textContent;
+    document.getElementById('m-reason').textContent = card.querySelector('.reason').textContent;
+    var tip = card.querySelector('.tip');
+    var mt = document.getElementById('m-tip');
+    mt.innerHTML = '';
+    mt.appendChild(tip.cloneNode(true));
+    document.getElementById('m-img').src = card.querySelector('img').src;
+    document.getElementById('m-img').alt = card.querySelector('img').alt;
+    var meta = document.getElementById('m-meta');
+    meta.innerHTML = '';
+    card.querySelectorAll('.chips span').forEach(function (s) {
+      var e = document.createElement('span'); e.textContent = s.textContent; meta.appendChild(e);
+    });
+    var det = document.getElementById('m-detail');
+    det.innerHTML = '';
+    var d = card.querySelector('.detail');
+    if (d) {
+      var clone = d.cloneNode(true);
+      clone.hidden = false;
+      det.appendChild(clone);
+      var copyBtn = document.createElement('button');
+      copyBtn.className = 'copy'; copyBtn.textContent = 'Luau 코드 복사';
+      copyBtn.addEventListener('click', function () {
+        var code = clone.querySelector('code').textContent;
+        navigator.clipboard.writeText(code).then(function () {
+          copyBtn.textContent = '복사됨 ✓';
+          setTimeout(function () { copyBtn.textContent = 'Luau 코드 복사'; }, 1600);
+        });
+      });
+      det.appendChild(copyBtn);
+    }
+    modal.classList.add('open');
+    modal.setAttribute('aria-hidden', 'false');
+    document.body.style.overflow = 'hidden';
+  }
+  cards.forEach(function (c) {
+    c.querySelector('.thumb').addEventListener('click', function () { openCard(c); });
+    c.querySelector('.more').addEventListener('click', function () { openCard(c); });
+    c.querySelector('img').addEventListener('click', function () { openCard(c); });
+  });
+  function close() {
+    modal.classList.remove('open');
+    modal.setAttribute('aria-hidden', 'true');
+    document.body.style.overflow = '';
+  }
+  modal.querySelectorAll('[data-close]').forEach(function (b) { b.addEventListener('click', close); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') close(); });
+})();
+</script>
+</body>
+</html>
