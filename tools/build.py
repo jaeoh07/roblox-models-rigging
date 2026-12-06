@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 """models.json + AI 리깅 레시피 → index.html 한 파일로 빌드."""
 import json
+import re
 
 models = json.load(open('tools/models.json', encoding='utf-8'))
 
@@ -9,6 +10,11 @@ C = '<code>%s</code>'
 
 def kb(k): return K % k
 def cd(c): return C % c
+
+
+def slugify(s):
+    """영문 이름 → 파일 이름에 쓰는 짧은 슬러그(ghost_siren)."""
+    return re.sub(r'[^a-z0-9]+', '_', s.lower()).strip('_')
 
 # ─────────────────────────────────────────────
 # 모델 → 레시피 매핑
@@ -407,7 +413,7 @@ for m in models:
         'n': m['name'], 'e': m['en'], 'c': m['cat'], 'i': m['img'],
         't': m['tris'], 'p': m['parts'], 'd': m['dim'], 'r': m['reason'],
         'b': m.get('bones'), 'code': m.get('code'), 'rc': rc, 'm': m['m'],
-        'f': m['f'], 'k': m['k'], 'total': total,
+        'f': m['f'], 'k': m['k'], 'total': total, 's': slugify(m['en']),
     })
 
 print('models', len(out), 'tris', sum_tris)

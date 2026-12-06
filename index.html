@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>수중 펫 64종 · AI 리깅 파이프라인 (코덱스 기준)</title>
-<meta name="description" content="Meshy GLB 64종을 코덱스(Codex)에 넘겨 Blender 파이썬 스크립트로 한 번에 리깅하고, 포즈 렌더를 보고 어색한 관절만 고치는 파이프라인 문서. 단계별 세션 설계표·복사용 프롬프트·토큰 절약 규칙 포함.">
+<meta name="description" content="Meshy GLB 64종을 AI에게 넘겨 본을 심고, 포즈 사진을 보고 어색한 관절만 고치는 5단계. 깔기 → 넣기 → 프롬프트 → 검수 → Studio 확인, 복사용 프롬프트 포함.">
 <meta name="theme-color" content="#081627">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐟</text></svg>">
@@ -113,149 +113,86 @@ h1 span { color: var(--mint); }
 .chips span.hi { color: #a35c0c; background: #fff8ec; border-color: #ffe7c4; }
 .empty { grid-column: 1 / -1; text-align: center; padding: 70px 0; color: var(--muted); font-size: 14px; }
 
-/* ── guide ──────────────────────────────── */
-.guide { background: #fff; border-top: 1px solid var(--line); padding: 44px 0 56px; scroll-margin-top: 56px; }
-.guide h2 { margin: 0 0 8px; font-size: clamp(19px, 3vw, 25px); letter-spacing: -.02em; }
-.guide .sub { margin: 0 0 26px; color: var(--muted); font-size: 13.5px; line-height: 1.75; }
-.guide h3 { margin: 0 0 4px; font-size: 16px; letter-spacing: -.01em; }
-.tbl-wrap { overflow-x: auto; margin: 0 0 12px; -webkit-overflow-scrolling: touch; }
-table { width: 100%; border-collapse: collapse; font-size: 12.5px; min-width: 560px; }
-table.stack { min-width: 760px; }
-table.ses { min-width: 880px; }
-th, td { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
-th { font-size: 11px; letter-spacing: .06em; color: var(--muted); font-weight: 700; background: #f8fafd; white-space: nowrap; }
-td b { font-weight: 700; }
-td .m { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px;
-  background: #f1f6fc; border: 1px solid #e2eaf4; border-radius: 4px; padding: 1px 4px; white-space: nowrap; }
-td .lvl { font-weight: 700; color: #0b6b61; }
-.src { margin: 0 0 26px; font-size: 11.5px; color: #8294a9; line-height: 1.7; }
-details.acc { scroll-margin-top: 64px; border: 1px solid var(--line); border-radius: 14px; background: #fbfdff; margin-bottom: 12px; overflow: hidden; }
-details.acc > summary { list-style: none; cursor: pointer; padding: 15px 16px; display: flex; align-items: flex-start; gap: 11px; }
-details.acc > summary::-webkit-details-marker { display: none; }
-details.acc > summary::after { content: "＋"; margin-left: auto; color: #8fa3b8; font-size: 15px; line-height: 1.2; flex: 0 0 auto; }
-details.acc[open] > summary::after { content: "－"; }
-details.acc > summary .no { flex: 0 0 auto; width: 22px; height: 22px; border-radius: 7px; background: var(--ink);
-  color: #fff; font-size: 11px; font-weight: 800; display: grid; place-items: center; margin-top: 1px; }
-details.acc > summary .t { flex: 1; }
-details.acc > summary .t small { display: block; margin-top: 2px; font-size: 12px; color: var(--muted); font-weight: 500; }
-.acc-body { padding: 0 16px 18px; font-size: 13.5px; line-height: 1.78; color: #33475e; }
-.acc-body > *:first-child { margin-top: 0; }
-.acc-body h4 { margin: 22px 0 8px; font-size: 13px; letter-spacing: .04em; color: var(--ink); font-weight: 800; }
-.acc-body h4:first-child { margin-top: 0; }
-.acc-body p { margin: 0 0 10px; }
-.acc-body ul, .acc-body ol { margin: 0 0 12px; padding-left: 20px; }
-.acc-body li { margin-bottom: 6px; }
-.acc-body li::marker { color: #0e8f83; font-weight: 700; }
-.acc-body b { color: var(--ink); font-weight: 700; }
-.acc-body code, .inline-code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px;
-  background: #eef3f9; border: 1px solid #e2eaf4; border-radius: 5px; padding: 1px 5px; white-space: nowrap; }
-.kbd { display: inline-block; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px;
-  background: #fff; border: 1px solid #d5e0ec; border-bottom-width: 2px; border-radius: 5px; padding: 0 5px; color: var(--ink); }
-.note-box { background: #f3fbfa; border-left: 3px solid #8fe0d6; border-radius: 0 10px 10px 0; padding: 11px 13px; margin: 0 0 12px; font-size: 13px; }
-.warn-box { background: #fff8ec; border-left: 3px solid #f0b657; border-radius: 0 10px 10px 0; padding: 11px 13px; margin: 0 0 12px; font-size: 13px; }
-.code { position: relative; margin: 0 0 12px; background: #0b1a2c; color: #cfe1f4; border-radius: 10px; padding: 34px 14px 13px;
-  overflow-x: auto; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11.5px; line-height: 1.7; }
-.code code { white-space: pre; background: none; border: 0; padding: 0; color: inherit; font-size: inherit; }
-.copy { position: absolute; top: 7px; right: 7px; border: 1px solid rgba(255,255,255,.2); background: rgba(255,255,255,.1);
-  color: #dfeaf7; border-radius: 6px; padding: 4px 8px; font: inherit; font-size: 10.5px; cursor: pointer; }
-.plans { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 0 0 18px; }
-.plan { border: 1px solid var(--line); border-radius: 12px; padding: 14px; background: #fff; }
-.plan .n { font-size: 11px; font-weight: 800; letter-spacing: .1em; }
-.plan h5 { margin: 6px 0 6px; font-size: 13.5px; }
-.plan p { margin: 0; font-size: 12px; line-height: 1.6; color: var(--muted); }
-.p1 { border-top: 3px solid var(--rose); } .p1 .n { color: var(--rose); }
-.p2 { border-top: 3px solid var(--amber); } .p2 .n { color: var(--amber); }
-.p3 { border-top: 3px solid var(--teal); } .p3 .n { color: var(--teal); }
+/* ── guide (compact) ────────────────────── */
+.guide { background: #fff; border-top: 1px solid var(--line); padding: 34px 0 46px; scroll-margin-top: 66px; }
+.ghead { margin: 0 0 14px; }
+.guide h2 { margin: 0; font-size: clamp(19px, 3vw, 24px); letter-spacing: -.02em; }
+.ghead .sub { margin: 6px 0 0; color: var(--muted); font-size: 13px; line-height: 1.7; }
+.hint { display: inline-block; margin-top: 8px; font-size: 11.5px; font-weight: 700; color: #0e8f83;
+  background: #f0fcfa; border: 1px solid #cdeee9; border-radius: 999px; padding: 4px 10px; }
 
-/* ── pipeline extras ───────────────────── */
-.flow { margin: 4px 0 10px; padding: 6px 0 0; }
-.flow svg { display: block; width: 100%; height: auto; }
-.flow .narrow { display: none; }
-.flow-cap { margin: 6px 0 26px; font-size: 12px; color: var(--muted); line-height: 1.7; }
-.flow-cap b { color: var(--ink-2); }
-.gloss { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 10px; margin: 0 0 26px; }
-.gloss div { border: 1px solid var(--line); border-radius: 12px; background: #fbfdff; padding: 12px 13px; }
-.gloss b { display: block; font-size: 12.5px; margin-bottom: 3px; color: var(--ink); }
-.gloss span { font-size: 12px; line-height: 1.65; color: #4a5f76; }
-
-.prompt { position: relative; margin: 0 0 6px; background: #0b1a2c; color: #cfe1f4; border-radius: 12px; overflow: hidden; }
-.prompt .ph { display: flex; align-items: center; gap: 8px; padding: 9px 12px; background: rgba(255,255,255,.05);
-  border-bottom: 1px solid rgba(255,255,255,.08); font-size: 11.5px; color: #a9c4de; }
-.prompt .ph b { color: #eaf2fb; font-size: 12px; font-weight: 700; }
-.prompt .ph .tag { font-size: 10px; font-weight: 700; color: #0a2b26; background: #7fe3d5;
-  border-radius: 999px; padding: 2px 7px; }
-.prompt pre { margin: 0; padding: 13px 14px 15px; overflow-x: auto; }
-.prompt code { white-space: pre; font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 11.5px; line-height: 1.75; color: inherit; }
-.prompt .copy { position: static; margin-left: auto; flex: 0 0 auto; }
-.cc { margin: 0 0 22px; padding: 9px 12px 9px 13px; border-left: 3px solid #cfd9e6; background: #f7f9fc;
-  border-radius: 0 8px 8px 0; font-size: 11.5px; line-height: 1.7; color: #5c7089; }
-.cc b { color: #3f556d; font-weight: 700; }
-.cc code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 10.5px;
-  background: #eef2f8; border: 1px solid #e1e8f1; border-radius: 4px; padding: 0 4px; }
-.say { margin: 0 0 22px; padding: 0; list-style: none; }
-.say li { position: relative; padding: 8px 12px 8px 30px; margin-bottom: 6px; background: #fffdf7;
-  border: 1px solid #f3e6c9; border-radius: 9px; font-size: 12.5px; color: #5a4a2c; }
-.say li::before { content: "“"; position: absolute; left: 11px; top: 5px; font-size: 20px; color: #d9a93f; font-weight: 800; }
-.rules { counter-reset: r; margin: 0 0 24px; padding: 0; list-style: none; }
-.rules li { counter-increment: r; position: relative; padding: 10px 12px 10px 40px; margin-bottom: 8px;
-  background: #fbfdff; border: 1px solid var(--line); border-radius: 10px; font-size: 13px; line-height: 1.7; color: #33475e; }
-.rules li::before { content: counter(r); position: absolute; left: 11px; top: 10px; width: 19px; height: 19px;
-  border-radius: 50%; background: var(--ink); color: #fff; font-size: 10.5px; font-weight: 800;
-  display: grid; place-items: center; }
-.rules li b { color: var(--ink); }
-.rules li em { font-style: normal; color: #0b6b61; font-weight: 600; }
-.human { border: 1px solid #f3e6c9; background: #fffdf7; border-radius: 12px; padding: 14px 15px; margin: 0 0 34px; }
-.human h4 { margin: 0 0 6px; font-size: 12.5px; color: #94600a; }
-.human ul { margin: 0; padding-left: 18px; font-size: 13px; line-height: 1.75; color: #5a4a2c; }
-.human li { margin-bottom: 4px; }
-.sec { margin-top: 40px; }
-.sec, .flow, details.acc { scroll-margin-top: 72px; }
-.sec > h3 { margin: 0 0 4px; font-size: 17px; }
-.sec > .sd { margin: 0 0 14px; font-size: 12.5px; color: var(--muted); line-height: 1.7; }
-
-.prep, .four { display: grid; grid-template-columns: repeat(auto-fit, minmax(215px, 1fr)); gap: 10px; margin: 0 0 14px; }
-.prep div, .four div { border: 1px solid var(--line); background: #fbfdff; border-radius: 12px; padding: 12px 13px; }
-.prep b, .four b { display: block; font-size: 12.5px; margin-bottom: 3px; color: var(--ink); }
-.prep span, .four span { font-size: 12px; line-height: 1.65; color: #4a5f76; }
-.four div { border-left: 3px solid #8fe0d6; }
-.pair { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 10px; margin: 0 0 8px; align-items: start; }
-.tpl { background: #0b1a2c; color: #cfe1f4; border-radius: 12px; overflow: hidden; }
-.tpl .th, .bad .bh { padding: 8px 12px; font-size: 11.5px; font-weight: 700; }
-.tpl .th { background: rgba(127,227,213,.16); color: #a9e9e0; display: flex; align-items: center; gap: 8px; }
-.tpl .th .copy { position: static; margin-left: auto; }
-.tpl pre { margin: 0; padding: 12px 13px 14px; overflow-x: auto; }
-.tpl code { white-space: pre; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11.5px; line-height: 1.75; }
-.bad { background: #fff7f8; border: 1px solid #f6d6dc; border-radius: 12px; }
-.bad .bh { background: #fdeef1; color: #a63d52; }
-.bad p { margin: 0; padding: 10px 12px; font-size: 12.5px; line-height: 1.65; color: #7a4a55; }
-.bad p q { font-weight: 700; color: #8d2438; }
-details.mini { margin: 0 0 8px; border: 1px solid var(--line); border-radius: 10px; background: #fbfdff; }
-details.mini > summary { list-style: none; cursor: pointer; padding: 9px 12px; font-size: 12px; font-weight: 700; color: #0e7a70; }
-details.mini > summary::-webkit-details-marker { display: none; }
-details.mini > summary::before { content: "▸ "; }
-details.mini[open] > summary::before { content: "▾ "; }
-details.mini pre { margin: 0; padding: 0 12px 12px; overflow-x: auto; }
-details.mini code { white-space: pre; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11.5px; line-height: 1.7; color: #38495d; }
-.chk { margin: 0 0 14px; padding: 0; list-style: none; }
-.chk li { position: relative; padding: 10px 12px 10px 36px; margin-bottom: 7px; background: #fbfdff;
-  border: 1px solid var(--line); border-radius: 10px; font-size: 13px; line-height: 1.7; color: #33475e; }
-.chk li::before { content: "☐"; position: absolute; left: 12px; top: 8px; font-size: 15px; color: #0e8f83; }
-.chk li b { color: var(--ink); }
-.chk code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11.5px;
+.flowmap { list-style: none; margin: 0; padding: 0; position: relative; }
+.flowmap::before { content: ""; position: absolute; left: 17px; top: 20px; bottom: 22px; width: 2px;
+  background: linear-gradient(180deg, #8fe0d6, #cfe0ee 65%, #e6eef7); }
+.fstep { position: relative; display: grid; grid-template-columns: 36px minmax(0, 1fr); gap: 12px; padding-bottom: 12px; }
+.fstep:last-child { padding-bottom: 0; }
+.fnum { position: relative; z-index: 1; width: 36px; height: 36px; border-radius: 11px; background: var(--ink);
+  color: #fff; font-size: 13px; font-weight: 800; display: grid; place-items: center; box-shadow: 0 0 0 4px #fff; }
+.fstep:not(:last-child) .fnum::after { content: ""; position: absolute; left: 50%; bottom: -13px; width: 0; height: 0;
+  transform: translateX(-50%); border-left: 5px solid transparent; border-right: 5px solid transparent; border-top: 6px solid #7fd8cc; }
+.fstep.act .fnum { background: #0b6b61; }
+.fbody { background: #fbfdff; border: 1px solid var(--line); border-radius: 14px; padding: 11px 14px 13px; min-width: 0; }
+.fstep.act .fbody { background: #f7fdfc; border-color: #c8ece4; }
+.fbody h3 { margin: 0 0 3px; font-size: 15px; letter-spacing: -.01em; }
+.fline { margin: 0; font-size: 13px; line-height: 1.65; color: #33475e; }
+.fline b { color: var(--ink); }
+.fsub { margin: 5px 0 0; font-size: 12px; line-height: 1.6; color: var(--muted); }
+.fline code, .fsub code, .more-b code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11.5px;
   background: #eef3f9; border: 1px solid #e2eaf4; border-radius: 4px; padding: 1px 5px; }
-@media (max-width: 760px) {
-  .pair { grid-template-columns: 1fr; }
-  .tbl-wrap table.stack { display: block; min-width: 0; width: 100%; }
-  .tbl-wrap table.stack thead { display: none; }
-  .tbl-wrap table.stack tbody { display: block; }
-  .tbl-wrap table.stack tr { display: block; border: 1px solid var(--line); border-radius: 10px;
-    padding: 9px 11px; margin-bottom: 9px; background: #fff; }
-  .tbl-wrap table.stack td { display: block; border: 0; padding: 2px 0; font-size: 12.5px; line-height: 1.6; }
-  .tbl-wrap table.stack td + td { margin-top: 6px; }
-  .tbl-wrap table.stack td::before { content: attr(data-l); display: block; font-size: 10px; letter-spacing: .07em;
-    color: #93a5ba; font-weight: 700; margin-bottom: 1px; }
-  .tbl-wrap table.stack td:not([data-l=""])::before { }
+
+.ask { margin: 9px 0 0; border: 1px solid #dbe6f2; border-radius: 11px; overflow: hidden; background: #fff; }
+.ask-h { display: flex; align-items: center; gap: 8px; padding: 7px 8px 7px 11px; background: #f1f7fd;
+  border-bottom: 1px solid #e6eef7; }
+.ask-h b { font-size: 11.5px; font-weight: 800; color: var(--ink); }
+.mdl { display: flex; flex-wrap: wrap; gap: 5px; margin: 0; padding: 6px 11px; background: #f8fbfe;
+  border-bottom: 1px solid #eaf1f8; }
+.mdl span { font-size: 10px; font-weight: 700; color: #4c637b; background: #fff; border: 1px solid #e1e9f2;
+  border-radius: 999px; padding: 2px 7px; }
+.ask pre { margin: 0; padding: 9px 11px 11px; overflow-x: auto; background: #0b1a2c; }
+.ask code, .prompt code { white-space: pre-wrap; word-break: break-word;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; line-height: 1.72; color: #cfe1f4; }
+
+.copy { border: 1px solid #d5e0ec; background: #fff; color: #3f556d; border-radius: 6px; padding: 4px 9px;
+  font: inherit; font-size: 10.5px; font-weight: 700; cursor: pointer; margin-left: auto; flex: 0 0 auto; }
+.copy:hover { background: #eef6ff; }
+.code { position: relative; margin: 0; background: #0b1a2c; color: #cfe1f4; border-radius: 10px;
+  padding: 34px 12px 12px; overflow-x: auto; }
+.code code { white-space: pre; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px;
+  line-height: 1.7; background: none; border: 0; padding: 0; color: inherit; }
+.code .copy, .prompt .copy { position: absolute; top: 6px; right: 6px; margin: 0;
+  background: rgba(255,255,255,.1); border-color: rgba(255,255,255,.2); color: #dfeaf7; }
+.prompt { position: relative; margin: 0; background: #0b1a2c; color: #cfe1f4; border-radius: 11px; overflow: hidden; }
+.prompt .ph { display: flex; align-items: center; gap: 8px; padding: 8px 10px; background: rgba(255,255,255,.06);
+  border-bottom: 1px solid rgba(255,255,255,.09); font-size: 11px; color: #a9c4de; }
+.prompt .ph b { color: #eaf2fb; font-size: 11.5px; }
+.prompt .ph .copy { position: static; margin-left: auto; }
+.prompt pre { margin: 0; padding: 10px 12px 12px; overflow-x: auto; }
+
+.more { margin-top: 20px; border-top: 1px dashed var(--line); padding-top: 14px; }
+details.more-i { border: 1px solid var(--line); border-radius: 11px; background: #fbfdff; margin-bottom: 8px; scroll-margin-top: 64px; }
+details.more-i > summary { list-style: none; cursor: pointer; padding: 11px 13px; display: flex; align-items: baseline; gap: 8px;
+  font-size: 12.5px; font-weight: 800; color: var(--ink-2); }
+details.more-i > summary::-webkit-details-marker { display: none; }
+details.more-i > summary::after { content: "＋"; margin-left: auto; color: #8fa3b8; font-weight: 600; }
+details.more-i[open] > summary::after { content: "－"; }
+details.more-i > summary span { font-weight: 500; color: var(--muted); font-size: 11.5px; }
+.more-b { padding: 0 13px 13px; font-size: 12.5px; line-height: 1.75; color: #33475e; }
+.more-b p { margin: 0 0 8px; }
+.more-b ul { margin: 0; padding: 0 0 0 17px; }
+.more-b li { margin-bottom: 5px; }
+.more-b b { color: var(--ink); }
+
+@media (max-width: 640px) {
+  .guide { padding: 26px 0 36px; }
+  .flowmap::before { left: 15px; }
+  .fstep { grid-template-columns: 32px minmax(0, 1fr); gap: 9px; padding-bottom: 10px; }
+  .fnum { width: 32px; height: 32px; border-radius: 10px; font-size: 12px; }
+  .fstep:not(:last-child) .fnum::after { bottom: -11px; }
+  .fbody { padding: 10px 12px 11px; border-radius: 12px; }
+  .fbody h3 { font-size: 14px; }
+  .fline { font-size: 12.5px; }
+  .ask code, .prompt code { font-size: 10.5px; line-height: 1.65; }
+  details.more-i > summary { font-size: 12px; padding: 10px 12px; }
 }
 
 /* ── footer ─────────────────────────────── */
@@ -368,9 +305,7 @@ footer .fnote { margin: 10px 0 0; color: #7d92ab; }
   <div class="wrap">
     <div class="eyebrow">Meshy GLB 64종 · Codex → Blender → Roblox</div>
     <h1>수중 펫 64종 <span>AI 리깅 파이프라인</span></h1>
-    <p class="lede">리깅도 애니메이션도 AI가 합니다. 이 64종은 사람 캐릭터가 없는 해양 생물이라 기성 자동 리깅의 한계가 걸리지 않습니다.
-      <b>코덱스(Codex)에 모델 파일을 주고 본을 심는 Blender 파이썬 스크립트를 만들게 한 뒤</b> 64개를 한 번에 돌리고,
-      사람은 <b>포즈 렌더 이미지를 보고 어색한 관절만 짚습니다</b>. 이 페이지는 AI 도구를 처음 쓰는 동료가 위에서부터 그대로 따라 할 수 있게 쓴 문서입니다.</p>
+    <p class="lede">리깅도 애니메이션도 AI가 합니다. <b>모델 파일을 AI에게 주고 → 본을 심는 스크립트로 64종을 한 번에 돌리고 → 포즈 사진을 보고 어색한 곳만 짚습니다.</b> 사람은 본을 직접 심지 않습니다.</p>
     <div class="stats">
       <span><b>64</b>종</span>
       <span class="k1"><b>15</b>리깅 필수</span>
@@ -401,14 +336,11 @@ footer .fnote { margin: 10px 0 0; color: #7d92ab; }
 
 <main class="wrap">
   <div class="strip">
-    <a href="#p-prep">준비물 <span>4가지</span></a>
-    <a href="#p-words">용어 <span>리깅·본·웨이트</span></a>
-    <a href="#p-flow">전체 흐름 <span>8단계</span></a>
-    <a href="#p-ask">요청 형식 <span>복사용 템플릿</span></a>
-    <a href="#p-check">결과 판정 <span>정상·비정상</span></a>
-    <a href="#p-where">어디서 확인 <span>VS Code·블렌더·Studio</span></a>
-    <a href="#p-table">세션표 <span>모델·추론 강도</span></a>
-    <a href="#p-token">토큰 규칙 <span>8가지</span></a>
+    <a href="#guide">따라 하기 <span>5단계</span></a>
+    <a href="#p-spec">스펙 파일 <span>rig_spec.json</span></a>
+    <a href="#p-symptom">증상 수정 <span>4개</span></a>
+    <a href="#p-token">토큰 <span>3줄</span></a>
+    <a href="#p-fbx">FBX <span>4개</span></a>
   </div>
   <div class="result"><span id="count">전체 64종</span><span>폴리곤 합계 3,663,292 tris</span></div>
   <section class="grid" id="grid" aria-label="모델 목록"></section>
@@ -417,439 +349,102 @@ footer .fnote { margin: 10px 0 0; color: #7d92ab; }
 
 <section class="guide" id="guide">
   <div class="wrap">
-    <h2>리깅, AI에게 이렇게 시킵니다</h2>
-    <p class="sub">리깅을 처음 하는 두 사람이 <b>위에서 아래로 그대로 따라 하면 실행되는 순서</b>로 썼습니다. 사람이 Blender를 열어 본을 하나씩 심던 방식은 그만둡니다. 모델 파일을 코덱스에 주면 구조를 읽고, 본을 심는 파이썬 스크립트를 쓰고, 직접 실행해서 포즈 렌더까지 뽑아 줍니다. 사람은 그 이미지를 보고 “이 관절이 이상하다”만 말합니다.</p>
-
-    <div class="sec" id="p-prep" style="margin-top:0">
-      <h3>준비물 — 네 가지만 설치</h3>
-      <p class="sd">모두 무료이고, 공식 사이트에서 받아 기본값으로 설치하면 됩니다.</p>
-      <div class="prep">
-        <div><b>Blender 4.x (무료)</b><span>본을 심고 렌더를 돌리는 3D 프로그램. blender.org</span></div>
-        <div><b>VS Code</b><span>스크립트 파일을 열고, 아래 터미널에서 실행하는 편집기. code.visualstudio.com</span></div>
-        <div><b>Python 3.10 이상</b><span>스크립트 실행 환경. Blender에도 들어 있지만 VS Code에서 따로 돌리려면 python.org에서 설치합니다.</span></div>
-        <div><b>Roblox Studio</b><span>게임 안에서 어떻게 보이는지 확인할 때. create.roblox.com/products/studio</span></div>
-      </div>
+    <div class="ghead">
+      <h2>따라 하기 — 다섯 단계</h2>
+      <p class="sub">깔고 → 넣고 → 프롬프트 주고 → 사진 보고 → 스튜디오에서 확인. 본을 직접 심는 일은 없습니다.</p>
+      <span class="hint">모델 카드를 누르면 그 모델 프롬프트가 나옵니다</span>
     </div>
 
-    <div class="sec" id="p-words">
-      <h3>처음 나오는 말 — 한 줄씩</h3>
-      <p class="sd">3D를 처음 봐도 읽을 수 있게, 어려운 말은 그 자리에서 풀어 씁니다. 아래로 가며 막히면 여기로 돌아오세요.</p>
-      <div class="gloss">
-        <div><b>리깅 (rigging)</b><span>모델에 뼈를 심어 움직일 수 있게 만드는 일. 지금은 사람이 아니라 <b>AI가 만든 스크립트</b>가 합니다.</span></div>
-        <div><b>본 (bone)</b><span>모델 속에 넣는 뼈. 본을 돌리면 거기 붙은 부분이 따라 움직입니다.</span></div>
-        <div><b>웨이트 (weight)</b><span>각 정점이 어느 뼈를 얼마나 따라갈지 정한 0~1 값. 잘못 칠하면 옆 부위가 끌려옵니다.</span></div>
-        <div><b>포즈 · 포즈 렌더</b><span>본을 구부려 만든 자세가 <b>포즈</b>, 그걸 이미지로 찍은 게 <b>포즈 렌더</b>. 우리가 눈으로 보는 결과물입니다.</span></div>
-        <div><b>키프레임</b><span>애니메이션에서 “0초에 이 자세, 1초에 저 자세”를 찍어 두는 점. 사이는 자동으로 이어집니다.</span></div>
-        <div><b>GLB · FBX</b><span>GLB는 지금 가진 모델 파일(메시+텍스처), FBX는 본·웨이트까지 담아 Studio로 넘기는 파일입니다.</span></div>
-      </div>
-    </div>
-
-    <div class="flow" id="p-flow">
-      <svg class="wide" viewBox="0 0 1080 334" role="img" aria-label="전체 흐름도: GLB 준비 → 구조 분석(고추론) → 본 설계·스크립트(고추론) → 64종 일괄 실행 → 포즈 렌더 검수(사람) → 검수·수정 세션(저추론) → FBX·Studio 업로드 → 애니메이션 세션">
-        <defs>
-          <marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-            <path d="M 0 0 L 10 5 L 0 10 z" fill="#9fb3c8"></path>
-          </marker>
-          <marker id="arm" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-            <path d="M 0 0 L 10 5 L 0 10 z" fill="#8fe0d6"></path>
-          </marker>
-        </defs>
-
-        <!-- row 1 -->
-        <g>
-          <rect x="16" y="26" width="236" height="106" rx="14" fill="#eef3fa" stroke="#cfe0ee"></rect>
-          <circle cx="40" cy="50" r="11" fill="#c8d6e6"></circle>
-          <text x="40" y="54" text-anchor="middle" font-size="12" font-weight="700" fill="#33475e">1</text>
-          <text x="60" y="54" font-size="14" font-weight="800" fill="#0c1a2b">GLB 준비</text>
-          <text x="32" y="82" font-size="11.5" fill="#5c7089">models/ 폴더에 64개</text>
-          <text x="32" y="100" font-size="11.5" fill="#5c7089">파일명 목록은 models.json</text>
-          <text x="32" y="118" font-size="11" fill="#8fa3b8">사람: 폴더 확인만</text>
-        </g>
-        <line x1="256" y1="79" x2="284" y2="79" stroke="#9fb3c8" stroke-width="2" marker-end="url(#ar)"></line>
-        <g>
-          <rect x="288" y="26" width="236" height="106" rx="14" fill="#f0fcfa" stroke="#8fe0d6"></rect>
-          <circle cx="312" cy="50" r="11" fill="#8fe0d6"></circle>
-          <text x="312" y="54" text-anchor="middle" font-size="12" font-weight="700" fill="#0a2b26">2</text>
-          <text x="332" y="54" font-size="14" font-weight="800" fill="#0c1a2b">구조 분석</text>
-          <text x="304" y="82" font-size="11.5" fill="#4a6b66">머리→몸통→꼬리 흐름, 파츠</text>
-          <text x="304" y="100" font-size="11.5" fill="#4a6b66">중심선 좌표, 떨어진 파츠</text>
-          <text x="304" y="118" font-size="11" font-weight="700" fill="#0b6b61">고추론 · 세션 1</text>
-        </g>
-        <line x1="528" y1="79" x2="556" y2="79" stroke="#9fb3c8" stroke-width="2" marker-end="url(#ar)"></line>
-        <g>
-          <rect x="560" y="26" width="236" height="106" rx="14" fill="#f0fcfa" stroke="#8fe0d6"></rect>
-          <circle cx="584" cy="50" r="11" fill="#8fe0d6"></circle>
-          <text x="584" y="54" text-anchor="middle" font-size="12" font-weight="700" fill="#0a2b26">3</text>
-          <text x="604" y="54" font-size="14" font-weight="800" fill="#0c1a2b">본 설계 · 스크립트</text>
-          <text x="576" y="82" font-size="11.5" fill="#4a6b66">rig_spec.json 규칙대로</text>
-          <text x="576" y="100" font-size="11.5" fill="#4a6b66">rig_batch.py 생성</text>
-          <text x="576" y="118" font-size="11" font-weight="700" fill="#0b6b61">고추론 · 같은 세션 이어서</text>
-        </g>
-        <line x1="800" y1="79" x2="828" y2="79" stroke="#9fb3c8" stroke-width="2" marker-end="url(#ar)"></line>
-        <g>
-          <rect x="832" y="26" width="236" height="106" rx="14" fill="#f0fcfa" stroke="#8fe0d6"></rect>
-          <circle cx="856" cy="50" r="11" fill="#8fe0d6"></circle>
-          <text x="856" y="54" text-anchor="middle" font-size="12" font-weight="700" fill="#0a2b26">4</text>
-          <text x="876" y="54" font-size="14" font-weight="800" fill="#0c1a2b">64종 일괄 실행</text>
-          <text x="848" y="82" font-size="11.5" fill="#4a6b66">Blender --background 1회</text>
-          <text x="848" y="100" font-size="11.5" fill="#4a6b66">성공 64 · 실패 목록 저장</text>
-          <text x="848" y="118" font-size="11" font-weight="700" fill="#0b6b61">AI 판단 거의 없음 · 스크립트</text>
-        </g>
-
-        <!-- elbow 4 → 5 -->
-        <path d="M 950 132 V 176 H 134 V 206" fill="none" stroke="#9fb3c8" stroke-width="2" marker-end="url(#ar)"></path>
-
-        <!-- row 2 -->
-        <g>
-          <rect x="16" y="210" width="236" height="106" rx="14" fill="#fff8ec" stroke="#f0b657"></rect>
-          <circle cx="40" cy="234" r="11" fill="#f0b657"></circle>
-          <text x="40" y="238" text-anchor="middle" font-size="12" font-weight="700" fill="#3a2a06">5</text>
-          <text x="60" y="238" font-size="14" font-weight="800" fill="#0c1a2b">포즈 렌더 검수</text>
-          <text x="32" y="266" font-size="11.5" fill="#7a5a15">정면·측면 등 2~4장</text>
-          <text x="32" y="284" font-size="11.5" fill="#7a5a15">어색한 관절만 짚기</text>
-          <text x="32" y="302" font-size="11" font-weight="700" fill="#94600a">사람이 하는 일</text>
-        </g>
-        <line x1="256" y1="263" x2="284" y2="263" stroke="#9fb3c8" stroke-width="2" marker-end="url(#ar)"></line>
-        <g>
-          <rect x="288" y="210" width="300" height="106" rx="14" fill="#fff8ec" stroke="#f0b657"></rect>
-          <circle cx="312" cy="234" r="11" fill="#f0b657"></circle>
-          <text x="312" y="238" text-anchor="middle" font-size="12" font-weight="700" fill="#3a2a06">6</text>
-          <text x="332" y="238" font-size="14" font-weight="800" fill="#0c1a2b">검수 · 수정 세션</text>
-          <text x="304" y="266" font-size="11.5" fill="#7a5a15">모델 1개 + 짚은 지점만</text>
-          <text x="304" y="284" font-size="11.5" fill="#7a5a15">웨이트·본 각도만 조정 → 재렌더</text>
-          <text x="304" y="302" font-size="11" font-weight="700" fill="#94600a">저추론 · 앞 대화 안 물림</text>
-        </g>
-        <line x1="592" y1="263" x2="620" y2="263" stroke="#9fb3c8" stroke-width="2" marker-end="url(#ar)"></line>
-        <g>
-          <rect x="624" y="210" width="212" height="106" rx="14" fill="#f6f9fd" stroke="#cfe0ee"></rect>
-          <circle cx="648" cy="234" r="11" fill="#c8d6e6"></circle>
-          <text x="648" y="238" text-anchor="middle" font-size="12" font-weight="700" fill="#33475e">7</text>
-          <text x="668" y="238" font-size="14" font-weight="800" fill="#0c1a2b">FBX → Studio</text>
-          <text x="640" y="266" font-size="11.5" fill="#5c7089">스케일 0.01 · 3D Importer</text>
-          <text x="640" y="284" font-size="11.5" fill="#5c7089">AnimationController+Animator</text>
-          <text x="640" y="302" font-size="11" font-weight="700" fill="#0b6b61">중간</text>
-        </g>
-        <line x1="840" y1="263" x2="868" y2="263" stroke="#9fb3c8" stroke-width="2" marker-end="url(#ar)"></line>
-        <g>
-          <rect x="872" y="210" width="196" height="106" rx="14" fill="#f6f9fd" stroke="#cfe0ee"></rect>
-          <circle cx="896" cy="234" r="11" fill="#c8d6e6"></circle>
-          <text x="896" y="238" text-anchor="middle" font-size="12" font-weight="700" fill="#33475e">8</text>
-          <text x="916" y="238" font-size="14" font-weight="800" fill="#0c1a2b">애니메이션</text>
-          <text x="888" y="266" font-size="11.5" fill="#5c7089">idle · swim · attack</text>
-          <text x="888" y="284" font-size="11.5" fill="#5c7089">상태별로 따로 지시</text>
-          <text x="888" y="302" font-size="11" font-weight="700" fill="#0b6b61">중간 · 새 세션</text>
-        </g>
-      </svg>
-
-      <svg class="narrow" viewBox="0 0 360 900" role="img" aria-label="전체 흐름도: 8단계 세로 배치">
-        <defs>
-          <marker id="ard" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-            <path d="M 0 0 L 10 5 L 0 10 z" fill="#9fb3c8"></path>
-          </marker>
-        </defs>
-        <g>
-          <rect x="8" y="6" width="344" height="88" rx="12" fill="#eef3fa" stroke="#cfe0ee"></rect>
-          <text x="24" y="32" font-size="13" font-weight="800" fill="#0c1a2b">1 · GLB 준비</text>
-          <text x="24" y="54" font-size="11.5" fill="#5c7089">models/ 폴더에 64개 · 사람은 확인만</text>
-          <text x="24" y="76" font-size="11" fill="#8fa3b8">파일명 목록은 models.json</text>
-        </g>
-        <line x1="180" y1="94" x2="180" y2="108" stroke="#9fb3c8" stroke-width="2" marker-end="url(#ard)"></line>
-        <g>
-          <rect x="8" y="112" width="344" height="88" rx="12" fill="#f0fcfa" stroke="#8fe0d6"></rect>
-          <text x="24" y="138" font-size="13" font-weight="800" fill="#0c1a2b">2 · 구조 분석</text>
-          <text x="24" y="160" font-size="11.5" fill="#4a6b66">머리→몸통→꼬리 흐름, 중심선, 떨어진 파츠</text>
-          <text x="24" y="182" font-size="11" font-weight="700" fill="#0b6b61">고추론 · 세션 1</text>
-        </g>
-        <line x1="180" y1="200" x2="180" y2="214" stroke="#9fb3c8" stroke-width="2" marker-end="url(#ard)"></line>
-        <g>
-          <rect x="8" y="218" width="344" height="88" rx="12" fill="#f0fcfa" stroke="#8fe0d6"></rect>
-          <text x="24" y="244" font-size="13" font-weight="800" fill="#0c1a2b">3 · 본 설계 · 스크립트</text>
-          <text x="24" y="266" font-size="11.5" fill="#4a6b66">rig_spec.json 규칙대로 rig_batch.py 생성</text>
-          <text x="24" y="288" font-size="11" font-weight="700" fill="#0b6b61">고추론 · 세션 1 이어서</text>
-        </g>
-        <line x1="180" y1="306" x2="180" y2="320" stroke="#9fb3c8" stroke-width="2" marker-end="url(#ard)"></line>
-        <g>
-          <rect x="8" y="324" width="344" height="88" rx="12" fill="#f0fcfa" stroke="#8fe0d6"></rect>
-          <text x="24" y="350" font-size="13" font-weight="800" fill="#0c1a2b">4 · 64종 일괄 실행</text>
-          <text x="24" y="372" font-size="11.5" fill="#4a6b66">Blender --background 1회 · 실패 목록 저장</text>
-          <text x="24" y="394" font-size="11" font-weight="700" fill="#0b6b61">AI 판단 거의 없음 · 스크립트가 실행</text>
-        </g>
-        <line x1="180" y1="412" x2="180" y2="426" stroke="#9fb3c8" stroke-width="2" marker-end="url(#ard)"></line>
-        <g>
-          <rect x="8" y="430" width="344" height="88" rx="12" fill="#fff8ec" stroke="#f0b657"></rect>
-          <text x="24" y="456" font-size="13" font-weight="800" fill="#0c1a2b">5 · 포즈 렌더 검수</text>
-          <text x="24" y="478" font-size="11.5" fill="#7a5a15">정면·측면 등 2~4장을 보고 짚기</text>
-          <text x="24" y="500" font-size="11" font-weight="700" fill="#94600a">사람이 하는 일</text>
-        </g>
-        <line x1="180" y1="518" x2="180" y2="532" stroke="#9fb3c8" stroke-width="2" marker-end="url(#ard)"></line>
-        <g>
-          <rect x="8" y="536" width="344" height="88" rx="12" fill="#fff8ec" stroke="#f0b657"></rect>
-          <text x="24" y="562" font-size="13" font-weight="800" fill="#0c1a2b">6 · 검수 · 수정 세션</text>
-          <text x="24" y="584" font-size="11.5" fill="#7a5a15">모델 1개 + 짚은 지점만 → 값 조정 → 재렌더</text>
-          <text x="24" y="606" font-size="11" font-weight="700" fill="#94600a">저추론 · 고친 모델만 4번부터 다시</text>
-        </g>
-        <line x1="180" y1="624" x2="180" y2="638" stroke="#9fb3c8" stroke-width="2" marker-end="url(#ard)"></line>
-        <g>
-          <rect x="8" y="642" width="344" height="88" rx="12" fill="#f6f9fd" stroke="#cfe0ee"></rect>
-          <text x="24" y="668" font-size="13" font-weight="800" fill="#0c1a2b">7 · FBX → Studio 업로드</text>
-          <text x="24" y="690" font-size="11.5" fill="#5c7089">스케일 0.01 · 3D Importer · Animator</text>
-          <text x="24" y="712" font-size="11" font-weight="700" fill="#0b6b61">중간</text>
-        </g>
-        <line x1="180" y1="730" x2="180" y2="744" stroke="#9fb3c8" stroke-width="2" marker-end="url(#ard)"></line>
-        <g>
-          <rect x="8" y="748" width="344" height="88" rx="12" fill="#f6f9fd" stroke="#cfe0ee"></rect>
-          <text x="24" y="774" font-size="13" font-weight="800" fill="#0c1a2b">8 · 애니메이션 (별도 세션)</text>
-          <text x="24" y="796" font-size="11.5" fill="#5c7089">idle · swim · attack 상태별로 지시</text>
-          <text x="24" y="818" font-size="11" font-weight="700" fill="#0b6b61">중간 · 모델 1개씩</text>
-        </g>
-        <text x="8" y="868" font-size="11" fill="#8fa3b8">주황 = 사람이 보는 지점, 민트 = AI 작업, 회색 = 파일·엔진</text>
-        <text x="8" y="886" font-size="11" fill="#8fa3b8">포즈가 이상하면 6번에서 값만 고쳐 그 모델만 다시 돌립니다.</text>
-      </svg>
-    </div>
-    <p class="flow-cap"><b>6번(검수·수정)을 따로 두는 이유</b> — 앞 단계 대화(64개 로그·구조 분석)를 다시 물리지 않고 모델 1개와 짚은 지점만 받으므로, 고칠 때마다 드는 토큰이 거의 없습니다.</p>
-
-    <div class="sec" id="p-words-ai">
-      <h3>AI 쪽 단어 세 개</h3>
-      <p class="sd">도구를 처음 써도 이 세 개만 알면 아래 표를 그대로 따라 할 수 있습니다.</p>
-      <div class="gloss">
-        <div><b>세션 = 대화 창 하나</b><span>코덱스(또는 클로드 코드)를 켜면 열리는 대화방입니다. 창을 닫으면 그 대화는 기억에서 사라지고, 새 창은 아무것도 모른 채 시작합니다. 그래서 필요한 것만 <b>파일로</b> 넘깁니다.</span></div>
-        <div><b>프롬프트 = 시키는 글</b><span>대화창에 붙여 넣는 지시문입니다. 아래 예시는 코드 블록으로 되어 있으니 오른쪽 위 <b>복사</b> 버튼을 누르고 그대로 붙여 넣으면 됩니다. 파일 경로는 작업 폴더 기준으로 적습니다.</span></div>
-        <div><b>추론 강도 = 생각하는 시간</b><span>AI가 답을 내기 전에 얼마나 따져 보는지를 고르는 단계입니다. 어려운 일은 높게, 정해진 일은 낮게 — 이게 토큰을 아끼는 핵심입니다.</span></div>
-      </div>
-    </div>
-
-    <div class="sec" id="p-ask">
-      <h3>① 요청 형식 — 이렇게 시키면 됩니다</h3>
-      <p class="sd">AI는 “알아서 잘” 하지 않습니다. 무엇을, 어디까지, 어디에 저장할지가 빠지면 매번 다른 결과가 나옵니다. 요청에는 아래 네 가지를 꼭 넣고, 템플릿의 <b>[ ]</b>만 바꿔 쓰면 됩니다.</p>
-      <div class="four">
-        <div><b>1. 대상</b><span>파일 경로 하나 — <code>models/[모델이름].glb</code></span></div>
-        <div><b>2. 이번에 할 일 하나</b><span>분석만 / 본 심기만 / 고치기만. 한 번에 두 개를 시키지 않습니다.</span></div>
-        <div><b>3. 산출물</b><span>저장할 파일·이미지 경로 — <code>out/[모델이름]_pose_front.png</code></span></div>
-        <div><b>4. 하지 말 것</b><span>“아직 애니메이션·업로드는 하지 마”</span></div>
-      </div>
-
-      <h4 style="margin:26px 0 8px;font-size:13.5px">1) 구조 분석</h4>
-      <div class="pair">
-        <div class="tpl">
-          <div class="th"><b>이렇게 시키세요</b><button class="copy" type="button">복사</button></div>
-          <pre><code>첨부한 models/[모델이름].glb 를 분석해서 알려 줘. 아직 아무것도 수정하지 마.
-① 파츠 개수와 몸통 주 파츠
-② 폴리곤 수, 지금 크기(스터드)
-③ 스킨·본·애니메이션이 들어 있는지 (없으면 '없음'이라고만)
-④ 머리 → 몸통 → 꼬리 흐름과 중심선 좌표 30점
-⑤ 턱·지느러미처럼 따로 떨어진 파츠 목록
-결과는 rig/[모델이름]_structure.json 에 저장하고, 요약 표로도 보여 줘.</code></pre>
+    <ol class="flowmap" id="p-flow">
+      <li class="fstep">
+        <span class="fnum">1</span>
+        <div class="fbody">
+          <h3>프로그램 깔기</h3>
+          <p class="fline"><b>Blender</b> · <b>VS Code</b> · <b>Roblox Studio</b> — 셋 다 무료</p>
+          <p class="fsub">공식 사이트에서 기본값으로 설치. 파이썬은 Blender에 들어 있어 따로 깔 필요 없습니다.</p>
         </div>
-        <div class="bad">
-          <div class="bh">이렇게 시키면 안 됩니다</div>
-          <p><q>“이 모델 분석해 줘”</q><br>무엇을 뽑을지, 어디에 저장할지가 없어서 매번 다른 답이 옵니다. 64개를 같은 기준으로 비교할 수도 없습니다.</p>
+      </li>
+
+      <li class="fstep">
+        <span class="fnum">2</span>
+        <div class="fbody">
+          <h3>파일 넣기</h3>
+          <p class="fline">작업 폴더에 <code>models/</code>를 만들고 <b>.glb 64개</b>를 넣습니다.</p>
+          <p class="fsub">AI에게는 이 폴더 경로만 알려 주면 됩니다. 모델 파일을 통째로 붙이지 않습니다.</p>
         </div>
-      </div>
-      <details class="mini">
-        <summary>요르문간드로 채우면 이렇게 됩니다</summary>
-        <pre><code>models/Meshy_AI_Textured_Crimson_Jormungandr_3D_20261126_texture.glb 파일을 열어서
-구조만 파악해 줘. 아직 리깅은 하지 마.
+      </li>
 
-1. 파츠 개수, 몸통 주 파츠가 무엇인지, 각 파츠 크기
-2. 머리 → 몸통 → 꼬리가 어느 축으로 어떤 순서로 이어지는지
-3. 두 바퀴로 감긴 몸통의 중심선 좌표를 40점 정도 뽑아서 보여 줘
-4. 턱·등지느러미·발톱처럼 따로 떨어진 파츠 목록 (분리 후보)
-5. 폴리곤 수, 지금 크기 (스터드 기준)
+      <li class="fstep act">
+        <span class="fnum">3</span>
+        <div class="fbody">
+          <h3>AI 켜고 프롬프트 넣기</h3>
+          <p class="fline">Codex나 Claude Code를 <b>작업 폴더에서</b> 열고, 아래 두 개를 차례로 붙여 넣습니다.</p>
 
-결과는 rig/jormungandr_structure.json 으로 저장하고, 내가 읽을 요약 표도 같이 보여 줘.
-파일은 통째로 읽지 말고 필요한 값만 뽑아서 정리해.</code></pre>
-      </details>
-      <div class="cc"><b>클로드 코드:</b> <code>claude --model opus</code>로 열고 <code>/effort high</code>. 파일은 경로 대신 <code>@models/…glb</code>처럼 <code>@</code>로 붙일 수 있습니다. 2)까지 이어 쓰고, 분석이 끝나면 <code>/compact</code>로 대화를 줄여 두면 다음 단계가 가벼워집니다.</div>
+          <div class="ask">
+            <div class="ask-h"><b>① 구조 분석 + 본 심기 스크립트</b><button class="copy" type="button">복사</button></div>
+            <p class="mdl"><span>Codex · gpt-6.2-sol · High</span><span>Claude · Opus 5.5 · high</span></p>
+            <pre><code>models/ 폴더의 .glb 64개를 읽고, 본을 심는 Blender 파이썬 스크립트 rig/rig_batch.py 를 만들어 직접 실행해 줘.
 
-      <h4 style="margin:26px 0 8px;font-size:13.5px">2) 본 심기 · 리깅 스크립트</h4>
-      <div class="pair">
-        <div class="tpl">
-          <div class="th"><b>이렇게 시키세요</b><button class="copy" type="button">복사</button></div>
-          <pre><code>이 모델에 본을 심어 줘. 아래 방식으로만 해.
-- 척추 본 [N]개를 중심선을 따라, 각 본 head가 앞 본 tail에 붙게
-- [턱·등지느러미]는 파츠로 분리 (자연스러움이 깨지는 분리는 하지 마)
-- 본 이름·순서는 rig_spec.json 규칙대로, 자동 웨이트 후 포즈 테스트
-- Blender 파이썬 스크립트로 작성: rig/rig_[모델이름].py
-- 결과: out/[모델이름].fbx, 포즈 렌더 4장 out/[모델이름]_pose_*.png,
-        out/[모델이름]_report.json (본 수·경고)
-애니메이션과 Studio 업로드는 아직 하지 마. 스크립트는 네가 직접 실행해서 에러까지 잡아 줘.</code></pre>
+- 모델마다 중심선을 뽑아 Spine1…N, 각 본 head는 앞 본 tail에 붙이기
+- 턱·집게·지느러미처럼 따로 움직일 파츠만 분리, 나머지는 합치기
+- 본 이름·스케일·FBX 설정은 rig_spec.json 값 그대로
+- 결과: out/모델이름.fbx, 포즈 렌더 2장(정면·측면), out/모델이름_report.json
+- 실패한 모델은 out/failed.json 에 이유와 함께, 멈추지 말고 끝까지
+- 애니메이션과 Studio 업로드는 아직 하지 마</code></pre>
+          </div>
+
+          <div class="ask">
+            <div class="ask-h"><b>② 64종 한 번에 돌리기</b><button class="copy" type="button">복사</button></div>
+            <p class="mdl"><span>Codex · gpt-6-luna · Low</span><span>Claude · Haiku 5.5 · low</span></p>
+            <pre><code>blender --background --python rig/rig_batch.py -- --spec rig_spec.json --models models/ --out out/</code></pre>
+          </div>
+          <p class="fsub">터미널에 그대로 넣거나, AI에게 “이 명령 돌려 줘”라고 한 줄만 하면 됩니다. 끝나면 <code>out/</code>에 <code>.fbx</code>와 포즈 사진 2장이 생깁니다.</p>
         </div>
-        <div class="bad">
-          <div class="bh">이렇게 시키면 안 됩니다</div>
-          <p><q>“리깅 좀 해줘”</q><br>범위·산출물·확인 방법이 없어 결과가 매번 달라지고, 어디까지 했는지도 알 수 없습니다. 다음 모델에 같은 방식을 재현할 수도 없습니다.</p>
+      </li>
+
+      <li class="fstep act">
+        <span class="fnum">4</span>
+        <div class="fbody">
+          <h3>포즈 사진 보고 검수·수정</h3>
+          <p class="fline">뽑힌 <code>*_pose_front.png</code>·<code>_side.png</code>를 보고 <b>이상한 모델만</b> 새 창에서 한 줄로 고칩니다.</p>
+
+          <div class="ask">
+            <div class="ask-h"><b>검수·수정 세션 (모델 1개씩)</b><button class="copy" type="button">복사</button></div>
+            <p class="mdl"><span>Codex · gpt-6-luna · Low</span><span>Claude · Haiku 5.5 · low</span></p>
+            <pre><code>out/모델이름_pose_front.png / _side.png 만 보고 고쳐 줘. 구조 분석은 다시 하지 마.
+
+- 고칠 곳: 요르문간드 꼬리 3번 본 각도만 완만하게
+- rig_spec.json 값 안에서만, 다른 본은 건드리지 마
+- 다시 돌려 포즈 렌더 2장 새로 저장하고, 바뀐 값만 한 줄씩 알려 줘</code></pre>
+          </div>
         </div>
-      </div>
-      <details class="mini">
-        <summary>요르문간드로 채우면 이렇게 됩니다</summary>
-        <pre><code>방금 만든 rig/jormungandr_structure.json 과 rig_spec.json 을 기준으로
-Blender 파이썬 스크립트 rig/rig_jormungandr.py 를 만들어 줘.
-Blender는 --background 로 실행할 거야.
+      </li>
 
-- 척추 본 8개를 몸통 중심선을 따라, 각 본 head가 앞 본 tail에 붙게
-- 목 3본, 턱 1본(Neck3의 자식), 팔 2×3, 등지느러미 4, 꼬리 2
-- 이름·순서는 rig_spec.json 그대로 (Spine1.. / Neck1.. / Jaw / Arm_L_Upper..)
-- 두 바퀴가 붙어 있으니, 정점은 가장 가까운 중심선 구간에만 묶어 (반대편 바퀴 0)
-- 자동 웨이트 후 포즈 테스트: Spine 각 10도, Jaw 25도, 유영 1주기
-- 결과: out/jormungandr.fbx, out/jormungandr_pose_front.png,
-        out/jormungandr_pose_side.png, out/jormungandr_report.json
+      <li class="fstep">
+        <span class="fnum">5</span>
+        <div class="fbody">
+          <h3>스튜디오에 넣고 움직임 확인</h3>
+          <p class="fline">고친 <code>.fbx</code>를 Studio <b>Avatar → 3D Importer</b>로 올리고, Play에서 애니메이션이 도는지 봅니다.</p>
 
-스크립트만 주지 말고 네가 직접 실행해서, 에러가 나면 고쳐서 다시 돌려 줘.
-마지막에 바뀐 것과 렌더 이미지 경로를 알려 줘.</code></pre>
-      </details>
-      <div class="cc"><b>클로드 코드:</b> 같은 세션에서 이어서 시킵니다(새로 열면 구조 분석을 다시 설명해야 합니다). 실행이 계속 막히면 <code>/effort xhigh</code>. 경로는 <code>@rig/rig_spec.json</code>처럼 지정합니다.</div>
+          <div class="ask">
+            <div class="ask-h"><b>Studio에 붙이는 순서 + Luau</b><button class="copy" type="button">복사</button></div>
+            <p class="mdl"><span>Codex · gpt-6.2-sol · Medium</span><span>Claude · Sonnet 5.5 · medium</span></p>
+            <pre><code>이 .fbx를 Roblox Studio에서 움직이게 하는 순서를 알려 주고, 필요한 Luau를 만들어 줘.
 
-      <h4 style="margin:26px 0 8px;font-size:13.5px">3) 64종 일괄 실행</h4>
-      <div class="pair">
-        <div class="tpl">
-          <div class="th"><b>이렇게 시키세요</b><button class="copy" type="button">복사</button></div>
-          <pre><code>rig/rig_batch.py 를 models/ 폴더 [N]개에 한 번에 돌려 줘.
-- 모델마다 형태가 달라서, 본 구성은 rig_spec.json 의 형태 분류를 따르게
-- 실패해도 멈추지 말고, 실패한 모델만 out/failed.json 에 이유와 함께
-- 끝나면 out/summary.md 에 성공/실패 표
-- 모델마다 로그를 다 읽지 말고, 실패 원인은 묶어서 상위 3개만 알려 줘
-애니메이션은 아직 하지 마.</code></pre>
+- Avatar 탭 → 3D Importer로 올리고 Model로 두기, Anchored·CanCollide 해제
+- AnimationController + Animator를 자식으로 넣고 idle·swim 클립 연결
+- Play에서 재생되는지, 100배로 커지지 않는지 확인할 체크리스트도</code></pre>
+          </div>
         </div>
-        <div class="bad">
-          <div class="bh">이렇게 시키면 안 됩니다</div>
-          <p><q>“64종 전부 리깅해 줘”</q><br>한 세션에서 모델마다 대화로 시키면 같은 설명을 64번 하고, 중간에 실패하면 어디까지 됐는지도 모릅니다.</p>
-        </div>
-      </div>
-      <div class="cc"><b>클로드 코드:</b> 이 단계는 대화 없이 터미널이 더 쌉니다 — <code>blender --background --python rig/rig_batch.py -- --spec rig_spec.json</code>. 실패 로그 분류만 시키려면 <code>/model haiku</code> + <code>/effort low</code>로 <b>새 세션</b>을 엽니다.</div>
+      </li>
+    </ol>
 
-      <h4 style="margin:26px 0 8px;font-size:13.5px">4) 검수 · 수정</h4>
-      <div class="pair">
-        <div class="tpl">
-          <div class="th"><b>이렇게 시키세요</b><button class="copy" type="button">복사</button></div>
-          <pre><code>아래 포즈 렌더만 보고 고쳐 줘. 구조 분석은 다시 하지 마.
-- 대상: out/[모델이름]_pose_front.png, out/[모델이름]_pose_side.png,
-        rig/rig_[모델이름].py
-- 고칠 곳: [꼬리 3번 본이 뻣뻣함 → 각도만 완만하게]
-- rig_spec.json 값 안에서만 고치고, 다른 본은 건드리지 마
-- 다시 돌려서 포즈 렌더 2장을 새로 저장하고, 바꾼 값만 한 줄씩 알려 줘</code></pre>
-        </div>
-        <div class="bad">
-          <div class="bh">이렇게 시키면 안 됩니다</div>
-          <p><q>“이상한데 고쳐 줘”</q><br>어디가 어떻게 이상한지가 없으면 AI가 엉뚱한 곳을 고칩니다. 무엇을 건드리지 말아야 하는지도 말해야 합니다.</p>
-        </div>
-      </div>
-      <p class="sd" style="margin:16px 0 8px;font-size:12.5px;color:#66788e">검수 세션에는 이렇게 말해도 됩니다 — 길게 쓰지 않아도 됩니다.</p>
-      <ul class="say">
-        <li>요르문간드 꼬리 감기는 부분이 뻣뻣해. 3번 본 각도만 완만하게.</li>
-        <li>지느러미가 이상해. 몸통이랑 같이 끌려와.</li>
-        <li>턱 벌릴 때 이빨이 머리에 딸려 와.</li>
-        <li>바다거북 등껍데기가 휘어. 단단하게 고정해 줘.</li>
-      </ul>
-      <div class="cc"><b>클로드 코드:</b> 모델마다 새 세션 + <code>/model haiku</code> + <code>/effort low</code>. 5.5 계열은 사고를 끌 수 없어 effort로만 낮춥니다. 앞 세션을 이어 쓰면 64개 로그가 매번 딸려 오니 새로 엽니다.</div>
-    </div>
-
-    <div class="sec" id="p-check">
-      <h3>② 결과 판정 — 답이 오면 뭘 보나</h3>
-      <p class="sd">AI가 “됐습니다”라고 말해도 그대로 믿지 말고, 아래 네 가지를 확인합니다. 30초면 됩니다.</p>
-      <ul class="chk">
-        <li><b>파일이 실제로 생겼나</b> — AI가 말한 경로를 VS Code 탐색기에서 직접 엽니다. 없으면 “파일이 없어. 실제로 저장한 경로를 다시 확인해”라고 말합니다.</li>
-        <li><b>실행했고 에러는 없었나</b> — 마지막 몇 줄에 <code>Traceback</code>·<code>Error</code>가 있는지 봅니다. 있으면 그 부분만 복사해 다시 붙입니다.</li>
-        <li><b>포즈 렌더가 몇 장인가</b> — 요청한 4장(또는 2장)이 다 있는지. 1장만 있으면 “4장 다 뽑아 줘”라고 말합니다.</li>
-        <li><b>본 개수·이름이 요청과 같은가</b> — <code>report.json</code>의 본 수와 이름(Spine1, Jaw…)을 요청과 견줍니다.</li>
-      </ul>
-      <p class="warn-box"><b>코드로는 “뼈가 제대로 심어졌는지” 알 수 없습니다.</b> 스크립트와 로그는 <b>맞게 돌았는지</b>만 보여 줍니다. 뼈 위치와 웨이트는 블렌더 화면에서 눈으로, 자연스러움은 포즈 렌더로 판정합니다.</p>
-      <div class="tbl-wrap">
-        <table class="stack">
-          <thead><tr><th>포즈 렌더·블렌더에서 보이는 것</th><th>뜻</th><th>이렇게 다시 시키기</th></tr></thead>
-          <tbody>
-            <tr><td data-l="포즈 렌더·블렌더에서 보이는 것">렌더가 하얗거나 텅 빔</td><td data-l="뜻">카메라·조명이 모델을 못 잡음</td><td data-l="이렇게 다시 시키기">“카메라를 모델 크기 기준 3/4 뷰로 다시 잡고, 렌더 4장 다시 뽑아 줘.”</td></tr>
-            <tr><td data-l="포즈 렌더·블렌더에서 보이는 것">지느러미·팔이 몸통을 뚫고 나옴</td><td data-l="뜻">웨이트가 몸통에 묶임</td><td data-l="이렇게 다시 시키기">“지느러미 정점 웨이트를 해당 본 1.0, 몸통 웨이트 0으로 바꿔 다시.”</td></tr>
-            <tr><td data-l="포즈 렌더·블렌더에서 보이는 것">뼈가 몸 밖으로 튀어나옴</td><td data-l="뜻">중심선·본 위치 오류</td><td data-l="이렇게 다시 시키기">“중심선 좌표를 40점으로 다시 뽑고, 본이 메시 안쪽으로 들어가게 다시.”</td></tr>
-            <tr><td data-l="포즈 렌더·블렌더에서 보이는 것">관절이 접히며 파임</td><td data-l="뜻">웨이트가 두 본에 반반</td><td data-l="이렇게 다시 시키기">“falloff를 0.35에서 0.5로 넓혀 다시 렌더.”</td></tr>
-            <tr><td data-l="포즈 렌더·블렌더에서 보이는 것">반대쪽 바퀴·다른 다리까지 끌려옴</td><td data-l="뜻">자동 웨이트가 가까운 본 전부에 칠함</td><td data-l="이렇게 다시 시키기">“정점을 가장 가까운 중심선 구간에만 배정하도록 고쳐.”</td></tr>
-            <tr><td data-l="포즈 렌더·블렌더에서 보이는 것">턱 벌릴 때 이빨이 머리에 붙음</td><td data-l="뜻">턱 파츠가 머리 본에 묶임</td><td data-l="이렇게 다시 시키기">“Jaw 그룹만 1.0으로, 머리 본에서는 빼고.”</td></tr>
-            <tr><td data-l="포즈 렌더·블렌더에서 보이는 것">모델이 100배로 큼</td><td data-l="뜻">FBX 스케일 미적용</td><td data-l="이렇게 다시 시키기">“fbx_scale 0.01, apply_unit 켜고 다시 내보내.”</td></tr>
-            <tr><td data-l="포즈 렌더·블렌더에서 보이는 것">움직임이 뻣뻣함</td><td data-l="뜻">본이 적거나 각도가 작음</td><td data-l="이렇게 다시 시키기">“꼬리 본을 2개 더 넣고 포즈 각도를 5도 키워.”</td></tr>
-          </tbody>
-        </table>
-      </div>
-    </div>
-
-    <div class="sec" id="p-where">
-      <h3>③ 어디서 확인하나</h3>
-      <p class="sd">확인 장소는 네 곳뿐입니다. 순서대로 보면 됩니다 — <b>VS Code(코드) → 블렌더(뼈·웨이트) → 포즈 렌더(눈) → Studio(게임)</b>.</p>
-      <div class="tbl-wrap">
-        <table class="stack">
-          <thead><tr><th>확인할 것</th><th>어디서 (도구)</th><th>처음 보는 사람이 보는 신호</th></tr></thead>
-          <tbody>
-            <tr><td data-l="확인할 것"><b>스크립트 · 에러 로그</b></td><td data-l="어디서 (도구)">VS Code — 폴더 열고 <code>.py</code> 파일을 봅니다. 아래 터미널에서 명령을 칩니다.</td><td data-l="처음 보는 사람이 보는 신호">마지막 줄에 빨간 <code>Traceback</code> 없이 저장 경로가 찍혀 있으면 성공. 빨간 글씨가 보이면 실패 — 그 부분만 복사해 붙입니다.</td></tr>
-            <tr><td data-l="확인할 것"><b>뼈가 심어졌나</b></td><td data-l="어디서 (도구)">블렌더 — 아마추어(뼈) 표시를 켜고 <span class="kbd">Z</span> → Wireframe</td><td data-l="처음 보는 사람이 보는 신호">몸통을 따라 뼈가 한 줄로 이어져 있으면 성공. 뼈가 몸 밖으로 튀어나오거나 따로 떠 있으면 실패.</td></tr>
-            <tr><td data-l="확인할 것"><b>웨이트(어디가 어느 뼈에 붙었나)</b></td><td data-l="어디서 (도구)">블렌더 — Weight Paint 모드(색으로 표시)</td><td data-l="처음 보는 사람이 보는 신호">다리·지느러미별로 색이 갈라져 있으면 성공. 몸 전체가 한 색으로 덮여 있으면 실패(자동 웨이트가 한 본에 몰림).</td></tr>
-            <tr><td data-l="확인할 것"><b>움직임이 자연스러운가</b></td><td data-l="어디서 (도구)">포즈 렌더 PNG — <code>out/[모델]_pose_front.png</code> 등</td><td data-l="처음 보는 사람이 보는 신호">구부린 곳이 찢어지지 않고, 다른 부위가 끌려오지 않으면 성공. 찢어지거나 끌려오면 그 관절만 짚어 수정을 시킵니다.</td></tr>
-            <tr><td data-l="확인할 것"><b>게임 안에서 어떻게 보이나</b></td><td data-l="어디서 (도구)">Roblox Studio — Avatar 탭 → 3D Importer로 업로드, Play로 실행</td><td data-l="처음 보는 사람이 보는 신호">펫이 바닥 위에 서 있고 애니메이션이 재생되면 성공. 바닥에 파묻히거나 100배로 크면 스케일·Anchored 문제입니다.</td></tr>
-            <tr><td data-l="확인할 것"><b>애니메이션 상태 전환</b></td><td data-l="어디서 (도구)">Studio — Animation Editor 또는 인게임</td><td data-l="처음 보는 사람이 보는 신호">idle → swim으로 바뀔 때 끊기지 않으면 성공. 클립 ID가 비었거나 Animator가 없으면 재생되지 않습니다.</td></tr>
-          </tbody>
-        </table>
-      </div>
-      <p class="note-box">블렌더를 잘 몰라도 <b>켜야 할 두 가지만</b> 알면 됩니다: 오른쪽 위 <b>뼈(아마추어) 표시</b>를 켜고, <span class="kbd">Z</span> → <b>Wireframe</b>으로 바꿔 몸이 비쳐 보이게 하는 것. 이 두 개만 하면 뼈가 어디에 있는지 바로 보입니다.</p>
-    </div>
-
-    <div class="sec" id="p-table">
-      <h3>단계별 세션 설계표 — 코덱스 기준</h3>
-      <p class="sd">같은 일을 한 세션에서 다 하면, 앞에서 주고받은 로그가 매 요청마다 다시 올라가 토큰이 몇 배로 늘어납니다. 단계마다 <b>어떤 세션에서, 어떤 모델로, 얼마나 생각하게 할지</b>를 미리 정해 둡니다.</p>
-      <div class="tbl-wrap">
-        <table class="stack ses">
-          <thead><tr><th>단계</th><th>세션</th><th>코덱스 모델 · 추론 강도</th><th>클로드 코드로 할 경우</th><th>왜 그 강도인가</th></tr></thead>
-          <tbody>
-            <tr>
-              <td data-l="단계"><b>① 구조 분석</b><br><span style="font-size:11.5px;color:#66788e">메시·중심선·파츠 읽기</span></td>
-              <td data-l="세션">새 세션 1회<br><span style="font-size:11.5px;color:#66788e">이후 ②까지 이어서</span></td>
-              <td data-l="코덱스 모델 · 추론 강도"><span class="m">gpt-6.2-sol</span><br><span class="lvl">High</span></td>
-              <td data-l="클로드 코드로 할 경우"><b>Opus 5.5</b> + <code>/effort high</code><br>(비용 아끼려면 Sonnet 5.5 + high)</td>
-              <td data-l="왜 그 강도인가">모델을 눈대중이 아니라 좌표로 읽는 판단이 필요합니다. 평생 1회라 비싼 쪽을 써도 전체 비용은 작습니다.</td>
-            </tr>
-            <tr>
-              <td data-l="단계"><b>② 본 설계 · 스크립트 작성</b><br><span style="font-size:11.5px;color:#66788e">rig_batch.py, rig_spec.json</span></td>
-              <td data-l="세션">① 세션 이어서</td>
-              <td data-l="코덱스 모델 · 추론 강도"><span class="m">gpt-6.2-sol</span><br><span class="lvl">High</span><br><span style="font-size:11px;color:#8294a9">계속 틀리면 Extra High, 그래도 막히면 <span class="m">gpt-6.2-astra</span></span></td>
-              <td data-l="클로드 코드로 할 경우"><b>Opus 5.5</b> + <code>/effort high</code><br>디버깅이 길어지면 <code>/effort xhigh</code></td>
-              <td data-l="왜 그 강도인가">예외 처리(감긴 몸통, 떨어진 파츠)를 코드로 옮기는 단계입니다. 여기서 아끼면 64개가 다 틀어집니다.</td>
-            </tr>
-            <tr>
-              <td data-l="단계"><b>③ 64종 일괄 실행</b><br><span style="font-size:11.5px;color:#66788e">성공/실패 목록</span></td>
-              <td data-l="세션">새 세션 1회<br><span style="font-size:11.5px;color:#66788e">또는 세션 없이 터미널</span></td>
-              <td data-l="코덱스 모델 · 추론 강도"><span class="m">gpt-6-luna</span><br><span class="lvl">Low</span><br><span style="font-size:11px;color:#8294a9">대부분은 명령 한 줄로 끝</span></td>
-              <td data-l="클로드 코드로 할 경우"><b>Haiku 5.5</b> + <code>/effort low</code></td>
-              <td data-l="왜 그 강도인가">스크립트가 다 하고 AI는 실패 로그를 묶어 주기만 합니다. 판단이 거의 없어 비싼 모델을 쓸 이유가 없습니다.</td>
-            </tr>
-            <tr>
-              <td data-l="단계"><b>④ 포즈 렌더 검수</b><br><span style="font-size:11.5px;color:#66788e">이미지 보고 짚기</span></td>
-              <td data-l="세션">세션 없음 (사람)</td>
-              <td data-l="코덱스 모델 · 추론 강도">—</td>
-              <td data-l="클로드 코드로 할 경우">—</td>
-              <td data-l="왜 그 강도인가">“자연스러운가”는 취향 판단이라 AI에게 맡기면 오히려 왕복이 늘어납니다.</td>
-            </tr>
-            <tr>
-              <td data-l="단계"><b>⑤ 검수 · 수정</b><br><span style="font-size:11.5px;color:#66788e">모델 1개, 짚은 지점만</span></td>
-              <td data-l="세션">새 가벼운 세션<br><span style="font-size:11.5px;color:#66788e">모델마다 하나씩</span></td>
-              <td data-l="코덱스 모델 · 추론 강도"><span class="m">gpt-6-luna</span><br><span class="lvl">Low</span><br><span style="font-size:11px;color:#8294a9">웨이트 수식이 꼬이면 Medium</span></td>
-              <td data-l="클로드 코드로 할 경우"><b>Haiku 5.5</b> + <code>/effort low</code><br>복잡하면 Sonnet 5.5 + low</td>
-              <td data-l="왜 그 강도인가">“3번 본 각도만 완만하게” 수준의 짧은 지시라 생각할 거리가 적습니다. 앞 대화를 물리지 않으니 토큰도 적습니다.</td>
-            </tr>
-            <tr>
-              <td data-l="단계"><b>⑥ Studio 업로드 · 애니메이션 상태 설계</b><br><span style="font-size:11.5px;color:#66788e">idle·swim·attack</span></td>
-              <td data-l="세션">새 세션<br><span style="font-size:11.5px;color:#66788e">모델 1개씩</span></td>
-              <td data-l="코덱스 모델 · 추론 강도"><span class="m">gpt-6.2-sol</span><br><span class="lvl">Medium</span></td>
-              <td data-l="클로드 코드로 할 경우"><b>Sonnet 5.5</b> + <code>/effort medium</code></td>
-              <td data-l="왜 그 강도인가">상태 목록과 전환 규칙을 짜는 중간 난도. 1회성이라 한 번만 제대로 하면 됩니다.</td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-      <p class="src"> 확인 날짜 2026-12-07. 코덱스 모델·추론 단계: OpenAI Codex 문서 <a href="https://learn.chatgpt.com/codex/models">learn.chatgpt.com/codex/models</a> (GPT-6.2 Astra · GPT-6.2 Sol · GPT-6.1 Terra · GPT-6 Luna, 추론 강도 Light(Low)·Medium·High·Extra High·Max·Ultra, 대화 중 <code>/model</code>로 전환). 클로드: Claude Code 문서 <a href="https://code.claude.com/docs/en/model-config">model-config</a>·commands (Opus 5.5 · Sonnet 5.5 · Haiku 5.5, <code>/model</code>·<code>/effort</code>). 플랜마다 쓸 수 있는 모델·사용량이 다르니 콘솔에서 확인하세요.</p>
-
-      <div class="cc"><b>클로드 코드로 할 경우 — 모델 바꾸는 법</b><br>
-      대화 중 <code>/model</code>을 치면 목록이 뜨고, <code>/model opus</code>·<code>/model sonnet</code>·<code>/model haiku</code>처럼 바로 지정할 수 있습니다. 시작할 때는 <code>claude --model opus</code>. 생각량은 <code>/effort low|medium|high|xhigh</code>로 조절하고, <code>Alt+T</code>(맥은 <code>Option+T</code>)는 확장 사고 켜기/끄기입니다. 다만 Opus 5.5·Sonnet 5.5·Haiku 5.5는 사고를 아예 끌 수 없어서, 저렴하게 쓰려면 <b>Haiku 5.5 + low</b>로 낮추는 쪽이 현실적입니다.</div>
-    </div>
-
-    <div class="sec" id="p-spec">
-      <h3>스펙 파일 하나로 규칙 고정</h3>
-      <p class="sd">본 이름·스케일·FBX 설정을 매번 프롬프트에 쓰지 않고 <b>rig_spec.json</b> 한 파일에 적어 둡니다. AI는 이 파일만 읽으면 되고, 64개 결과가 같은 규칙으로 나옵니다.</p>
-      <div class="code"><button class="copy" type="button">복사</button><code>{
+    <div class="more">
+      <details class="more-i" id="p-spec">
+        <summary>rig_spec.json <span>규칙 파일 하나로 64종 통일</span></summary>
+        <div class="more-b">
+          <p>작업 폴더에 두면 AI가 이 값만 읽습니다. 본 이름·스케일·FBX 설정을 프롬프트마다 다시 쓰지 않아도 됩니다.</p>
+          <div class="code"><button class="copy" type="button">복사</button><code>{
   "unit":        { "target_height": 2.0, "fbx_scale": 0.01, "apply_unit": true },
   "bones": {
     "root": "Root", "spine": "Spine", "neck": "Neck", "tail": "Tail",
@@ -870,225 +465,48 @@ Blender는 --background 로 실행할 거야.
               "anchored": false, "can_collide": false },
   "anim_states": ["idle", "swim", "attack"]
 }</code></div>
-      <p class="sd" style="margin-bottom:8px">실행은 한 줄입니다. 64개를 대화로 하나씩 시키지 않고 이 명령 한 번으로 돌립니다.</p>
-      <div class="code"><button class="copy" type="button">복사</button><code># Blender 설치 후, 작업 폴더에서
-blender --background --python rig/rig_batch.py -- --spec rig_spec.json --models models/ --out out/</code></div>
-      <p class="src" style="margin-bottom:20px"><code>--background</code>는 화면 없이 도는 모드입니다. 스크립트가 실패한 모델은 <code>out/failed.json</code>에 이유와 함께 남습니다.</p>
-    </div>
+        </div>
+      </details>
 
-    <div class="sec" id="p-token">
-      <h3>토큰 아끼는 실전 규칙</h3>
-      <p class="sd">3만 원대 플랜은 사용량이 넉넉하지 않습니다. 같은 결과를 절반 이하로 얻는 방법만 모았습니다.</p>
-      <ol class="rules">
-        <li><b>모델 파일은 경로만 준다</b> — GLB를 프롬프트에 붙이거나 텍스처·정점을 다 읽히면 한 번에 수만 토큰이 나갑니다. <em>models/…glb</em> 경로와 “필요한 값만 뽑아라” 한 줄이면 충분합니다.</li>
-        <li><b>규칙은 스펙 파일 하나로</b> — 본 이름·스케일·FBX 설정을 프롬프트마다 반복하지 않습니다. <em>rig_spec.json</em>을 읽게 하고, 바뀐 것만 말합니다.</li>
-        <li><b>같은 단계는 세션을 이어 쓴다</b> — ①구조 분석 → ②스크립트는 한 세션에서. 파일을 다시 붙이지 않아도 되고 맥락도 남습니다.</li>
-        <li><b>단계가 바뀌면 새 세션</b> — 64개 로그가 쌓인 세션에서 검수를 시작하면 매 요청마다 그 로그가 따라옵니다. 검수는 <em>모델 1개 + 짚은 지점</em>만 있는 새 창에서.</li>
-        <li><b>64종은 스크립트로 한 번에, 실패만 다시</b> — 모델마다 대화로 시키면 같은 설명을 64번 합니다. <em>일괄 실행 1회 + 실패 5~10개</em>만 재지시.</li>
-        <li><b>포즈 렌더는 작게, 2장만</b> — 검수용은 <em>512px 정면·측면</em>이면 충분합니다. 큰 이미지는 토큰도, 확인 시간도 늘립니다.</li>
-        <li><b>분석 결과는 JSON으로 남긴다</b> — 다음 세션에는 모델 대신 <em>structure.json</em> 하나만 넘깁니다. 같은 분석을 두 번 시키지 않습니다.</li>
-        <li><b>추론 강도를 일에 맞춘다</b> — 판단이 없는 일(일괄 실행·짧은 수정)은 low, 설계·디버깅만 high. 표의 기본값을 그대로 쓰면 됩니다.</li>
-      </ol>
-      <div class="cc"><b>클로드 코드에서 특히:</b> 세션을 이어 쓰면 컨텍스트가 길어져 요청마다 비용이 늘어납니다. 단계가 끝나면 <code>/compact</code>로 요약하거나, 단계를 바꿀 때 새 세션을 열고 필요한 파일 경로만 넘기세요. <code>/clear</code>는 대화를 완전히 비웁니다.</div>
-    </div>
-
-    <div class="sec">
-      <h3>사람이 직접 하는 일 — 섬세한 예외만</h3>
-      <p class="sd">아래 네 가지 말고는 스크립트가 합니다. 손으로 본을 심거나 웨이트를 칠하는 일은 없습니다.</p>
-      <div class="human">
-        <h4>이럴 때만 사람이 손댑니다</h4>
-        <ul>
-          <li><b>포즈 렌더를 보고 짚기</b> — “꼬리가 뻣뻣해”, “지느러미가 끌려와”처럼 증상만 말합니다. 원인은 AI가 찾습니다.</li>
-          <li><b>손가락·얼굴 수준의 미세 조정</b> — 이 64종에는 없지만, 손가락 마디나 표정 본이 필요해지면 그때만 Blender를 엽니다.</li>
-          <li><b>파츠를 뗄지 말지 판단</b> — 자연스러움이 깨지는 분리는 하지 않습니다. 턱·집게처럼 원래 따로 움직이는 것만 뗍니다.</li>
-          <li><b>최종 룩 판정</b> — 게임에 넣고 어색한지 보는 건 사람 몫입니다.</li>
-        </ul>
-      </div>
-    </div>
-
-    <div class="sec" id="p-model">
-      <h3>모델 64종 — 무엇이 달라지나</h3>
-      <p class="sd">분류는 “본이 얼마나 필요한가”입니다. 어떤 분류든 사람이 본을 심지 않고, <b>스크립트가 처리하는 방식만</b> 달라집니다.</p>
-      <div class="tbl-wrap">
-        <table class="stack">
-          <thead><tr><th>분류</th><th>대상</th><th>AI가 하는 일</th><th>사람이 보는 것</th></tr></thead>
-          <tbody>
-            <tr><td data-l="분류"><b>리깅 필수 15종</b></td><td data-l="대상">긴 몸통·여러 다리·촉수가 실루엣을 만드는 모델</td><td data-l="AI가 하는 일">중심선을 따라 본 9~26개를 스크립트가 심고 자동 웨이트</td><td data-l="사람이 보는 것">포즈 렌더에서 관절 접힘만 확인</td></tr>
-            <tr><td data-l="분류"><b>부분 리깅 39종</b></td><td data-l="대상">꼬리·지느러미·턱·다리 몇 개만 움직이면 되는 모델</td><td data-l="AI가 하는 일">본 2~6개만 심거나, 턱·지느러미를 파츠로 떼어 Motor6D로 연결</td><td data-l="사람이 보는 것">끌려오는 부위가 없는지</td></tr>
-            <tr><td data-l="분류"><b>코드만 10종</b></td><td data-l="대상">뭉툭한 몸·껍데기·우산 모양처럼 관절이 없어도 되는 모델</td><td data-l="AI가 하는 일">본 없이 Luau <code>CFrame</code>·<code>Tween</code>·<code>math.sin</code> 코드만 생성</td><td data-l="사람이 보는 것">게임에서 움직임이 자연스러운지</td></tr>
-          </tbody>
-        </table>
-      </div>
-
-      <details class="acc" id="g-a">
-        <summary><span class="no">A</span><span class="t">리깅 필수 15종 — 스크립트가 본을 심는 순서<small>중심선 뽑기 · 본 체인 생성 · 자동 웨이트 · 포즈 렌더 · FBX</small></span></summary>
-        <div class="acc-body">
-          <p>아래 순서는 <b>스크립트가 하는 일</b>입니다. 사람은 4번에서 렌더 이미지만 봅니다. 한 번 잘 만든 <code>rig_batch.py</code>를 64개에 그대로 돌리는 게 핵심입니다.</p>
-
-          <h4>0. 준비 — 스크립트 첫 줄들이 하는 일</h4>
+      <details class="more-i" id="p-symptom">
+        <summary>포즈가 이상할 때 <span>증상 4개 · 이 한 줄만 말하면 됩니다</span></summary>
+        <div class="more-b">
           <ul>
-            <li>GLB를 열고 회전·스케일을 적용합니다(Blender API의 <code>transform_apply</code>). 이걸 빼먹으면 본 방향이 틀어집니다.</li>
-            <li>파츠가 40개를 넘는 모델은 정점을 하나로 합칩니다. <b>턱·집게·지느러미처럼 따로 움직일 파츠는 분리 목록에 넣어 합치지 않습니다.</b></li>
-            <li>10만 트라이앵글 이상 7종(바다거북·해마·아귀·피라냐·복어·노틸러스·개복치)은 Decimate 0.3~0.5를 자동 적용해 Roblox 업로드 한도 안으로 줄입니다.</li>
+            <li><b>지느러미·팔이 몸통을 뚫고 나옴</b> → “지느러미 정점 웨이트를 해당 본 1.0, 몸통 웨이트 0으로.”</li>
+            <li><b>반대쪽 바퀴·다른 다리까지 끌려옴</b> → “정점을 가장 가까운 중심선 구간에만 배정해.”</li>
+            <li><b>관절이 접히며 파임</b> → “falloff를 0.35에서 0.5로 넓혀 다시 렌더.”</li>
+            <li><b>모델이 100배로 큼</b> → “fbx_scale 0.01, apply_unit 켜고 다시 내보내.”</li>
           </ul>
+        </div>
+      </details>
 
-          <h4>1. 중심선 뽑기 — 본을 놓을 길</h4>
-          <ol>
-            <li>바운딩 박스와 정점 분포로 몸이 길게 뻗은 축을 찾습니다.</li>
-            <li>그 축을 따라 단면의 무게 중심을 20~40점 찍어 <b>중심선 좌표</b>를 만듭니다. 뱀처럼 감긴 몸은 이 좌표가 곧 본의 길입니다.</li>
-            <li>결과는 <code>rig/&lt;모델&gt;_structure.json</code>에 저장합니다. 다음 세션은 GLB 대신 이 파일만 읽습니다.</li>
-          </ol>
-
-          <h4>2. 본 체인 — Root → Spine → Tail, 갈라지는 곳은 _L/_R</h4>
-          <ol>
-            <li>중심선 위에 <code>Spine1…SpineN</code>을 놓고, 각 본의 head가 앞 본의 tail에 붙게 합니다.</li>
-            <li>머리·꼬리·지느러미는 마지막 본에서 연장하고, 좌우가 갈라지는 곳은 <code>Arm_L</code>/<code>Arm_R</code>처럼 <code>_L</code>·<code>_R</code>을 붙입니다.</li>
-            <li>본은 메시 안쪽에 둡니다(스크립트가 표면까지의 거리를 확인해 안쪽 좌표로 밀어 넣습니다).</li>
-          </ol>
-          <p class="warn-box"><b>본 개수 기준</b> — 긴 몸통은 2~4스터드마다 본 1개(모레이 6~8본), 지느러미·다리는 뿌리+끝 2본, 턱은 1본. 총 9~26본이면 충분하고, <code>rig_spec.json</code>의 <code>max_bones</code>가 이걸 넘지 않게 막습니다.</p>
-
-          <h4>3. 자동 웨이트 + 정리</h4>
-          <ol>
-            <li>메시를 아마추어에 <code>ARMATURE_AUTO</code>로 묶습니다. 대부분 여기서 끝납니다.</li>
-            <li>감긴 몸통·여러 다리처럼 붙은 부분은 <b>정점을 가장 가까운 중심선 구간에만 배정</b>해 반대편이 끌려오지 않게 합니다.</li>
-            <li>껍데기·투구·이빨 같은 단단한 파츠는 해당 본에 1.0으로 고정합니다(<code>hard_parts</code>).</li>
-          </ol>
-
-          <h4>4. 포즈 테스트 렌더 — 사람이 보는 유일한 화면</h4>
-          <ol>
-            <li>관절을 <code>bend_deg</code>(기본 15도)만큼 구부리고, 종류별로 다른 동작(꼬리 흔들기·다리 들기·턱 벌리기)을 넣습니다.</li>
-            <li>512px 정면·측면 등 2~4장을 <code>out/&lt;모델&gt;_pose_*.png</code>로 저장합니다.</li>
-            <li>사람은 이 이미지들을 보고 어색한 곳만 말합니다. 고치는 건 ⑤ 검수·수정 세션에서 값만 바꿔 다시 실행합니다.</li>
-          </ol>
-
-          <h4>5. FBX 내보내기 — 규칙 4개는 spec에 고정</h4>
+      <details class="more-i" id="p-token">
+        <summary>토큰 아끼는 3줄 <span>3만 원대 플랜 기준</span></summary>
+        <div class="more-b">
           <ul>
+            <li><b>모델 파일은 경로만</b> — <code>models/…glb</code>와 “필요한 값만 뽑아라” 한 줄이면 충분합니다.</li>
+            <li><b>단계가 바뀌면 새 세션</b> — 64개 로그가 쌓인 창에서 검수를 시작하면 매번 그 로그가 따라옵니다.</li>
+            <li><b>판단 없는 일은 낮게</b> — 일괄 실행·짧은 수정은 Low/Haiku, 설계만 High.</li>
+          </ul>
+        </div>
+      </details>
+
+      <details class="more-i" id="p-fbx">
+        <summary>FBX 내보낼 때 4개 <span>스크립트가 맞춰 두지만 확인</span></summary>
+        <div class="more-b">
+          <ul>
+            <li><b>Scale 0.01 · Apply Unit</b> — 안 하면 Studio에서 100배로 커집니다.</li>
+            <li><b>Add Leaf Bones 해제</b> — 끝에 쓸데없는 본이 붙습니다.</li>
             <li><b>Limit to Selected</b> — 메시+아마추어만 내보냅니다.</li>
-            <li><b>Add Leaf Bones 해제</b> — 켜 두면 끝에 쓸데없는 본이 붙어 Studio에서 꼬입니다.</li>
-            <li><b>Scale 0.01 · Apply Unit</b> — Blender는 m, Studio는 스터드 기준이라 이걸 안 하면 100배로 커집니다.</li>
             <li><b>Path Mode Copy + Embed Textures</b> — 텍스처까지 같이 들어갑니다.</li>
-          </ul>
-
-          <h4>6. Roblox Studio에서 애니메이션</h4>
-          <ol>
-            <li>Studio 상단 <b>Avatar</b> 탭 → <b>3D Importer</b>로 FBX를 올립니다. 펫은 Humanoid가 아닌 <b>Model</b>로 둡니다.</li>
-            <li>모델 안에 <code>AnimationController</code>와 <code>Animator</code>를 넣습니다. Animator는 AnimationController의 자식이어야 합니다.</li>
-            <li>애니메이션은 다음 세션에서 상태별로 시킵니다(아래 C 참고). 64개에 같은 상태 목록을 쓰면 클립 이름을 맞추기 쉽습니다.</li>
-          </ol>
-          <div class="code"><button class="copy" type="button">복사</button><code>local animator = script.Parent.AnimationController.Animator
-local anim = Instance.new("Animation")
-anim.AnimationId = "rbxassetid://0000000000"   -- Animation Editor로 저장한 클립 ID
-
-local track = animator:LoadAnimation(anim)
-track.Looped = true
-track:Play()</code></div>
-        </div>
-      </details>
-
-      <details class="acc" id="g-b">
-        <summary><span class="no">B</span><span class="t">부분 리깅 39종 — 본 2~6개 아니면 파츠 분리<small>Motor6D는 본 없이 코드로 흔드는 우회법</small></span></summary>
-        <div class="acc-body">
-          <div class="plans">
-            <div class="plan p2"><span class="n">B-1</span><h5>본 2~6개</h5><p>상어·고래는 꼬리 2~3본, 게는 다리 1본씩. 스크립트가 30초에 끝냅니다.</p></div>
-            <div class="plan p2"><span class="n">B-2</span><h5>파츠 분리 + Motor6D</h5><p>턱·지느러미를 떼어 코드로 회전. 본을 안 심으니 자동 웨이트 실패가 없습니다.</p></div>
-            <div class="plan p2"><span class="n">B-3</span><h5>본 + 코드</h5><p>본 2개만 심고 흔들림은 math.sin으로. 손이 가장 적게 갑니다.</p></div>
-          </div>
-
-          <h4 id="g-b1">B-1. 본 2~6개만 심기</h4>
-          <p>A의 0~2단계는 같고 본 개수만 줄어듭니다. 중심선을 따라 2~4번만 연장하면 끝이라, 일괄 실행에서 실패가 가장 적은 묶음입니다.</p>
-          <div class="tbl-wrap">
-            <table class="stack">
-              <thead><tr><th>모델</th><th>본 구성</th><th>스크립트가 넣는 동작</th></tr></thead>
-              <tbody>
-                <tr><td data-l="모델"><b>상어·참치·고래류</b></td><td data-l="본 구성"><code>Root → Body → Tail1 → Tail2</code> (3~4본) + <code>Pectoral_L/R</code></td><td data-l="스크립트가 넣는 동작">꼬리 좌우 15~20°, 가슴지느러미 살짝</td></tr>
-                <tr><td data-l="모델"><b>게·랍스터·새우</b></td><td data-l="본 구성"><code>Body</code> 1본 + 다리마다 1본(6~8본) + <code>Claw_L/R</code></td><td data-l="스크립트가 넣는 동작">다리는 위상차를 주고 물결, 집게는 까딱</td></tr>
-                <tr><td data-l="모델"><b>거북·물개</b></td><td data-l="본 구성"><code>Spine</code> 2본 + 앞·뒤 지느러미 4본</td><td data-l="스크립트가 넣는 동작">앞지느러미는 크게, 뒤는 작게</td></tr>
-                <tr><td data-l="모델"><b>조개</b></td><td data-l="본 구성">껍데기 위·아래 2파츠(경첩)</td><td data-l="스크립트가 넣는 동작">열고 닫기만(각 25°)</td></tr>
-                <tr><td data-l="모델"><b>해파리</b></td><td data-l="본 구성">촉수 6본 (우산은 스케일)</td><td data-l="스크립트가 넣는 동작">촉수는 늦게 따라오기, 우산은 Scale 0.9↔1.1</td></tr>
-              </tbody>
-            </table>
-          </div>
-          <p class="note-box">본 2~4개짜리는 <b>웨이트를 자동으로 칠하는 게 오히려 정확합니다</b>. 자동 웨이트 뒤 꼬리 본 그룹만 남기고 몸통 웨이트를 0으로 지우는 처리를 스크립트가 합니다.</p>
-
-          <h4 id="g-b2">B-2. 파츠 분리 + Motor6D — 본을 안 심는 방법</h4>
-          <p>턱·지느러미가 메시에서 따로 떨어진 조각이면, 본 대신 <b>파츠로 떼어 관절로 연결</b>하고 코드로 돌립니다. 자동 웨이트가 필요 없어 실패가 가장 적습니다.</p>
-          <ol>
-            <li><b>스크립트가 분리</b> — 정점 묶음(연결 요소)을 계산해 떨어진 파츠를 각각 오브젝트로 떼어 냅니다.</li>
-            <li><b>원점을 관절로</b> — 떼어낸 파츠의 원점을 회전축(관절 위치)으로 옮깁니다.</li>
-            <li><b>내보내기</b> — 파츠들을 각각 FBX로 내보내고(스케일 0.01) Studio에서 이름으로 구분합니다.</li>
-            <li><b>Studio에서 연결</b> — 파츠를 <code>Model</code>로 묶고 <code>PrimaryPart</code>를 몸통으로. <code>Motor6D</code>의 <code>Part0</code>=몸통, <code>Part1</code>=턱. 둘 다 <b>Anchored 해제</b>, <b>CanCollide 해제</b>.</li>
-            <li><b>코드로 회전</b> — <code>Motor6D.Transform</code>에 사인파를 넣으면 흔들립니다. Animator 클립으로 넣어도 됩니다.</li>
-          </ol>
-          <div class="code"><button class="copy" type="button">복사</button><code>-- 몸통(Body)에 꼬리(Tail)를 Motor6D로 붙이고 흔들기
-local model = script.Parent                 -- Model
-local body  = model.Body
-local tail  = model.Tail
-
-local motor = Instance.new("Motor6D")
-motor.Name = "TailMotor"
-motor.Part0 = body                          -- 기준이 되는 파츠
-motor.Part1 = tail                          -- 움직일 파츠
-motor.C0 = CFrame.new(0, 0, -body.Size.Z / 2) * CFrame.Angles(0, math.rad(180), 0)
-motor.Parent = body
-
-local RunService = game:GetService("RunService")
-RunService.Heartbeat:Connect(function()
-    local t = os.clock()
-    -- Transform 은 원래 붙은 자세에 더해지는 회전이라 관절이 안 풀립니다
-    motor.Transform = CFrame.Angles(0, math.rad(math.sin(t * 4) * 18), 0)
-end)</code></div>
-          <p class="warn-box"><b>주의</b> — Motor6D는 두 파츠가 <b>같은 조립체(같은 Model 안, Anchored=false)</b>여야 움직입니다. 몸통을 <code>Anchored = true</code>로 두고 나머지를 전부 Anchored 해제하면, 몸통은 제자리에 있고 꼬리만 도는 펫이 됩니다.</p>
-        </div>
-      </details>
-
-      <details class="acc" id="g-c">
-        <summary><span class="no">C</span><span class="t">코드만 10종 — Luau로 움직이기<small>CFrame · Tween · math.sin / 리깅 없이 5분</small></span></summary>
-        <div class="acc-body">
-          <p>뭉툭한 몸, 껍데기, 우산 모양처럼 <b>관절이 없어도 되는 실루엣</b>은 본을 심지 않습니다. AI가 Luau 스크립트만 만들어 주면 끝입니다.</p>
-          <h4>기본형 — 사인파로 흔들기(가장 많이 씀)</h4>
-          <div class="code"><button class="copy" type="button">복사</button><code>local RunService = game:GetService("RunService")
-local model = script.Parent
-local base = model:GetPivot()                 -- 원래 자리·자세
-local t0 = os.clock()
-
-RunService.Heartbeat:Connect(function()
-    local t = os.clock() - t0
-    -- 위아래로 0.25스터드, 좌우로 4도 흔들기
-    local bob = CFrame.new(0, math.sin(t * 2) * 0.25, 0)
-    local sway = CFrame.Angles(0, math.rad(math.sin(t * 1.3) * 4), 0)
-    model:PivotTo(base * bob * sway)
-end)</code></div>
-          <h4>Tween으로 열고 닫기(조개·껍데기)</h4>
-          <div class="code"><button class="copy" type="button">복사</button><code>local TweenService = game:GetService("TweenService")
-local lid = script.Parent.Lid            -- 위쪽 껍데기 파츠
-
-local close = CFrame.Angles(0, 0, 0)
-local open  = CFrame.Angles(math.rad(-25), 0, 0)
-
-local tw = TweenService:Create(lid,
-    TweenInfo.new(1.2, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true),
-    { CFrame = lid.CFrame * open })       -- -1 = 무한 반복, true = 왕복
-tw:Play()</code></div>
-          <p class="note-box"><b>업그레이드 기준</b> — 코드만으로 만족스럽지 않고 "몸이 꺾여야 한다" 싶어지면, 그때 <a href="#g-b1" style="color:#0b6b61;font-weight:700">B-1</a>로 넘어가 본 2개만 심습니다. 처음부터 풀 리깅을 할 필요는 없습니다.</p>
-        </div>
-      </details>
-
-      <details class="acc">
-        <summary><span class="no">✓</span><span class="t">업로드 전 점검 — 스크립트가 확인하는 것<small>스케일 · 트라이앵글 · Anchored · Animator</small></span></summary>
-        <div class="acc-body">
-          <ul>
-            <li>FBX 설정 네 개(<b>Scale 0.01 · Apply Unit · Add Leaf Bones 해제 · Limit to Selected</b>)가 <code>rig_spec.json</code> 값과 같은가?</li>
-            <li>모델 키가 1~3스터드 안에 들어오는가? 펫은 2스터드 정도가 적당합니다.</li>
-            <li>10만 트라이앵글을 넘는 모델은 Decimate로 줄였는가? (Roblox 업로드 한도)</li>
-            <li>파츠 분리 방식이면 <b>Anchored·CanCollide</b>를 전부 해제했는가?</li>
-            <li>애니메이션을 쓰려면 <code>AnimationController</code> + <code>Animator</code>가 모델 안에 있는가?</li>
-            <li>본 이름에 한글·공백이 없는가? Studio 스크립트에서 <code>WaitForChild("Spine1")</code>로 찾을 때 문제가 됩니다.</li>
           </ul>
         </div>
       </details>
     </div>
   </div>
 </section>
+
+
 
 <footer>
   <div class="wrap">
@@ -1124,7 +542,7 @@ tw:Play()</code></div>
 </div>
 
 <script>
-var MODELS = [{"n":"고스트 사이렌","e":"Ghost Siren","c":1,"i":"images/Meshy_AI_Textured_Ghost_Siren_3D_20261126_texture.webp","t":"15288","p":7,"d":"0.33×0.94×2.00","r":"인간형 상체에 긴 지느러미와 촉수가 흐르는 7파츠 모델이에요. 흐르는 부분마다 본이 없으면 뻣뻣한 인형처럼 보입니다.","b":"Spine 3 · Head 2 · HairFins 9 · ArmFins 4 · Tendrils 8","code":null,"rc":"humanoid","m":"본 26개 · 스크립트 자동","f":"Meshy_AI_Textured_Ghost_Siren_3D_20261126_texture.glb","k":"고스트 사이렌 ghost siren meshy_ai_textured_ghost_siren_3d_20261126_texture.glb spine 3 · head 2 · hairfins 9 · armfins 4 · tendrils 8","total":26},{"n":"고스트 플레시오사우루스","e":"Ghost Plesiosaur","c":1,"i":"images/Meshy_AI_Textured_Ghost_Plesiosaur_3D_20261126_texture.webp","t":"15823","p":1,"d":"1.18×0.75×2.00","r":"긴 목과 4개의 물갈퀴가 한 덩어리(1파츠)인 수장룡이에요. 목을 S자로 굽히고 물갈퀴를 젓는 동작에는 본이 필수입니다.","b":"Spine 4 · Neck 4 · Tail 3 · Flippers 4×2","code":null,"rc":"plesiosaur","m":"본 19개 · 스크립트 자동","f":"Meshy_AI_Textured_Ghost_Plesiosaur_3D_20261126_texture.glb","k":"고스트 플레시오사우루스 ghost plesiosaur meshy_ai_textured_ghost_plesiosaur_3d_20261126_texture.glb spine 4 · neck 4 · tail 3 · flippers 4×2","total":19},{"n":"고스트 히드라","e":"Ghost Hydra","c":1,"i":"images/Meshy_AI_Textured_Ghost_Hydra_3D_20261126_texture.webp","t":"15804","p":4,"d":"0.27×1.08×2.00","r":"S자로 세워진 긴 목과 용 머리(4파츠)를 가진 히드라예요. 목과 몸통을 따라 본이 없으면 조각상처럼 굳어 버립니다.","b":"Spine 8 · Neck 3 · Jaw 1 · Tail 2","code":null,"rc":"longneck","m":"본 14개 · 스크립트 자동","f":"Meshy_AI_Textured_Ghost_Hydra_3D_20261126_texture.glb","k":"고스트 히드라 ghost hydra meshy_ai_textured_ghost_hydra_3d_20261126_texture.glb spine 8 · neck 3 · jaw 1 · tail 2","total":14},{"n":"긴몸 모레이","e":"Long-body Moray Eel","c":1,"i":"images/Meshy_AI_Long_Body_Moray_Eel_Pet_3D_20261125_texture.webp","t":"10866","p":123,"d":"0.58×0.30×0.95","r":"길이 0.95에 S자로 휘어진 긴 몸통(123파츠)이에요. 몸통을 따라 척추 본이 없으면 뱀처럼 유영하는 느낌이 전혀 나지 않습니다.","b":"Spine 6 · Tail 2 · Jaw 1 (총 9본)","code":null,"rc":"eel","m":"본 9개 · 스크립트 자동","f":"Meshy_AI_Long_Body_Moray_Eel_Pet_3D_20261125_texture.glb","k":"긴몸 모레이 long-body moray eel meshy_ai_long_body_moray_eel_pet_3d_20261125_texture.glb spine 6 · tail 2 · jaw 1 (총 9본)","total":9},{"n":"만타레이","e":"Manta Ray","c":1,"i":"images/Meshy_AI_Symmetrical_Manta_Ray_3D_20261125_texture.webp","t":"10209","p":1,"d":"0.77×0.14×0.95","r":"날개 폭 0.77, 길이 0.95의 넓은 날개가 1파츠로 이어진 가오리예요. 날개 폭 전체에 본 체인이 없으면 뻣뻣한 삼각형이 되어 버립니다.","b":"Wing_L/R 각 4 · Tail 3 (총 11본)","code":null,"rc":"ray","m":"본 11개 · 스크립트 자동","f":"Meshy_AI_Symmetrical_Manta_Ray_3D_20261125_texture.glb","k":"만타레이 manta ray meshy_ai_symmetrical_manta_ray_3d_20261125_texture.glb wing_l/r 각 4 · tail 3 (총 11본)","total":11},{"n":"바다뱀","e":"Sea Snake","c":1,"i":"images/Meshy_AI_Sea_Snake_Pet_3D_20261125_texture.webp","t":"10420","p":3,"d":"0.43×0.29×0.95","r":"길이 0.95에 폭 0.43의 가느다란 몸통(3파츠)이에요. 몸 전체를 따라 8개 이상의 척추 본이 있어야 뱀처럼 흐르는 유영이 됩니다.","b":"Spine 8 · Jaw 1 (총 9본)","code":null,"rc":"eel","m":"본 9개 · 스크립트 자동","f":"Meshy_AI_Sea_Snake_Pet_3D_20261125_texture.glb","k":"바다뱀 sea snake meshy_ai_sea_snake_pet_3d_20261125_texture.glb spine 8 · jaw 1 (총 9본)","total":9},{"n":"볼캐닉 옥토퍼스","e":"Volcanic Octopus","c":1,"i":"images/Meshy_AI_Textured_Volcanic_Octopus_3D_20261125_texture.webp","t":"15792","p":3,"d":"2.00×1.04×1.88","r":"8개의 다리가 사방으로 뻗은 문어(3파츠)예요. 다리마다 관절이 있어야 문어의 유영이 표현됩니다.","b":"Body 2 · Arms 8×3","code":null,"rc":"octopus","m":"본 26개 · 스크립트 자동","f":"Meshy_AI_Textured_Volcanic_Octopus_3D_20261125_texture.glb","k":"볼캐닉 옥토퍼스 volcanic octopus meshy_ai_textured_volcanic_octopus_3d_20261125_texture.glb body 2 · arms 8×3","total":26},{"n":"산갈치","e":"Oarfish","c":1,"i":"images/Meshy_AI_Textured_Oarfish_Pet_3D_20261126_texture.webp","t":"14896","p":24,"d":"0.28×0.80×2.00","r":"길이 2.0의 리본 같은 몸통과 긴 등지느러미 줄기(24파츠)를 가진 산갈치예요. 몸통을 따라 본이 없으면 막대기처럼 보입니다.","b":"Spine 6 · Tail 2 · DorsalRay 8 · Pelvic 2","code":null,"rc":"eel","m":"본 18개 · 스크립트 자동","f":"Meshy_AI_Textured_Oarfish_Pet_3D_20261126_texture.glb","k":"산갈치 oarfish meshy_ai_textured_oarfish_pet_3d_20261126_texture.glb spine 6 · tail 2 · dorsalray 8 · pelvic 2","total":18},{"n":"아머드 레이","e":"Armored Ray","c":1,"i":"images/Meshy_AI_Textured_Armored_Ray_Pet_3D_20261125_texture.webp","t":"15410","p":53,"d":"2.00×0.67×1.99","r":"뾰족한 판금이 붙은 넓은 날개(53파츠)를 가진 가오리예요. 날개를 물결치게 하려면 날개당 여러 본이 필요합니다.","b":"Wing_L/R 각 4 · Tail 3 · Body 1","code":null,"rc":"ray","m":"본 12개 · 스크립트 자동","f":"Meshy_AI_Textured_Armored_Ray_Pet_3D_20261125_texture.glb","k":"아머드 레이 armored ray meshy_ai_textured_armored_ray_pet_3d_20261125_texture.glb wing_l/r 각 4 · tail 3 · body 1","total":12},{"n":"아머드 옥토퍼스","e":"Armored Octopus","c":1,"i":"images/Meshy_AI_Textured_Armored_Octopus_Pet_3D_20261125_texture.webp","t":"15404","p":99,"d":"2.00×1.04×1.94","r":"8개의 다리가 방사형으로 뻗은 99파츠 모델이에요. 다리마다 관절이 필요해 본 리깅 없이는 문어의 물결 움직임이 나오지 않습니다.","b":"Body 1 · Arms 8×3 (총 25본 이상)","code":null,"rc":"octopus","m":"본 25개 · 스크립트 자동","f":"Meshy_AI_Textured_Armored_Octopus_Pet_3D_20261125_texture.glb","k":"아머드 옥토퍼스 armored octopus meshy_ai_textured_armored_octopus_pet_3d_20261125_texture.glb body 1 · arms 8×3 (총 25본 이상)","total":25},{"n":"아이스 스퀴드","e":"Ice Squid","c":1,"i":"images/Meshy_AI_Textured_Ice_Squid_3D_20261125_texture.webp","t":"13940","p":27,"d":"1.35×0.75×2.00","r":"얼음 조각 다리가 27파츠로 뻗은 오징어예요. 다리마다 본이 없으면 얼음 조형물처럼 굳어 보입니다.","b":"Mantle 2 · Arms 8×3 · Fins 2","code":null,"rc":"squid","m":"본 28개 · 스크립트 자동","f":"Meshy_AI_Textured_Ice_Squid_3D_20261125_texture.glb","k":"아이스 스퀴드 ice squid meshy_ai_textured_ice_squid_3d_20261125_texture.glb mantle 2 · arms 8×3 · fins 2","total":28},{"n":"크리스탈 모레이","e":"Crystal Moray Eel","c":1,"i":"images/Meshy_AI_Textured_Crystal_Moray_Eel_3D_20261125_texture.webp","t":"13851","p":9,"d":"1.15×1.33×2.00","r":"S자로 크게 휘어진 몸통(9파츠)을 가진 모레이라, 척추 본 없이는 그 곡선을 살릴 수 없어요.","b":"Spine 6 · Tail 2 · Jaw 1","code":null,"rc":"eel","m":"본 9개 · 스크립트 자동","f":"Meshy_AI_Textured_Crystal_Moray_Eel_3D_20261125_texture.glb","k":"크리스탈 모레이 crystal moray eel meshy_ai_textured_crystal_moray_eel_3d_20261125_texture.glb spine 6 · tail 2 · jaw 1","total":9},{"n":"크리스탈 스퀴드","e":"Crystal Squid","c":1,"i":"images/Meshy_AI_Textured_Crystal_Squid_3D_20261125_texture.webp","t":"15220","p":7,"d":"0.64×0.60×2.00","r":"8~10개의 다리와 지느러미가 7파츠로 뭉친 오징어예요. 다리마다 관절이 없으면 결정 덩어리처럼 보입니다.","b":"Mantle 2 · Arms 8×3 · Fins 2","code":null,"rc":"squid","m":"본 28개 · 스크립트 자동","f":"Meshy_AI_Textured_Crystal_Squid_3D_20261125_texture.glb","k":"크리스탈 스퀴드 crystal squid meshy_ai_textured_crystal_squid_3d_20261125_texture.glb mantle 2 · arms 8×3 · fins 2","total":28},{"n":"크림슨 리바이어던","e":"Crimson Leviathan","c":1,"i":"images/Meshy_AI_Textured_Crimson_Leviathan_3D_20261126_texture.webp","t":"15800","p":3,"d":"1.09×0.49×2.00","r":"도마뱀형 긴 몸통에 네 다리와 가시가 달린 3파츠 모델이에요. 몸통을 따라 척추가 없으면 S자 유영이 불가능합니다.","b":"Spine 7 · Neck 2 · Tail 2 · Legs 4×3","code":null,"rc":"quadruped","m":"본 23개 · 스크립트 자동","f":"Meshy_AI_Textured_Crimson_Leviathan_3D_20261126_texture.glb","k":"크림슨 리바이어던 crimson leviathan meshy_ai_textured_crimson_leviathan_3d_20261126_texture.glb spine 7 · neck 2 · tail 2 · legs 4×3","total":23},{"n":"고스트 메갈로돈","e":"Ghost Megalodon","c":2,"i":"images/Meshy_AI_Textured_Ghost_Megalodon_3D_20261126_texture.webp","t":"15411","p":2,"d":"0.82×0.59×2.00","r":"거대한 상어(2파츠)예요. 몸통이 길지만 곧게 뻗어 있어 꼬리와 턱만 리깅해도 충분히 웅장합니다.","b":"Tail 3 · Jaw 1","code":null,"rc":"shark","m":"본 4개 · 스크립트 자동","f":"Meshy_AI_Textured_Ghost_Megalodon_3D_20261126_texture.glb","k":"고스트 메갈로돈 ghost megalodon meshy_ai_textured_ghost_megalodon_3d_20261126_texture.glb tail 3 · jaw 1","total":4},{"n":"고스트 젤리피시","e":"Ghost Jellyfish","c":2,"i":"images/Meshy_AI_Textured_Ghost_Jellyfish_3D_20261126_texture.webp","t":"15717","p":1,"d":"1.70×2.00×1.71","r":"우산과 긴 촉수가 한 덩어리(1파츠)로 붙은 해파리예요. 우산만 맥동시키려면 촉수를 분리해야 해서 부분 리깅이 필요합니다.","b":"Bell 3 · Tentacles 6","code":null,"rc":"jelly","m":"본 6~9개 · 스크립트 자동","f":"Meshy_AI_Textured_Ghost_Jellyfish_3D_20261126_texture.glb","k":"고스트 젤리피시 ghost jellyfish meshy_ai_textured_ghost_jellyfish_3d_20261126_texture.glb bell 3 · tentacles 6","total":9},{"n":"고스트 킹크랩","e":"Ghost King Crab","c":2,"i":"images/Meshy_AI_Textured_Ghost_King_Crab_3D_20261126_texture.webp","t":"15787","p":1,"d":"1.74×0.77×2.00","r":"길쭉한 다리 8개가 사방으로 뻗은 왕게(1파츠)예요. 다리 뿌리 관절만 있어도 옆으로 걷는 느낌이 납니다.","b":"Legs 8 · Claws 2","code":null,"rc":"crab","m":"본 10개 · 스크립트 자동","f":"Meshy_AI_Textured_Ghost_King_Crab_3D_20261126_texture.glb","k":"고스트 킹크랩 ghost king crab meshy_ai_textured_ghost_king_crab_3d_20261126_texture.glb legs 8 · claws 2","total":10},{"n":"광어","e":"Flounder","c":2,"i":"images/Meshy_AI_Flounder_Flat_Pet_3D_20261125_texture.webp","t":"10202","p":55,"d":"0.95×0.48×0.15","r":"납작한 타원형 몸통(55파츠)이에요. 몸 가장자리를 따라 파도처럼 흐르는 움직임이 핵심이라 몸통 본 3~4개와 꼬리가 필요합니다.","b":"Spine 4(가로) · Tail 1","code":null,"rc":"flatfish","m":"본 5개 · 스크립트 자동","f":"Meshy_AI_Flounder_Flat_Pet_3D_20261125_texture.glb","k":"광어 flounder meshy_ai_flounder_flat_pet_3d_20261125_texture.glb spine 4(가로) · tail 1","total":5},{"n":"라바 돌핀","e":"Lava Dolphin","c":2,"i":"images/Meshy_AI_Textured_Lava_Dolphin_3D_20261125_texture.webp","t":"15371","p":3,"d":"0.86×0.83×2.00","r":"유선형 몸통(3파츠)이라 꼬리와 등지느러미만 리깅해도 역동적인 헤엄이 나옵니다.","b":"Tail 3 · Dorsal 1","code":null,"rc":"cetacean","m":"본 4개 · 스크립트 자동","f":"Meshy_AI_Textured_Lava_Dolphin_3D_20261125_texture.glb","k":"라바 돌핀 lava dolphin meshy_ai_textured_lava_dolphin_3d_20261125_texture.glb tail 3 · dorsal 1","total":4},{"n":"라바 둔클레오스테우스","e":"Lava Dunkleosteus","c":2,"i":"images/Meshy_AI_Textured_Lava_Dunkleosteus_3D_20261125_texture.webp","t":"15572","p":19,"d":"0.77×0.90×2.00","r":"판금 턱을 가진 고대어(19파츠)예요. 턱과 꼬리만 움직여도 위압적인 헤엄이 표현됩니다.","b":"Jaw 2 · Tail 2","code":null,"rc":"shark","m":"본 4개 · 스크립트 자동","f":"Meshy_AI_Textured_Lava_Dunkleosteus_3D_20261125_texture.glb","k":"라바 둔클레오스테우스 lava dunkleosteus meshy_ai_textured_lava_dunkleosteus_3d_20261125_texture.glb jaw 2 · tail 2","total":4},{"n":"라바 랍스터","e":"Lava Lobster","c":2,"i":"images/Meshy_AI_Textured_Lava_Lobster_3D_20261125_texture.webp","t":"15760","p":15,"d":"0.88×0.67×2.00","r":"집게와 다리, 부채꼬리가 15파츠로 나뉜 바닷가재예요. 집게와 다리만 움직여도 충분합니다.","b":"Claws 2 · Legs 4 · Tail 1","code":null,"rc":"crustacean","m":"본 7개 · 스크립트 자동","f":"Meshy_AI_Textured_Lava_Lobster_3D_20261125_texture.glb","k":"라바 랍스터 lava lobster meshy_ai_textured_lava_lobster_3d_20261125_texture.glb claws 2 · legs 4 · tail 1","total":7},{"n":"라바 샤크","e":"Lava Shark","c":2,"i":"images/Meshy_AI_Textured_Lava_Shark_3D_20261125_texture.webp","t":"14401","p":64,"d":"0.64×0.81×2.00","r":"용암 판금이 붙은 상어(64파츠)예요. 꼬리와 턱, 가슴지느러미만 다뤄도 사나운 헤엄이 나옵니다.","b":"Tail 2 · Jaw 1 · Pectoral_L/R 1","code":null,"rc":"shark","m":"본 5개 · 스크립트 자동","f":"Meshy_AI_Textured_Lava_Shark_3D_20261125_texture.glb","k":"라바 샤크 lava shark meshy_ai_textured_lava_shark_3d_20261125_texture.glb tail 2 · jaw 1 · pectoral_l/r 1","total":5},{"n":"리파인드 젤리피시","e":"Refined Jellyfish","c":2,"i":"images/Meshy_AI_Textured_Refined_Jellyfish_Pet_3D_20261125_texture.webp","t":"15698","p":6,"d":"1.76×2.00×1.42","r":"두꺼운 촉수 6개가 우산과 분리된 6파츠 모델이에요. 우산은 코드로 맥동시키고 촉수는 파츠 회전으로 흔들면 됩니다.","b":"Tentacles 6 (우산은 스케일)","code":null,"rc":"jelly","m":"본 6~9개 · 스크립트 자동","f":"Meshy_AI_Textured_Refined_Jellyfish_Pet_3D_20261125_texture.glb","k":"리파인드 젤리피시 refined jellyfish meshy_ai_textured_refined_jellyfish_pet_3d_20261125_texture.glb tentacles 6 (우산은 스케일)","total":6},{"n":"바다거북","e":"Sea Turtle","c":2,"i":"images/Meshy_AI_Sea_Turtle_Pet_3D_20261125_image-to-3d-texture.webp","t":"561888","p":1,"d":"1.53×1.10×1.90","r":"단단한 등딱지와 앞뒤 4개의 물갈퀴가 한 덩어리(1파츠)예요. 물갈퀴와 목만 리깅하면 거북이 헤엄이 완성됩니다.","b":"Flipper_FL/FR 2 · BL/BR 1 · Neck 2","code":null,"rc":"turtle","m":"본 8개 · 스크립트 자동","f":"Meshy_AI_Sea_Turtle_Pet_3D_20261125_image-to-3d-texture.glb","k":"바다거북 sea turtle meshy_ai_sea_turtle_pet_3d_20261125_image-to-3d-texture.glb flipper_fl/fr 2 · bl/br 1 · neck 2","total":8},{"n":"새우","e":"Shrimp","c":2,"i":"images/Meshy_AI_Textured_Shrimp_Pet_3D_20261125_texture.webp","t":"14707","p":8,"d":"0.75×0.68×2.00","r":"더듬이와 다리, 꼬리마디가 8파츠로 나뉜 새우예요. 다리와 꼬리만 움직여도 물속에서 떠다니는 느낌이 납니다.","b":"Legs 4 · Tail 2 · Antennae 2","code":null,"rc":"crustacean","m":"본 8개 · 스크립트 자동","f":"Meshy_AI_Textured_Shrimp_Pet_3D_20261125_texture.glb","k":"새우 shrimp meshy_ai_textured_shrimp_pet_3d_20261125_texture.glb legs 4 · tail 2 · antennae 2","total":8},{"n":"스노우 씰","e":"Snow Seal","c":2,"i":"images/Meshy_AI_Textured_Snow_Seal_3D_20261125_texture.webp","t":"15340","p":7,"d":"1.21×0.95×2.00","r":"물범(7파츠)이에요. 앞뒤 물갈퀴와 몸통 굽히기만으로 수영과 기어가기를 모두 표현할 수 있습니다.","b":"Flippers 4 · Spine 2","code":null,"rc":"seal","m":"본 6개 · 스크립트 자동","f":"Meshy_AI_Textured_Snow_Seal_3D_20261125_texture.glb","k":"스노우 씰 snow seal meshy_ai_textured_snow_seal_3d_20261125_texture.glb flippers 4 · spine 2","total":6},{"n":"스콜피언피시","e":"Scorpionfish","c":2,"i":"images/Meshy_AI_Textured_Scorpionfish_Pet_3D_20261126_texture.webp","t":"14793","p":18,"d":"1.37×1.13×2.00","r":"부채처럼 펼쳐진 큰 지느러미가 18파츠로 나뉜 쏠배감펭이에요. 가슴지느러미와 꼬리만 움직여도 충분합니다.","b":"Pectoral_L/R 3 · Tail 2 · Dorsal 4","code":null,"rc":"fish","m":"본 12개 · 스크립트 자동","f":"Meshy_AI_Textured_Scorpionfish_Pet_3D_20261126_texture.glb","k":"스콜피언피시 scorpionfish meshy_ai_textured_scorpionfish_pet_3d_20261126_texture.glb pectoral_l/r 3 · tail 2 · dorsal 4","total":12},{"n":"스트라이프 피시","e":"Striped Fish","c":2,"i":"images/Meshy_AI_Striped_Fish_Pet_20261125_texture.webp","t":"12228","p":12,"d":"0.43×0.42×0.95","r":"통통한 그루퍼형 몸통에 지느러미가 12파츠로 나뉘어 있어요. 꼬리와 가슴지느러미만 움직여도 충분합니다.","b":"Tail 2 · Pectoral_L/R 1","code":null,"rc":"fish","m":"본 4개 · 스크립트 자동","f":"Meshy_AI_Striped_Fish_Pet_20261125_texture.glb","k":"스트라이프 피시 striped fish meshy_ai_striped_fish_pet_20261125_texture.glb tail 2 · pectoral_l/r 1","total":4},{"n":"아귀","e":"Anglerfish","c":2,"i":"images/Meshy_AI_Textured_Anglerfish_Pet_3D_20261125_texture.webp","t":"435994","p":1,"d":"1.25×1.16×2.00","r":"거대한 턱과 유인 돌기가 실루엣을 결정하는 모델이에요. 턱 벌리기와 안테나 흔들기만 하면 아귀다운 움직임이 나옵니다.","b":"Jaw 1 · Lure 2","code":null,"rc":"fish","m":"본 3개 · 스크립트 자동","f":"Meshy_AI_Textured_Anglerfish_Pet_3D_20261125_texture.glb","k":"아귀 anglerfish meshy_ai_textured_anglerfish_pet_3d_20261125_texture.glb jaw 1 · lure 2","total":3},{"n":"아머드 샤크","e":"Armored Shark","c":2,"i":"images/Meshy_AI_Textured_Armored_Shark_Pet_3D_20261125_texture.webp","t":"15032","p":50,"d":"1.07×0.83×2.00","r":"판금 상어(50파츠)예요. 몸통 굴곡이 거의 필요 없어 꼬리·가슴지느러미·턱만 다뤄도 위화감이 없습니다.","b":"Tail 2 · Pectoral_L/R 1 · Jaw 1","code":null,"rc":"shark","m":"본 5개 · 스크립트 자동","f":"Meshy_AI_Textured_Armored_Shark_Pet_3D_20261125_texture.glb","k":"아머드 샤크 armored shark meshy_ai_textured_armored_shark_pet_3d_20261125_texture.glb tail 2 · pectoral_l/r 1 · jaw 1","total":5},{"n":"아머드 크랩","e":"Armored Crab","c":2,"i":"images/Meshy_AI_Textured_Armored_Crab_Pet_3D_20261125_texture.webp","t":"15195","p":9,"d":"2.00×1.09×1.70","r":"뾰족한 판금 다리와 집게가 9파츠로 나뉜 게(2.0×1.7)예요. 다리 뿌리 본만 있어도 사납게 걷는 느낌이 납니다.","b":"Legs 6 · Claws 2","code":null,"rc":"crab","m":"본 8개 · 스크립트 자동","f":"Meshy_AI_Textured_Armored_Crab_Pet_3D_20261125_texture.glb","k":"아머드 크랩 armored crab meshy_ai_textured_armored_crab_pet_3d_20261125_texture.glb legs 6 · claws 2","total":8},{"n":"아머드 피시","e":"Armored Fish","c":2,"i":"images/Meshy_AI_Textured_Armored_Fish_Pet_3D_20261125_texture.webp","t":"13880","p":36,"d":"0.97×1.18×2.00","r":"갑옷 판금이 몸통을 덮은 통통한 물고기(36파츠)예요. 판금이 몸통에 붙어 있어 굴곡은 적고, 꼬리와 가슴지느러미로 충분합니다.","b":"Tail 2 · Pectoral_L/R 1","code":null,"rc":"fish","m":"본 4개 · 스크립트 자동","f":"Meshy_AI_Textured_Armored_Fish_Pet_3D_20261125_texture.glb","k":"아머드 피시 armored fish meshy_ai_textured_armored_fish_pet_3d_20261125_texture.glb tail 2 · pectoral_l/r 1","total":4},{"n":"아이스 나르왈","e":"Ice Narwhal","c":2,"i":"images/Meshy_AI_Textured_Ice_Narwhal_3D_20261125_texture.webp","t":"15154","p":12,"d":"1.17×0.72×2.00","r":"외뿔이 달린 작은 고래(12파츠)예요. 몸통이 짧고 둥글어 꼬리와 가슴지느러미만으로 충분합니다.","b":"Tail 2 · Pectoral_L/R 1","code":null,"rc":"cetacean","m":"본 4개 · 스크립트 자동","f":"Meshy_AI_Textured_Ice_Narwhal_3D_20261125_texture.glb","k":"아이스 나르왈 ice narwhal meshy_ai_textured_ice_narwhal_3d_20261125_texture.glb tail 2 · pectoral_l/r 1","total":4},{"n":"아이스 샤크","e":"Ice Shark","c":2,"i":"images/Meshy_AI_Textured_Ice_Shark_3D_20261125_texture.webp","t":"15065","p":18,"d":"0.78×0.71×2.00","r":"얼음 결정이 박힌 상어(18파츠)예요. 꼬리와 턱, 가슴지느러미만 리깅하면 됩니다.","b":"Tail 2 · Jaw 1 · Pectoral_L/R 1","code":null,"rc":"shark","m":"본 5개 · 스크립트 자동","f":"Meshy_AI_Textured_Ice_Shark_3D_20261125_texture.glb","k":"아이스 샤크 ice shark meshy_ai_textured_ice_shark_3d_20261125_texture.glb tail 2 · jaw 1 · pectoral_l/r 1","total":5},{"n":"아이스 월러스","e":"Ice Walrus","c":2,"i":"images/Meshy_AI_Textured_Ice_Walrus_3D_20261125_texture.webp","t":"15208","p":38,"d":"1.32×1.24×2.00","r":"엄니와 앞뒤 물갈퀴가 있는 바다코끼리(38파츠)예요. 물갈퀴와 몸통 굽히기만으로 헤엄이 표현됩니다.","b":"Flippers 4 · Spine 2","code":null,"rc":"seal","m":"본 6개 · 스크립트 자동","f":"Meshy_AI_Textured_Ice_Walrus_3D_20261125_texture.glb","k":"아이스 월러스 ice walrus meshy_ai_textured_ice_walrus_3d_20261125_texture.glb flippers 4 · spine 2","total":6},{"n":"아이스 피시","e":"Ice Fish","c":2,"i":"images/Meshy_AI_Textured_Ice_Fish_3D_20261125_texture.webp","t":"15687","p":5,"d":"0.73×0.94×2.00","r":"얼음 결정 지느러미가 5파츠로 나뉜 물고기예요. 꼬리와 가슴지느러미만 움직여도 충분히 살아 있습니다.","b":"Tail 2 · Pectoral_L/R 1","code":null,"rc":"fish","m":"본 4개 · 스크립트 자동","f":"Meshy_AI_Textured_Ice_Fish_3D_20261125_texture.glb","k":"아이스 피시 ice fish meshy_ai_textured_ice_fish_3d_20261125_texture.glb tail 2 · pectoral_l/r 1","total":4},{"n":"조개 펫","e":"Clam Pet","c":2,"i":"images/Meshy_AI_Clam_Pet_20261125_texture.webp","t":"12336","p":3,"d":"0.95×0.61×0.95","r":"둥근 껍데기 두 짝이 맞물린 3파츠 구조예요. 껍데기를 여닫는 동작만 처리하면 나머지는 통째로 떠 있어도 자연스럽습니다.","b":"ShellTop · ShellBottom (경첩 2본)","code":null,"rc":"shell","m":"경첩 Motor6D · Luau","f":"Meshy_AI_Clam_Pet_20261125_texture.glb","k":"조개 펫 clam pet meshy_ai_clam_pet_20261125_texture.glb shelltop · shellbottom (경첩 2본)","total":2},{"n":"참치","e":"Tuna","c":2,"i":"images/Meshy_AI_Textured_Tuna_Pet_3D_20261125_texture.webp","t":"11900","p":18,"d":"0.79×1.07×2.00","r":"유선형 참치(18파츠)예요. 꼬리와 가슴지느러미만 리깅하면 빠른 헤엄이 자연스럽게 나옵니다.","b":"Tail 3 · Pectoral_L/R 1","code":null,"rc":"fish","m":"본 5개 · 스크립트 자동","f":"Meshy_AI_Textured_Tuna_Pet_3D_20261125_texture.glb","k":"참치 tuna meshy_ai_textured_tuna_pet_3d_20261125_texture.glb tail 3 · pectoral_l/r 1","total":5},{"n":"컬러풀 피시 펫","e":"Colorful Fish Pet","c":2,"i":"images/Meshy_AI_Colorful_Fish_Pet_3D_20261125_texture.webp","t":"9621","p":6,"d":"0.46×0.48×0.96","r":"각진 상자형 몸통에 꼬리·등지느러미가 6파츠로 나뉘어 있어요. 큰 꼬리 한 마디만 돌려도 물고기처럼 보입니다.","b":"Tail 2 · Dorsal 1","code":null,"rc":"fish","m":"본 3개 · 스크립트 자동","f":"Meshy_AI_Colorful_Fish_Pet_3D_20261125_texture.glb","k":"컬러풀 피시 펫 colorful fish pet meshy_ai_colorful_fish_pet_3d_20261125_texture.glb tail 2 · dorsal 1","total":3},{"n":"코럴 선피시","e":"Coral Sunfish","c":2,"i":"images/Meshy_AI_Textured_Thin_Coral_Sunfish_Pet_3D_20261125_texture.webp","t":"482322","p":1,"d":"1.11×1.73×2.00","r":"위아래로 긴 지느러미가 달린 개복치(1파츠)예요. 가슴·등·배 지느러미 세 쌍이 실루엣의 핵심이라 부분 리깅이 필요합니다.","b":"Fin_Dorsal/Anal/Pectoral 각 2 · Tail 1","code":null,"rc":"fish","m":"본 7개 · 스크립트 자동","f":"Meshy_AI_Textured_Thin_Coral_Sunfish_Pet_3D_20261125_texture.glb","k":"코럴 선피시 coral sunfish meshy_ai_textured_thin_coral_sunfish_pet_3d_20261125_texture.glb fin_dorsal/anal/pectoral 각 2 · tail 1","total":7},{"n":"크랩","e":"Crab","c":2,"i":"images/Meshy_AI_Refined_Crab_Pet_3D_20261125_texture.webp","t":"10428","p":25,"d":"0.95×0.30×0.70","r":"집게 2개와 다리 6개가 25파츠로 나뉜 게 모델이에요. 다리를 좌우 교대로 흔드는 간단한 리깅이면 게처럼 옆으로 걷습니다.","b":"Legs 6 · Claws 2","code":null,"rc":"crab","m":"본 8개 · 스크립트 자동","f":"Meshy_AI_Refined_Crab_Pet_3D_20261125_texture.glb","k":"크랩 crab meshy_ai_refined_crab_pet_3d_20261125_texture.glb legs 6 · claws 2","total":8},{"n":"크리스탈 샤크","e":"Crystal Shark","c":2,"i":"images/Meshy_AI_Crystal_Shark_20261203_texture.webp","t":"4728","p":1,"d":"0.52×0.44×0.95","r":"수정 파편이 박힌 상어지만 몸통 전체가 1파츠(4,728 tris)로 가벼워요. 수정 재질 덕에 몸통 굴곡이 거의 티 나지 않아 꼬리·가슴지느러미·턱만 다뤄도 됩니다.","b":"Tail 2 · Pectoral_L/R 1 · Jaw 1","code":null,"rc":"shark","m":"본 5개 · 스크립트 자동","f":"Meshy_AI_Crystal_Shark_20261203_texture.glb","k":"크리스탈 샤크 crystal shark meshy_ai_crystal_shark_20261203_texture.glb tail 2 · pectoral_l/r 1 · jaw 1","total":5},{"n":"크리스탈 소드피시","e":"Crystal Swordfish","c":2,"i":"images/Meshy_AI_Textured_Crystal_Swordfish_3D_20261125_texture.webp","t":"15334","p":7,"d":"0.67×0.76×2.00","r":"긴 주둥이와 큰 등지느러미가 특징인 7파츠 모델이에요. 주둥이는 고정해도 꼬리와 등지느러미만으로 충분합니다.","b":"Tail 2 · Dorsal 1 · Pectoral_L/R 1","code":null,"rc":"fish","m":"본 5개 · 스크립트 자동","f":"Meshy_AI_Textured_Crystal_Swordfish_3D_20261125_texture.glb","k":"크리스탈 소드피시 crystal swordfish meshy_ai_textured_crystal_swordfish_3d_20261125_texture.glb tail 2 · dorsal 1 · pectoral_l/r 1","total":5},{"n":"크리스탈 웨일","e":"Crystal Whale","c":2,"i":"images/Meshy_AI_Textured_Crystal_Whale_3D_20261125_texture.webp","t":"9811","p":56,"d":"0.85×0.75×2.00","r":"수정 고래(56파츠)예요. 몸통은 단단하고 꼬리와 가슴지느러미만 리깅해도 느린 유영이 자연스럽습니다.","b":"Tail 2 · Pectoral_L/R 1","code":null,"rc":"cetacean","m":"본 4개 · 스크립트 자동","f":"Meshy_AI_Textured_Crystal_Whale_3D_20261125_texture.glb","k":"크리스탈 웨일 crystal whale meshy_ai_textured_crystal_whale_3d_20261125_texture.glb tail 2 · pectoral_l/r 1","total":4},{"n":"크리스탈 이소포드","e":"Crystal Isopod","c":2,"i":"images/Meshy_AI_Textured_Crystal_Isopod_3D_20261125_texture.webp","t":"13117","p":22,"d":"1.14×0.67×2.00","r":"갑각에 다리가 여러 개 달린 쥐며느리형(22파츠)이에요. 다리를 좌우로 파도타기 하듯 움직이면 바닥을 기어갑니다.","b":"Legs 4×2 · Body 1","code":null,"rc":"crustacean","m":"본 9개 · 스크립트 자동","f":"Meshy_AI_Textured_Crystal_Isopod_3D_20261125_texture.glb","k":"크리스탈 이소포드 crystal isopod meshy_ai_textured_crystal_isopod_3d_20261125_texture.glb legs 4×2 · body 1","total":9},{"n":"크림슨 샤크","e":"Crimson Shark","c":2,"i":"images/Meshy_AI_Textured_Crimson_Shark_Pet_3D_20261126_texture.webp","t":"15740","p":7,"d":"0.55×0.51×2.00","r":"날렵한 몸통에 크게 벌어진 턱이 7파츠로 나뉜 상어예요. 꼬리와 턱만 움직여도 사나운 헤엄이 나옵니다.","b":"Tail 2 · Jaw 1 · Pectoral_L/R 1","code":null,"rc":"shark","m":"본 5개 · 스크립트 자동","f":"Meshy_AI_Textured_Crimson_Shark_Pet_3D_20261126_texture.glb","k":"크림슨 샤크 crimson shark meshy_ai_textured_crimson_shark_pet_3d_20261126_texture.glb tail 2 · jaw 1 · pectoral_l/r 1","total":5},{"n":"클리오네","e":"Clione (Sea Angel)","c":2,"i":"images/Meshy_AI_Textured_Clione_Pet_3D_20261126_texture.webp","t":"15153","p":11,"d":"2.00×1.09×1.36","r":"두 개의 날개(파라포디아)가 11파츠로 분리된 바다천사예요. 날개를 젓는 본만 있으면 우아한 수영이 나옵니다.","b":"Wing_L/R 각 2 · Tail 1","code":null,"rc":"pteropod","m":"본 5개 또는 파츠 분리","f":"Meshy_AI_Textured_Clione_Pet_3D_20261126_texture.glb","k":"클리오네 clione (sea angel) meshy_ai_textured_clione_pet_3d_20261126_texture.glb wing_l/r 각 2 · tail 1","total":5},{"n":"템플 웨일","e":"Temple Whale","c":2,"i":"images/Meshy_AI_Refined_Temple_Whale_Pet_3D_20261125_texture.webp","t":"13449","p":58,"d":"0.65×0.44×0.95","r":"등에 사원이 얹힌 고래(58파츠)예요. 몸통과 사원은 단단하게 두고 꼬리와 가슴지느러미만 리깅해도 거대한 고래의 느린 유영이 나옵니다.","b":"Tail 2 · Pectoral_L/R 1","code":null,"rc":"cetacean","m":"본 4개 · 스크립트 자동","f":"Meshy_AI_Refined_Temple_Whale_Pet_3D_20261125_texture.glb","k":"템플 웨일 temple whale meshy_ai_refined_temple_whale_pet_3d_20261125_texture.glb tail 2 · pectoral_l/r 1","total":4},{"n":"톱상어","e":"Sawshark","c":2,"i":"images/Meshy_AI_Final_Sawshark_3D_20261125_texture.webp","t":"9510","p":35,"d":"0.26×0.31×0.95","r":"길쭉한 톱 로스터가 특징인 35파츠 모델이에요. 로스터는 단단하게 두고 꼬리·가슴지느러미·턱만 움직여도 위화감이 없습니다.","b":"Tail 2 · Pectoral_L/R 1 · Jaw 1","code":null,"rc":"shark","m":"본 5개 · 스크립트 자동","f":"Meshy_AI_Final_Sawshark_3D_20261125_texture.glb","k":"톱상어 sawshark meshy_ai_final_sawshark_3d_20261125_texture.glb tail 2 · pectoral_l/r 1 · jaw 1","total":5},{"n":"피라냐","e":"Piranha","c":2,"i":"images/Meshy_AI_Piranha_Pet_3D_20261125_image-to-3d-texture.webp","t":"310566","p":1,"d":"0.82×1.06×1.90","r":"큰 턱과 이빨이 실루엣의 핵심인 2파츠 모델이에요. 턱을 벌리는 것과 꼬리 흔들기만으로 공격적인 느낌이 살아납니다.","b":"Jaw 1 · Tail 2","code":null,"rc":"fish","m":"본 3개 · 스크립트 자동","f":"Meshy_AI_Piranha_Pet_3D_20261125_image-to-3d-texture.glb","k":"피라냐 piranha meshy_ai_piranha_pet_3d_20261125_image-to-3d-texture.glb jaw 1 · tail 2","total":3},{"n":"해마","e":"Seahorse","c":2,"i":"images/Meshy_AI_Seahorse_Pet_3D_20261125_image-to-3d-texture.webp","t":"216252","p":1,"d":"0.70×1.67×1.90","r":"세로로 선 몸통에 말린 꼬리와 잎사귀 지느러미가 붙어 있어요. 꼬리 말기와 등지느러미 파닥임이 핵심이라 2~3본이면 충분합니다.","b":"Tail 2 · Dorsal 1","code":null,"rc":"seahorse","m":"본 3개 · 스크립트 자동","f":"Meshy_AI_Seahorse_Pet_3D_20261125_image-to-3d-texture.glb","k":"해마 seahorse meshy_ai_seahorse_pet_3d_20261125_image-to-3d-texture.glb tail 2 · dorsal 1","total":3},{"n":"흰동가리 펫","e":"Clownfish Pet","c":2,"i":"images/Meshy_AI_Clownfish_Pet_3D_20261125_texture.webp","t":"10291","p":9,"d":"0.57×0.57×0.96","r":"통통한 몸통에 꼬리지느러미가 뚜렷한 9파츠 모델이에요. 꼬리와 가슴지느러미만 흔들어도 헤엄치는 느낌이 충분히 살아납니다.","b":"Tail 2 · Pectoral_L/R 각 1","code":null,"rc":"fish","m":"본 4개 · 스크립트 자동","f":"Meshy_AI_Clownfish_Pet_3D_20261125_texture.glb","k":"흰동가리 펫 clownfish pet meshy_ai_clownfish_pet_3d_20261125_texture.glb tail 2 · pectoral_l/r 각 1","total":4},{"n":"고스트 블룹","e":"Ghost Bloop","c":3,"i":"images/Meshy_AI_Textured_Ghost_Bloop_3D_20261126_texture.webp","t":"15483","p":31,"d":"1.00×0.72×2.00","r":"입이 몸통 절반을 차지하는 통통한 고래(31파츠, 대부분 이빨)예요. 통째로 둥실둥실 떠다니며 입을 내미는 움직임이면 충분합니다.","b":null,"code":"local RunService = game:GetService(\"RunService\")\nlocal model = script.Parent          -- 펫 모델 (PrimaryPart 설정)\nlocal base = model:GetPivot()        -- 펫이 이동하면 매 프레임 갱신하세요\nlocal t = 0\n\nRunService.Heartbeat:Connect(function(dt)\n    t += dt\n    -- 느린 부유 + 앞으로 살짝 기울이며 입 내밀기\n    local bob = math.sin(t * 1.4) * 0.12\n    local pitch = math.rad(4) * math.sin(t * 0.7)\n    model:PivotTo(base * CFrame.new(0, bob, 0) * CFrame.Angles(pitch, 0, 0))\nend)","rc":"code","m":"Luau만 · 리깅 없음","f":"Meshy_AI_Textured_Ghost_Bloop_3D_20261126_texture.glb","k":"고스트 블룹 ghost bloop meshy_ai_textured_ghost_bloop_3d_20261126_texture.glb ","total":0},{"n":"노틸러스","e":"Nautilus","c":3,"i":"images/Meshy_AI_Textured_Symmetrical_Nautilus_Pet_3D_20261125_texture.webp","t":"635637","p":1,"d":"1.12×1.35×2.00","r":"나선 껍데기와 촉수가 한 덩어리(1파츠)인 노틸러스예요. 껍데기는 단단한 구조라 천천히 떠다니며 회전하면 충분합니다.","b":null,"code":"local RunService = game:GetService(\"RunService\")\nlocal model = script.Parent          -- 펫 모델 (PrimaryPart 설정)\nlocal base = model:GetPivot()        -- 펫이 이동하면 매 프레임 갱신하세요\nlocal t = 0\n\nRunService.Heartbeat:Connect(function(dt)\n    t += dt\n    -- 아주 느린 상승·하강 + 15°/s 회전\n    local bob = math.sin(t * 0.6) * 0.10\n    model:PivotTo(base * CFrame.new(0, bob, 0) * CFrame.Angles(0, t * math.rad(15), 0))\nend)","rc":"code","m":"Luau만 · 리깅 없음","f":"Meshy_AI_Textured_Symmetrical_Nautilus_Pet_3D_20261125_texture.glb","k":"노틸러스 nautilus meshy_ai_textured_symmetrical_nautilus_pet_3d_20261125_texture.glb ","total":0},{"n":"라바 블롭피시","e":"Lava Blobfish","c":3,"i":"images/Meshy_AI_Textured_Lava_Blobfish_3D_20261125_texture.webp","t":"15298","p":28,"d":"1.63×0.77×2.00","r":"푹 퍼진 젤리 같은 몸(28파츠)이에요. 팔다리처럼 움직일 관절이 없어 천천히 흘러가듯 떠다니면 충분합니다.","b":null,"code":"local RunService = game:GetService(\"RunService\")\nlocal model = script.Parent          -- 펫 모델 (PrimaryPart 설정)\nlocal base = model:GetPivot()        -- 펫이 이동하면 매 프레임 갱신하세요\nlocal t = 0\n\nRunService.Heartbeat:Connect(function(dt)\n    t += dt\n    -- 젤리처럼 아주 느리게 흘러가기\n    local d = math.sin(t * 0.5)\n    model:PivotTo(base * CFrame.new(d * 0.10, math.sin(t * 0.7) * 0.10, 0)\n        * CFrame.Angles(0, math.rad(6) * d, math.rad(4) * d))\nend)","rc":"code","m":"Luau만 · 리깅 없음","f":"Meshy_AI_Textured_Lava_Blobfish_3D_20261125_texture.glb","k":"라바 블롭피시 lava blobfish meshy_ai_textured_lava_blobfish_3d_20261125_texture.glb ","total":0},{"n":"라바 성게","e":"Lava Sea Urchin","c":3,"i":"images/Meshy_AI_Textured_Lava_Sea_Urchin_3D_20261125_texture.webp","t":"15132","p":53,"d":"2.00×1.92×1.76","r":"가시가 사방으로 뻗은 구체(53파츠)예요. 관절이 필요 없는 형태라 제자리에서 천천히 회전하며 떠다니면 충분합니다.","b":null,"code":"local RunService = game:GetService(\"RunService\")\nlocal model = script.Parent          -- 펫 모델 (PrimaryPart 설정)\nlocal base = model:GetPivot()        -- 펫이 이동하면 매 프레임 갱신하세요\nlocal t = 0\n\nRunService.Heartbeat:Connect(function(dt)\n    t += dt\n    -- 제자리에서 천천히 회전 + 위아래 부유\n    local bob = math.sin(t * 0.9) * 0.06\n    model:PivotTo(base * CFrame.new(0, bob, 0) * CFrame.Angles(0, t * math.rad(20), 0))\nend)","rc":"code","m":"Luau만 · 리깅 없음","f":"Meshy_AI_Textured_Lava_Sea_Urchin_3D_20261125_texture.glb","k":"라바 성게 lava sea urchin meshy_ai_textured_lava_sea_urchin_3d_20261125_texture.glb ","total":0},{"n":"리파인드 아머드 스네일","e":"Refined Armored Snail","c":3,"i":"images/Meshy_AI_Textured_Refined_Armored_Snail_Pet_3D_20261125_texture.webp","t":"15568","p":4,"d":"1.53×1.30×2.00","r":"장식이 많아진 판금 달팽이(4파츠)예요. 관절이 필요한 부위가 없어 미끄러지는 이동과 낮은 부유만으로 충분합니다.","b":null,"code":"local RunService = game:GetService(\"RunService\")\nlocal model = script.Parent          -- 펫 모델 (PrimaryPart 설정)\nlocal base = model:GetPivot()        -- 펫이 이동하면 매 프레임 갱신하세요\nlocal t = 0\n\nRunService.Heartbeat:Connect(function(dt)\n    t += dt\n    -- 미끄러지듯 이동 + 낮은 진폭의 흔들기\n    local bob = math.sin(t * 0.9) * 0.03\n    local sway = math.rad(3) * math.sin(t * 0.6)\n    model:PivotTo(base * CFrame.new(0, bob, 0) * CFrame.Angles(0, 0, sway))\nend)","rc":"code","m":"Luau만 · 리깅 없음","f":"Meshy_AI_Textured_Refined_Armored_Snail_Pet_3D_20261125_texture.glb","k":"리파인드 아머드 스네일 refined armored snail meshy_ai_textured_refined_armored_snail_pet_3d_20261125_texture.glb ","total":0},{"n":"망둥어","e":"Goby","c":3,"i":"images/Meshy_AI_Stylized_Goby_Pet_3D_20261125_texture.webp","t":"9270","p":35,"d":"0.32×0.33×0.96","r":"바닥에 배를 붙이고 사는 망둥어형(35파츠)이에요. 통통 뛰어오르는 호핑과 좌우 흔들기만으로 바닥을 기는 느낌이 납니다.","b":null,"code":"local RunService = game:GetService(\"RunService\")\nlocal model = script.Parent          -- 펫 모델 (PrimaryPart 설정)\nlocal base = model:GetPivot()        -- 펫이 이동하면 매 프레임 갱신하세요\nlocal t = 0\n\nRunService.Heartbeat:Connect(function(dt)\n    t += dt\n    -- 통통 튀는 호핑 + 착지 시 살짝 기울기\n    local hop = math.abs(math.sin(t * 3)) * 0.18\n    local tilt = math.rad(6) * math.sin(t * 3)\n    model:PivotTo(base * CFrame.new(0, hop, 0) * CFrame.Angles(0, 0, tilt))\nend)","rc":"code","m":"Luau만 · 리깅 없음","f":"Meshy_AI_Stylized_Goby_Pet_3D_20261125_texture.glb","k":"망둥어 goby meshy_ai_stylized_goby_pet_3d_20261125_texture.glb ","total":0},{"n":"복어","e":"Pufferfish","c":3,"i":"images/Meshy_AI_Multi_View_Pufferfish_Pet_3D_20261125_image-to-3d-texture.webp","t":"232626","p":1,"d":"1.69×1.61×1.90","r":"거의 완전한 구형(1.69×1.61×1.90)에 가시가 박힌 1파츠예요. 부유와 몸집 부풀리기(스케일)만으로 복어 특유의 움직임이 완성됩니다.","b":null,"code":"local RunService = game:GetService(\"RunService\")\nlocal model = script.Parent          -- 펫 모델 (PrimaryPart 설정)\nlocal base = model:GetPivot()        -- 펫이 이동하면 매 프레임 갱신하세요\nlocal t = 0\n\nRunService.Heartbeat:Connect(function(dt)\n    t += dt\n    -- 둥실 떠다니며 몸집을 6%씩 부풀리기\n    local bob = math.sin(t * 1.2) * 0.08\n    model:PivotTo(base * CFrame.new(0, bob, 0) * CFrame.Angles(0, 0, 0))\n    model:ScaleTo(1 + math.sin(t * 1.8) * 0.06)\nend)","rc":"code","m":"Luau만 · 리깅 없음","f":"Meshy_AI_Multi_View_Pufferfish_Pet_3D_20261125_image-to-3d-texture.glb","k":"복어 pufferfish meshy_ai_multi_view_pufferfish_pet_3d_20261125_image-to-3d-texture.glb ","total":0},{"n":"아머드 스네일","e":"Armored Snail","c":3,"i":"images/Meshy_AI_Textured_Armored_Snail_Pet_3D_20261125_texture.webp","t":"15898","p":2,"d":"1.42×1.27×2.00","r":"무거운 껍데기와 넓은 발이 2파츠로 나뉜 달팽이예요. 미끄러지듯 이동하면서 살짝 흔들리는 것만으로 충분합니다.","b":null,"code":"local RunService = game:GetService(\"RunService\")\nlocal model = script.Parent          -- 펫 모델 (PrimaryPart 설정)\nlocal base = model:GetPivot()        -- 펫이 이동하면 매 프레임 갱신하세요\nlocal t = 0\n\nRunService.Heartbeat:Connect(function(dt)\n    t += dt\n    -- 미끄러지듯 이동 + 낮은 진폭의 흔들기\n    local bob = math.sin(t * 0.9) * 0.03\n    local sway = math.rad(3) * math.sin(t * 0.6)\n    model:PivotTo(base * CFrame.new(0, bob, 0) * CFrame.Angles(0, 0, sway))\nend)","rc":"code","m":"Luau만 · 리깅 없음","f":"Meshy_AI_Textured_Armored_Snail_Pet_3D_20261125_texture.glb","k":"아머드 스네일 armored snail meshy_ai_textured_armored_snail_pet_3d_20261125_texture.glb ","total":0},{"n":"아이스 펭귄","e":"Ice Penguin","c":3,"i":"images/Meshy_AI_Textured_Ice_Penguin_3D_20261125_texture.webp","t":"15252","p":8,"d":"1.72×1.69×2.00","r":"둥글둥글한 몸통(8파츠)이라 날개의 미세한 움직임 없이도 펭귄다운 실루엣이 나와요. 좌우로 갸우뚱거리며 뛰는 것만으로 충분합니다.","b":null,"code":"local RunService = game:GetService(\"RunService\")\nlocal model = script.Parent          -- 펫 모델 (PrimaryPart 설정)\nlocal base = model:GetPivot()        -- 펫이 이동하면 매 프레임 갱신하세요\nlocal t = 0\n\nRunService.Heartbeat:Connect(function(dt)\n    t += dt\n    -- 좌우로 갸우뚱 + 짧게 튀기\n    local sway = math.rad(9) * math.sin(t * 6)\n    local hop = math.abs(math.sin(t * 6)) * 0.08\n    model:PivotTo(base * CFrame.new(0, hop, 0) * CFrame.Angles(0, 0, sway))\nend)","rc":"code","m":"Luau만 · 리깅 없음","f":"Meshy_AI_Textured_Ice_Penguin_3D_20261125_texture.glb","k":"아이스 펭귄 ice penguin meshy_ai_textured_ice_penguin_3d_20261125_texture.glb ","total":0},{"n":"해초 불가사리","e":"Seaweed Starfish","c":3,"i":"images/Meshy_AI_Flat_Seaweed_Starfish_Pet_3D_20261125_texture.webp","t":"12534","p":30,"d":"0.95×0.78×0.17","r":"바닥에 붙은 납작한 별 모양(높이 0.17, 30파츠)이에요. 다리를 따로 움직이지 않아도 통째로 살짝 떠오르며 회전하면 충분히 살아 있어 보입니다.","b":null,"code":"local RunService = game:GetService(\"RunService\")\nlocal model = script.Parent          -- 펫 모델 (PrimaryPart 설정)\nlocal base = model:GetPivot()        -- 펫이 이동하면 매 프레임 갱신하세요\nlocal t = 0\n\nRunService.Heartbeat:Connect(function(dt)\n    t += dt\n    -- 바닥에서 살짝 떠올랐다 내려오기 + 천천히 좌우로\n    local lift = math.max(0, math.sin(t * 0.8)) * 0.12\n    local sway = math.rad(8) * math.sin(t * 0.35)\n    model:PivotTo(base * CFrame.new(0, lift, 0) * CFrame.Angles(0, sway, 0))\nend)","rc":"code","m":"Luau만 · 리깅 없음","f":"Meshy_AI_Flat_Seaweed_Starfish_Pet_3D_20261125_texture.glb","k":"해초 불가사리 seaweed starfish meshy_ai_flat_seaweed_starfish_pet_3d_20261125_texture.glb ","total":0},{"n":"크림슨 요르문간드","e":"Crimson Jormungandr","c":1,"i":"images/Meshy_AI_Textured_Crimson_Jormungandr_3D_20261126_texture.webp","t":"12778","p":35,"d":"1.58×1.89×2.00","r":"몸통이 두 바퀴로 감긴 채 앞발과 거대한 턱을 가진 35파츠 뱀 모델이에요. 감긴 몸통을 따라 본이 없으면 풀린 밧줄처럼 뻣뻣하고, 턱도 따로 벌릴 수 없습니다.","b":"Spine 8 · Neck 3 · Jaw 1 · Arms 2×3 · DorsalFins 4 · Tail 2 (총 23본)","code":null,"rc":"jormungandr","m":"본 23개 · 스크립트 자동","f":"Meshy_AI_Textured_Crimson_Jormungandr_3D_20261126_texture.glb","k":"크림슨 요르문간드 crimson jormungandr meshy_ai_textured_crimson_jormungandr_3d_20261126_texture.glb spine 8 · neck 3 · jaw 1 · arms 2×3 · dorsalfins 4 · tail 2 (총 23본)","total":23},{"n":"고블린 상어 펫","e":"Goblin Shark Pet","c":2,"i":"images/Meshy_AI_Textured_Goblin_Shark_Pet_3D_20261126_texture.webp","t":"14445","p":30,"d":"0.45×0.63×2.00","r":"길쭉한 주둥이 아래로 턱이 툭 튀어나온 30파츠 상어예요. 몸통은 한 덩어리(1파츠)이고, 아래턱·아가미·이빨 20여 조각이 따로 붙어 있어 턱만 떼어 움직이면 됩니다.","b":"Tail 2 · Jaw 1 · Pectoral_L/R 1 · Eyes 2 (총 6본)","code":null,"rc":"goblinshark","m":"본 6개 또는 턱 Motor6D","f":"Meshy_AI_Textured_Goblin_Shark_Pet_3D_20261126_texture.glb","k":"고블린 상어 펫 goblin shark pet meshy_ai_textured_goblin_shark_pet_3d_20261126_texture.glb tail 2 · jaw 1 · pectoral_l/r 1 · eyes 2 (총 6본)","total":6}];
+var MODELS = [{"n":"고스트 사이렌","e":"Ghost Siren","c":1,"i":"images/Meshy_AI_Textured_Ghost_Siren_3D_20261126_texture.webp","t":"15288","p":7,"d":"0.33×0.94×2.00","r":"인간형 상체에 긴 지느러미와 촉수가 흐르는 7파츠 모델이에요. 흐르는 부분마다 본이 없으면 뻣뻣한 인형처럼 보입니다.","b":"Spine 3 · Head 2 · HairFins 9 · ArmFins 4 · Tendrils 8","code":null,"rc":"humanoid","m":"본 26개 · 스크립트 자동","f":"Meshy_AI_Textured_Ghost_Siren_3D_20261126_texture.glb","k":"고스트 사이렌 ghost siren meshy_ai_textured_ghost_siren_3d_20261126_texture.glb spine 3 · head 2 · hairfins 9 · armfins 4 · tendrils 8","total":26,"s":"ghost_siren"},{"n":"고스트 플레시오사우루스","e":"Ghost Plesiosaur","c":1,"i":"images/Meshy_AI_Textured_Ghost_Plesiosaur_3D_20261126_texture.webp","t":"15823","p":1,"d":"1.18×0.75×2.00","r":"긴 목과 4개의 물갈퀴가 한 덩어리(1파츠)인 수장룡이에요. 목을 S자로 굽히고 물갈퀴를 젓는 동작에는 본이 필수입니다.","b":"Spine 4 · Neck 4 · Tail 3 · Flippers 4×2","code":null,"rc":"plesiosaur","m":"본 19개 · 스크립트 자동","f":"Meshy_AI_Textured_Ghost_Plesiosaur_3D_20261126_texture.glb","k":"고스트 플레시오사우루스 ghost plesiosaur meshy_ai_textured_ghost_plesiosaur_3d_20261126_texture.glb spine 4 · neck 4 · tail 3 · flippers 4×2","total":19,"s":"ghost_plesiosaur"},{"n":"고스트 히드라","e":"Ghost Hydra","c":1,"i":"images/Meshy_AI_Textured_Ghost_Hydra_3D_20261126_texture.webp","t":"15804","p":4,"d":"0.27×1.08×2.00","r":"S자로 세워진 긴 목과 용 머리(4파츠)를 가진 히드라예요. 목과 몸통을 따라 본이 없으면 조각상처럼 굳어 버립니다.","b":"Spine 8 · Neck 3 · Jaw 1 · Tail 2","code":null,"rc":"longneck","m":"본 14개 · 스크립트 자동","f":"Meshy_AI_Textured_Ghost_Hydra_3D_20261126_texture.glb","k":"고스트 히드라 ghost hydra meshy_ai_textured_ghost_hydra_3d_20261126_texture.glb spine 8 · neck 3 · jaw 1 · tail 2","total":14,"s":"ghost_hydra"},{"n":"긴몸 모레이","e":"Long-body Moray Eel","c":1,"i":"images/Meshy_AI_Long_Body_Moray_Eel_Pet_3D_20261125_texture.webp","t":"10866","p":123,"d":"0.58×0.30×0.95","r":"길이 0.95에 S자로 휘어진 긴 몸통(123파츠)이에요. 몸통을 따라 척추 본이 없으면 뱀처럼 유영하는 느낌이 전혀 나지 않습니다.","b":"Spine 6 · Tail 2 · Jaw 1 (총 9본)","code":null,"rc":"eel","m":"본 9개 · 스크립트 자동","f":"Meshy_AI_Long_Body_Moray_Eel_Pet_3D_20261125_texture.glb","k":"긴몸 모레이 long-body moray eel meshy_ai_long_body_moray_eel_pet_3d_20261125_texture.glb spine 6 · tail 2 · jaw 1 (총 9본)","total":9,"s":"long_body_moray_eel"},{"n":"만타레이","e":"Manta Ray","c":1,"i":"images/Meshy_AI_Symmetrical_Manta_Ray_3D_20261125_texture.webp","t":"10209","p":1,"d":"0.77×0.14×0.95","r":"날개 폭 0.77, 길이 0.95의 넓은 날개가 1파츠로 이어진 가오리예요. 날개 폭 전체에 본 체인이 없으면 뻣뻣한 삼각형이 되어 버립니다.","b":"Wing_L/R 각 4 · Tail 3 (총 11본)","code":null,"rc":"ray","m":"본 11개 · 스크립트 자동","f":"Meshy_AI_Symmetrical_Manta_Ray_3D_20261125_texture.glb","k":"만타레이 manta ray meshy_ai_symmetrical_manta_ray_3d_20261125_texture.glb wing_l/r 각 4 · tail 3 (총 11본)","total":11,"s":"manta_ray"},{"n":"바다뱀","e":"Sea Snake","c":1,"i":"images/Meshy_AI_Sea_Snake_Pet_3D_20261125_texture.webp","t":"10420","p":3,"d":"0.43×0.29×0.95","r":"길이 0.95에 폭 0.43의 가느다란 몸통(3파츠)이에요. 몸 전체를 따라 8개 이상의 척추 본이 있어야 뱀처럼 흐르는 유영이 됩니다.","b":"Spine 8 · Jaw 1 (총 9본)","code":null,"rc":"eel","m":"본 9개 · 스크립트 자동","f":"Meshy_AI_Sea_Snake_Pet_3D_20261125_texture.glb","k":"바다뱀 sea snake meshy_ai_sea_snake_pet_3d_20261125_texture.glb spine 8 · jaw 1 (총 9본)","total":9,"s":"sea_snake"},{"n":"볼캐닉 옥토퍼스","e":"Volcanic Octopus","c":1,"i":"images/Meshy_AI_Textured_Volcanic_Octopus_3D_20261125_texture.webp","t":"15792","p":3,"d":"2.00×1.04×1.88","r":"8개의 다리가 사방으로 뻗은 문어(3파츠)예요. 다리마다 관절이 있어야 문어의 유영이 표현됩니다.","b":"Body 2 · Arms 8×3","code":null,"rc":"octopus","m":"본 26개 · 스크립트 자동","f":"Meshy_AI_Textured_Volcanic_Octopus_3D_20261125_texture.glb","k":"볼캐닉 옥토퍼스 volcanic octopus meshy_ai_textured_volcanic_octopus_3d_20261125_texture.glb body 2 · arms 8×3","total":26,"s":"volcanic_octopus"},{"n":"산갈치","e":"Oarfish","c":1,"i":"images/Meshy_AI_Textured_Oarfish_Pet_3D_20261126_texture.webp","t":"14896","p":24,"d":"0.28×0.80×2.00","r":"길이 2.0의 리본 같은 몸통과 긴 등지느러미 줄기(24파츠)를 가진 산갈치예요. 몸통을 따라 본이 없으면 막대기처럼 보입니다.","b":"Spine 6 · Tail 2 · DorsalRay 8 · Pelvic 2","code":null,"rc":"eel","m":"본 18개 · 스크립트 자동","f":"Meshy_AI_Textured_Oarfish_Pet_3D_20261126_texture.glb","k":"산갈치 oarfish meshy_ai_textured_oarfish_pet_3d_20261126_texture.glb spine 6 · tail 2 · dorsalray 8 · pelvic 2","total":18,"s":"oarfish"},{"n":"아머드 레이","e":"Armored Ray","c":1,"i":"images/Meshy_AI_Textured_Armored_Ray_Pet_3D_20261125_texture.webp","t":"15410","p":53,"d":"2.00×0.67×1.99","r":"뾰족한 판금이 붙은 넓은 날개(53파츠)를 가진 가오리예요. 날개를 물결치게 하려면 날개당 여러 본이 필요합니다.","b":"Wing_L/R 각 4 · Tail 3 · Body 1","code":null,"rc":"ray","m":"본 12개 · 스크립트 자동","f":"Meshy_AI_Textured_Armored_Ray_Pet_3D_20261125_texture.glb","k":"아머드 레이 armored ray meshy_ai_textured_armored_ray_pet_3d_20261125_texture.glb wing_l/r 각 4 · tail 3 · body 1","total":12,"s":"armored_ray"},{"n":"아머드 옥토퍼스","e":"Armored Octopus","c":1,"i":"images/Meshy_AI_Textured_Armored_Octopus_Pet_3D_20261125_texture.webp","t":"15404","p":99,"d":"2.00×1.04×1.94","r":"8개의 다리가 방사형으로 뻗은 99파츠 모델이에요. 다리마다 관절이 필요해 본 리깅 없이는 문어의 물결 움직임이 나오지 않습니다.","b":"Body 1 · Arms 8×3 (총 25본 이상)","code":null,"rc":"octopus","m":"본 25개 · 스크립트 자동","f":"Meshy_AI_Textured_Armored_Octopus_Pet_3D_20261125_texture.glb","k":"아머드 옥토퍼스 armored octopus meshy_ai_textured_armored_octopus_pet_3d_20261125_texture.glb body 1 · arms 8×3 (총 25본 이상)","total":25,"s":"armored_octopus"},{"n":"아이스 스퀴드","e":"Ice Squid","c":1,"i":"images/Meshy_AI_Textured_Ice_Squid_3D_20261125_texture.webp","t":"13940","p":27,"d":"1.35×0.75×2.00","r":"얼음 조각 다리가 27파츠로 뻗은 오징어예요. 다리마다 본이 없으면 얼음 조형물처럼 굳어 보입니다.","b":"Mantle 2 · Arms 8×3 · Fins 2","code":null,"rc":"squid","m":"본 28개 · 스크립트 자동","f":"Meshy_AI_Textured_Ice_Squid_3D_20261125_texture.glb","k":"아이스 스퀴드 ice squid meshy_ai_textured_ice_squid_3d_20261125_texture.glb mantle 2 · arms 8×3 · fins 2","total":28,"s":"ice_squid"},{"n":"크리스탈 모레이","e":"Crystal Moray Eel","c":1,"i":"images/Meshy_AI_Textured_Crystal_Moray_Eel_3D_20261125_texture.webp","t":"13851","p":9,"d":"1.15×1.33×2.00","r":"S자로 크게 휘어진 몸통(9파츠)을 가진 모레이라, 척추 본 없이는 그 곡선을 살릴 수 없어요.","b":"Spine 6 · Tail 2 · Jaw 1","code":null,"rc":"eel","m":"본 9개 · 스크립트 자동","f":"Meshy_AI_Textured_Crystal_Moray_Eel_3D_20261125_texture.glb","k":"크리스탈 모레이 crystal moray eel meshy_ai_textured_crystal_moray_eel_3d_20261125_texture.glb spine 6 · tail 2 · jaw 1","total":9,"s":"crystal_moray_eel"},{"n":"크리스탈 스퀴드","e":"Crystal Squid","c":1,"i":"images/Meshy_AI_Textured_Crystal_Squid_3D_20261125_texture.webp","t":"15220","p":7,"d":"0.64×0.60×2.00","r":"8~10개의 다리와 지느러미가 7파츠로 뭉친 오징어예요. 다리마다 관절이 없으면 결정 덩어리처럼 보입니다.","b":"Mantle 2 · Arms 8×3 · Fins 2","code":null,"rc":"squid","m":"본 28개 · 스크립트 자동","f":"Meshy_AI_Textured_Crystal_Squid_3D_20261125_texture.glb","k":"크리스탈 스퀴드 crystal squid meshy_ai_textured_crystal_squid_3d_20261125_texture.glb mantle 2 · arms 8×3 · fins 2","total":28,"s":"crystal_squid"},{"n":"크림슨 리바이어던","e":"Crimson Leviathan","c":1,"i":"images/Meshy_AI_Textured_Crimson_Leviathan_3D_20261126_texture.webp","t":"15800","p":3,"d":"1.09×0.49×2.00","r":"도마뱀형 긴 몸통에 네 다리와 가시가 달린 3파츠 모델이에요. 몸통을 따라 척추가 없으면 S자 유영이 불가능합니다.","b":"Spine 7 · Neck 2 · Tail 2 · Legs 4×3","code":null,"rc":"quadruped","m":"본 23개 · 스크립트 자동","f":"Meshy_AI_Textured_Crimson_Leviathan_3D_20261126_texture.glb","k":"크림슨 리바이어던 crimson leviathan meshy_ai_textured_crimson_leviathan_3d_20261126_texture.glb spine 7 · neck 2 · tail 2 · legs 4×3","total":23,"s":"crimson_leviathan"},{"n":"고스트 메갈로돈","e":"Ghost Megalodon","c":2,"i":"images/Meshy_AI_Textured_Ghost_Megalodon_3D_20261126_texture.webp","t":"15411","p":2,"d":"0.82×0.59×2.00","r":"거대한 상어(2파츠)예요. 몸통이 길지만 곧게 뻗어 있어 꼬리와 턱만 리깅해도 충분히 웅장합니다.","b":"Tail 3 · Jaw 1","code":null,"rc":"shark","m":"본 4개 · 스크립트 자동","f":"Meshy_AI_Textured_Ghost_Megalodon_3D_20261126_texture.glb","k":"고스트 메갈로돈 ghost megalodon meshy_ai_textured_ghost_megalodon_3d_20261126_texture.glb tail 3 · jaw 1","total":4,"s":"ghost_megalodon"},{"n":"고스트 젤리피시","e":"Ghost Jellyfish","c":2,"i":"images/Meshy_AI_Textured_Ghost_Jellyfish_3D_20261126_texture.webp","t":"15717","p":1,"d":"1.70×2.00×1.71","r":"우산과 긴 촉수가 한 덩어리(1파츠)로 붙은 해파리예요. 우산만 맥동시키려면 촉수를 분리해야 해서 부분 리깅이 필요합니다.","b":"Bell 3 · Tentacles 6","code":null,"rc":"jelly","m":"본 6~9개 · 스크립트 자동","f":"Meshy_AI_Textured_Ghost_Jellyfish_3D_20261126_texture.glb","k":"고스트 젤리피시 ghost jellyfish meshy_ai_textured_ghost_jellyfish_3d_20261126_texture.glb bell 3 · tentacles 6","total":9,"s":"ghost_jellyfish"},{"n":"고스트 킹크랩","e":"Ghost King Crab","c":2,"i":"images/Meshy_AI_Textured_Ghost_King_Crab_3D_20261126_texture.webp","t":"15787","p":1,"d":"1.74×0.77×2.00","r":"길쭉한 다리 8개가 사방으로 뻗은 왕게(1파츠)예요. 다리 뿌리 관절만 있어도 옆으로 걷는 느낌이 납니다.","b":"Legs 8 · Claws 2","code":null,"rc":"crab","m":"본 10개 · 스크립트 자동","f":"Meshy_AI_Textured_Ghost_King_Crab_3D_20261126_texture.glb","k":"고스트 킹크랩 ghost king crab meshy_ai_textured_ghost_king_crab_3d_20261126_texture.glb legs 8 · claws 2","total":10,"s":"ghost_king_crab"},{"n":"광어","e":"Flounder","c":2,"i":"images/Meshy_AI_Flounder_Flat_Pet_3D_20261125_texture.webp","t":"10202","p":55,"d":"0.95×0.48×0.15","r":"납작한 타원형 몸통(55파츠)이에요. 몸 가장자리를 따라 파도처럼 흐르는 움직임이 핵심이라 몸통 본 3~4개와 꼬리가 필요합니다.","b":"Spine 4(가로) · Tail 1","code":null,"rc":"flatfish","m":"본 5개 · 스크립트 자동","f":"Meshy_AI_Flounder_Flat_Pet_3D_20261125_texture.glb","k":"광어 flounder meshy_ai_flounder_flat_pet_3d_20261125_texture.glb spine 4(가로) · tail 1","total":5,"s":"flounder"},{"n":"라바 돌핀","e":"Lava Dolphin","c":2,"i":"images/Meshy_AI_Textured_Lava_Dolphin_3D_20261125_texture.webp","t":"15371","p":3,"d":"0.86×0.83×2.00","r":"유선형 몸통(3파츠)이라 꼬리와 등지느러미만 리깅해도 역동적인 헤엄이 나옵니다.","b":"Tail 3 · Dorsal 1","code":null,"rc":"cetacean","m":"본 4개 · 스크립트 자동","f":"Meshy_AI_Textured_Lava_Dolphin_3D_20261125_texture.glb","k":"라바 돌핀 lava dolphin meshy_ai_textured_lava_dolphin_3d_20261125_texture.glb tail 3 · dorsal 1","total":4,"s":"lava_dolphin"},{"n":"라바 둔클레오스테우스","e":"Lava Dunkleosteus","c":2,"i":"images/Meshy_AI_Textured_Lava_Dunkleosteus_3D_20261125_texture.webp","t":"15572","p":19,"d":"0.77×0.90×2.00","r":"판금 턱을 가진 고대어(19파츠)예요. 턱과 꼬리만 움직여도 위압적인 헤엄이 표현됩니다.","b":"Jaw 2 · Tail 2","code":null,"rc":"shark","m":"본 4개 · 스크립트 자동","f":"Meshy_AI_Textured_Lava_Dunkleosteus_3D_20261125_texture.glb","k":"라바 둔클레오스테우스 lava dunkleosteus meshy_ai_textured_lava_dunkleosteus_3d_20261125_texture.glb jaw 2 · tail 2","total":4,"s":"lava_dunkleosteus"},{"n":"라바 랍스터","e":"Lava Lobster","c":2,"i":"images/Meshy_AI_Textured_Lava_Lobster_3D_20261125_texture.webp","t":"15760","p":15,"d":"0.88×0.67×2.00","r":"집게와 다리, 부채꼬리가 15파츠로 나뉜 바닷가재예요. 집게와 다리만 움직여도 충분합니다.","b":"Claws 2 · Legs 4 · Tail 1","code":null,"rc":"crustacean","m":"본 7개 · 스크립트 자동","f":"Meshy_AI_Textured_Lava_Lobster_3D_20261125_texture.glb","k":"라바 랍스터 lava lobster meshy_ai_textured_lava_lobster_3d_20261125_texture.glb claws 2 · legs 4 · tail 1","total":7,"s":"lava_lobster"},{"n":"라바 샤크","e":"Lava Shark","c":2,"i":"images/Meshy_AI_Textured_Lava_Shark_3D_20261125_texture.webp","t":"14401","p":64,"d":"0.64×0.81×2.00","r":"용암 판금이 붙은 상어(64파츠)예요. 꼬리와 턱, 가슴지느러미만 다뤄도 사나운 헤엄이 나옵니다.","b":"Tail 2 · Jaw 1 · Pectoral_L/R 1","code":null,"rc":"shark","m":"본 5개 · 스크립트 자동","f":"Meshy_AI_Textured_Lava_Shark_3D_20261125_texture.glb","k":"라바 샤크 lava shark meshy_ai_textured_lava_shark_3d_20261125_texture.glb tail 2 · jaw 1 · pectoral_l/r 1","total":5,"s":"lava_shark"},{"n":"리파인드 젤리피시","e":"Refined Jellyfish","c":2,"i":"images/Meshy_AI_Textured_Refined_Jellyfish_Pet_3D_20261125_texture.webp","t":"15698","p":6,"d":"1.76×2.00×1.42","r":"두꺼운 촉수 6개가 우산과 분리된 6파츠 모델이에요. 우산은 코드로 맥동시키고 촉수는 파츠 회전으로 흔들면 됩니다.","b":"Tentacles 6 (우산은 스케일)","code":null,"rc":"jelly","m":"본 6~9개 · 스크립트 자동","f":"Meshy_AI_Textured_Refined_Jellyfish_Pet_3D_20261125_texture.glb","k":"리파인드 젤리피시 refined jellyfish meshy_ai_textured_refined_jellyfish_pet_3d_20261125_texture.glb tentacles 6 (우산은 스케일)","total":6,"s":"refined_jellyfish"},{"n":"바다거북","e":"Sea Turtle","c":2,"i":"images/Meshy_AI_Sea_Turtle_Pet_3D_20261125_image-to-3d-texture.webp","t":"561888","p":1,"d":"1.53×1.10×1.90","r":"단단한 등딱지와 앞뒤 4개의 물갈퀴가 한 덩어리(1파츠)예요. 물갈퀴와 목만 리깅하면 거북이 헤엄이 완성됩니다.","b":"Flipper_FL/FR 2 · BL/BR 1 · Neck 2","code":null,"rc":"turtle","m":"본 8개 · 스크립트 자동","f":"Meshy_AI_Sea_Turtle_Pet_3D_20261125_image-to-3d-texture.glb","k":"바다거북 sea turtle meshy_ai_sea_turtle_pet_3d_20261125_image-to-3d-texture.glb flipper_fl/fr 2 · bl/br 1 · neck 2","total":8,"s":"sea_turtle"},{"n":"새우","e":"Shrimp","c":2,"i":"images/Meshy_AI_Textured_Shrimp_Pet_3D_20261125_texture.webp","t":"14707","p":8,"d":"0.75×0.68×2.00","r":"더듬이와 다리, 꼬리마디가 8파츠로 나뉜 새우예요. 다리와 꼬리만 움직여도 물속에서 떠다니는 느낌이 납니다.","b":"Legs 4 · Tail 2 · Antennae 2","code":null,"rc":"crustacean","m":"본 8개 · 스크립트 자동","f":"Meshy_AI_Textured_Shrimp_Pet_3D_20261125_texture.glb","k":"새우 shrimp meshy_ai_textured_shrimp_pet_3d_20261125_texture.glb legs 4 · tail 2 · antennae 2","total":8,"s":"shrimp"},{"n":"스노우 씰","e":"Snow Seal","c":2,"i":"images/Meshy_AI_Textured_Snow_Seal_3D_20261125_texture.webp","t":"15340","p":7,"d":"1.21×0.95×2.00","r":"물범(7파츠)이에요. 앞뒤 물갈퀴와 몸통 굽히기만으로 수영과 기어가기를 모두 표현할 수 있습니다.","b":"Flippers 4 · Spine 2","code":null,"rc":"seal","m":"본 6개 · 스크립트 자동","f":"Meshy_AI_Textured_Snow_Seal_3D_20261125_texture.glb","k":"스노우 씰 snow seal meshy_ai_textured_snow_seal_3d_20261125_texture.glb flippers 4 · spine 2","total":6,"s":"snow_seal"},{"n":"스콜피언피시","e":"Scorpionfish","c":2,"i":"images/Meshy_AI_Textured_Scorpionfish_Pet_3D_20261126_texture.webp","t":"14793","p":18,"d":"1.37×1.13×2.00","r":"부채처럼 펼쳐진 큰 지느러미가 18파츠로 나뉜 쏠배감펭이에요. 가슴지느러미와 꼬리만 움직여도 충분합니다.","b":"Pectoral_L/R 3 · Tail 2 · Dorsal 4","code":null,"rc":"fish","m":"본 12개 · 스크립트 자동","f":"Meshy_AI_Textured_Scorpionfish_Pet_3D_20261126_texture.glb","k":"스콜피언피시 scorpionfish meshy_ai_textured_scorpionfish_pet_3d_20261126_texture.glb pectoral_l/r 3 · tail 2 · dorsal 4","total":12,"s":"scorpionfish"},{"n":"스트라이프 피시","e":"Striped Fish","c":2,"i":"images/Meshy_AI_Striped_Fish_Pet_20261125_texture.webp","t":"12228","p":12,"d":"0.43×0.42×0.95","r":"통통한 그루퍼형 몸통에 지느러미가 12파츠로 나뉘어 있어요. 꼬리와 가슴지느러미만 움직여도 충분합니다.","b":"Tail 2 · Pectoral_L/R 1","code":null,"rc":"fish","m":"본 4개 · 스크립트 자동","f":"Meshy_AI_Striped_Fish_Pet_20261125_texture.glb","k":"스트라이프 피시 striped fish meshy_ai_striped_fish_pet_20261125_texture.glb tail 2 · pectoral_l/r 1","total":4,"s":"striped_fish"},{"n":"아귀","e":"Anglerfish","c":2,"i":"images/Meshy_AI_Textured_Anglerfish_Pet_3D_20261125_texture.webp","t":"435994","p":1,"d":"1.25×1.16×2.00","r":"거대한 턱과 유인 돌기가 실루엣을 결정하는 모델이에요. 턱 벌리기와 안테나 흔들기만 하면 아귀다운 움직임이 나옵니다.","b":"Jaw 1 · Lure 2","code":null,"rc":"fish","m":"본 3개 · 스크립트 자동","f":"Meshy_AI_Textured_Anglerfish_Pet_3D_20261125_texture.glb","k":"아귀 anglerfish meshy_ai_textured_anglerfish_pet_3d_20261125_texture.glb jaw 1 · lure 2","total":3,"s":"anglerfish"},{"n":"아머드 샤크","e":"Armored Shark","c":2,"i":"images/Meshy_AI_Textured_Armored_Shark_Pet_3D_20261125_texture.webp","t":"15032","p":50,"d":"1.07×0.83×2.00","r":"판금 상어(50파츠)예요. 몸통 굴곡이 거의 필요 없어 꼬리·가슴지느러미·턱만 다뤄도 위화감이 없습니다.","b":"Tail 2 · Pectoral_L/R 1 · Jaw 1","code":null,"rc":"shark","m":"본 5개 · 스크립트 자동","f":"Meshy_AI_Textured_Armored_Shark_Pet_3D_20261125_texture.glb","k":"아머드 샤크 armored shark meshy_ai_textured_armored_shark_pet_3d_20261125_texture.glb tail 2 · pectoral_l/r 1 · jaw 1","total":5,"s":"armored_shark"},{"n":"아머드 크랩","e":"Armored Crab","c":2,"i":"images/Meshy_AI_Textured_Armored_Crab_Pet_3D_20261125_texture.webp","t":"15195","p":9,"d":"2.00×1.09×1.70","r":"뾰족한 판금 다리와 집게가 9파츠로 나뉜 게(2.0×1.7)예요. 다리 뿌리 본만 있어도 사납게 걷는 느낌이 납니다.","b":"Legs 6 · Claws 2","code":null,"rc":"crab","m":"본 8개 · 스크립트 자동","f":"Meshy_AI_Textured_Armored_Crab_Pet_3D_20261125_texture.glb","k":"아머드 크랩 armored crab meshy_ai_textured_armored_crab_pet_3d_20261125_texture.glb legs 6 · claws 2","total":8,"s":"armored_crab"},{"n":"아머드 피시","e":"Armored Fish","c":2,"i":"images/Meshy_AI_Textured_Armored_Fish_Pet_3D_20261125_texture.webp","t":"13880","p":36,"d":"0.97×1.18×2.00","r":"갑옷 판금이 몸통을 덮은 통통한 물고기(36파츠)예요. 판금이 몸통에 붙어 있어 굴곡은 적고, 꼬리와 가슴지느러미로 충분합니다.","b":"Tail 2 · Pectoral_L/R 1","code":null,"rc":"fish","m":"본 4개 · 스크립트 자동","f":"Meshy_AI_Textured_Armored_Fish_Pet_3D_20261125_texture.glb","k":"아머드 피시 armored fish meshy_ai_textured_armored_fish_pet_3d_20261125_texture.glb tail 2 · pectoral_l/r 1","total":4,"s":"armored_fish"},{"n":"아이스 나르왈","e":"Ice Narwhal","c":2,"i":"images/Meshy_AI_Textured_Ice_Narwhal_3D_20261125_texture.webp","t":"15154","p":12,"d":"1.17×0.72×2.00","r":"외뿔이 달린 작은 고래(12파츠)예요. 몸통이 짧고 둥글어 꼬리와 가슴지느러미만으로 충분합니다.","b":"Tail 2 · Pectoral_L/R 1","code":null,"rc":"cetacean","m":"본 4개 · 스크립트 자동","f":"Meshy_AI_Textured_Ice_Narwhal_3D_20261125_texture.glb","k":"아이스 나르왈 ice narwhal meshy_ai_textured_ice_narwhal_3d_20261125_texture.glb tail 2 · pectoral_l/r 1","total":4,"s":"ice_narwhal"},{"n":"아이스 샤크","e":"Ice Shark","c":2,"i":"images/Meshy_AI_Textured_Ice_Shark_3D_20261125_texture.webp","t":"15065","p":18,"d":"0.78×0.71×2.00","r":"얼음 결정이 박힌 상어(18파츠)예요. 꼬리와 턱, 가슴지느러미만 리깅하면 됩니다.","b":"Tail 2 · Jaw 1 · Pectoral_L/R 1","code":null,"rc":"shark","m":"본 5개 · 스크립트 자동","f":"Meshy_AI_Textured_Ice_Shark_3D_20261125_texture.glb","k":"아이스 샤크 ice shark meshy_ai_textured_ice_shark_3d_20261125_texture.glb tail 2 · jaw 1 · pectoral_l/r 1","total":5,"s":"ice_shark"},{"n":"아이스 월러스","e":"Ice Walrus","c":2,"i":"images/Meshy_AI_Textured_Ice_Walrus_3D_20261125_texture.webp","t":"15208","p":38,"d":"1.32×1.24×2.00","r":"엄니와 앞뒤 물갈퀴가 있는 바다코끼리(38파츠)예요. 물갈퀴와 몸통 굽히기만으로 헤엄이 표현됩니다.","b":"Flippers 4 · Spine 2","code":null,"rc":"seal","m":"본 6개 · 스크립트 자동","f":"Meshy_AI_Textured_Ice_Walrus_3D_20261125_texture.glb","k":"아이스 월러스 ice walrus meshy_ai_textured_ice_walrus_3d_20261125_texture.glb flippers 4 · spine 2","total":6,"s":"ice_walrus"},{"n":"아이스 피시","e":"Ice Fish","c":2,"i":"images/Meshy_AI_Textured_Ice_Fish_3D_20261125_texture.webp","t":"15687","p":5,"d":"0.73×0.94×2.00","r":"얼음 결정 지느러미가 5파츠로 나뉜 물고기예요. 꼬리와 가슴지느러미만 움직여도 충분히 살아 있습니다.","b":"Tail 2 · Pectoral_L/R 1","code":null,"rc":"fish","m":"본 4개 · 스크립트 자동","f":"Meshy_AI_Textured_Ice_Fish_3D_20261125_texture.glb","k":"아이스 피시 ice fish meshy_ai_textured_ice_fish_3d_20261125_texture.glb tail 2 · pectoral_l/r 1","total":4,"s":"ice_fish"},{"n":"조개 펫","e":"Clam Pet","c":2,"i":"images/Meshy_AI_Clam_Pet_20261125_texture.webp","t":"12336","p":3,"d":"0.95×0.61×0.95","r":"둥근 껍데기 두 짝이 맞물린 3파츠 구조예요. 껍데기를 여닫는 동작만 처리하면 나머지는 통째로 떠 있어도 자연스럽습니다.","b":"ShellTop · ShellBottom (경첩 2본)","code":null,"rc":"shell","m":"경첩 Motor6D · Luau","f":"Meshy_AI_Clam_Pet_20261125_texture.glb","k":"조개 펫 clam pet meshy_ai_clam_pet_20261125_texture.glb shelltop · shellbottom (경첩 2본)","total":2,"s":"clam_pet"},{"n":"참치","e":"Tuna","c":2,"i":"images/Meshy_AI_Textured_Tuna_Pet_3D_20261125_texture.webp","t":"11900","p":18,"d":"0.79×1.07×2.00","r":"유선형 참치(18파츠)예요. 꼬리와 가슴지느러미만 리깅하면 빠른 헤엄이 자연스럽게 나옵니다.","b":"Tail 3 · Pectoral_L/R 1","code":null,"rc":"fish","m":"본 5개 · 스크립트 자동","f":"Meshy_AI_Textured_Tuna_Pet_3D_20261125_texture.glb","k":"참치 tuna meshy_ai_textured_tuna_pet_3d_20261125_texture.glb tail 3 · pectoral_l/r 1","total":5,"s":"tuna"},{"n":"컬러풀 피시 펫","e":"Colorful Fish Pet","c":2,"i":"images/Meshy_AI_Colorful_Fish_Pet_3D_20261125_texture.webp","t":"9621","p":6,"d":"0.46×0.48×0.96","r":"각진 상자형 몸통에 꼬리·등지느러미가 6파츠로 나뉘어 있어요. 큰 꼬리 한 마디만 돌려도 물고기처럼 보입니다.","b":"Tail 2 · Dorsal 1","code":null,"rc":"fish","m":"본 3개 · 스크립트 자동","f":"Meshy_AI_Colorful_Fish_Pet_3D_20261125_texture.glb","k":"컬러풀 피시 펫 colorful fish pet meshy_ai_colorful_fish_pet_3d_20261125_texture.glb tail 2 · dorsal 1","total":3,"s":"colorful_fish_pet"},{"n":"코럴 선피시","e":"Coral Sunfish","c":2,"i":"images/Meshy_AI_Textured_Thin_Coral_Sunfish_Pet_3D_20261125_texture.webp","t":"482322","p":1,"d":"1.11×1.73×2.00","r":"위아래로 긴 지느러미가 달린 개복치(1파츠)예요. 가슴·등·배 지느러미 세 쌍이 실루엣의 핵심이라 부분 리깅이 필요합니다.","b":"Fin_Dorsal/Anal/Pectoral 각 2 · Tail 1","code":null,"rc":"fish","m":"본 7개 · 스크립트 자동","f":"Meshy_AI_Textured_Thin_Coral_Sunfish_Pet_3D_20261125_texture.glb","k":"코럴 선피시 coral sunfish meshy_ai_textured_thin_coral_sunfish_pet_3d_20261125_texture.glb fin_dorsal/anal/pectoral 각 2 · tail 1","total":7,"s":"coral_sunfish"},{"n":"크랩","e":"Crab","c":2,"i":"images/Meshy_AI_Refined_Crab_Pet_3D_20261125_texture.webp","t":"10428","p":25,"d":"0.95×0.30×0.70","r":"집게 2개와 다리 6개가 25파츠로 나뉜 게 모델이에요. 다리를 좌우 교대로 흔드는 간단한 리깅이면 게처럼 옆으로 걷습니다.","b":"Legs 6 · Claws 2","code":null,"rc":"crab","m":"본 8개 · 스크립트 자동","f":"Meshy_AI_Refined_Crab_Pet_3D_20261125_texture.glb","k":"크랩 crab meshy_ai_refined_crab_pet_3d_20261125_texture.glb legs 6 · claws 2","total":8,"s":"crab"},{"n":"크리스탈 샤크","e":"Crystal Shark","c":2,"i":"images/Meshy_AI_Crystal_Shark_20261203_texture.webp","t":"4728","p":1,"d":"0.52×0.44×0.95","r":"수정 파편이 박힌 상어지만 몸통 전체가 1파츠(4,728 tris)로 가벼워요. 수정 재질 덕에 몸통 굴곡이 거의 티 나지 않아 꼬리·가슴지느러미·턱만 다뤄도 됩니다.","b":"Tail 2 · Pectoral_L/R 1 · Jaw 1","code":null,"rc":"shark","m":"본 5개 · 스크립트 자동","f":"Meshy_AI_Crystal_Shark_20261203_texture.glb","k":"크리스탈 샤크 crystal shark meshy_ai_crystal_shark_20261203_texture.glb tail 2 · pectoral_l/r 1 · jaw 1","total":5,"s":"crystal_shark"},{"n":"크리스탈 소드피시","e":"Crystal Swordfish","c":2,"i":"images/Meshy_AI_Textured_Crystal_Swordfish_3D_20261125_texture.webp","t":"15334","p":7,"d":"0.67×0.76×2.00","r":"긴 주둥이와 큰 등지느러미가 특징인 7파츠 모델이에요. 주둥이는 고정해도 꼬리와 등지느러미만으로 충분합니다.","b":"Tail 2 · Dorsal 1 · Pectoral_L/R 1","code":null,"rc":"fish","m":"본 5개 · 스크립트 자동","f":"Meshy_AI_Textured_Crystal_Swordfish_3D_20261125_texture.glb","k":"크리스탈 소드피시 crystal swordfish meshy_ai_textured_crystal_swordfish_3d_20261125_texture.glb tail 2 · dorsal 1 · pectoral_l/r 1","total":5,"s":"crystal_swordfish"},{"n":"크리스탈 웨일","e":"Crystal Whale","c":2,"i":"images/Meshy_AI_Textured_Crystal_Whale_3D_20261125_texture.webp","t":"9811","p":56,"d":"0.85×0.75×2.00","r":"수정 고래(56파츠)예요. 몸통은 단단하고 꼬리와 가슴지느러미만 리깅해도 느린 유영이 자연스럽습니다.","b":"Tail 2 · Pectoral_L/R 1","code":null,"rc":"cetacean","m":"본 4개 · 스크립트 자동","f":"Meshy_AI_Textured_Crystal_Whale_3D_20261125_texture.glb","k":"크리스탈 웨일 crystal whale meshy_ai_textured_crystal_whale_3d_20261125_texture.glb tail 2 · pectoral_l/r 1","total":4,"s":"crystal_whale"},{"n":"크리스탈 이소포드","e":"Crystal Isopod","c":2,"i":"images/Meshy_AI_Textured_Crystal_Isopod_3D_20261125_texture.webp","t":"13117","p":22,"d":"1.14×0.67×2.00","r":"갑각에 다리가 여러 개 달린 쥐며느리형(22파츠)이에요. 다리를 좌우로 파도타기 하듯 움직이면 바닥을 기어갑니다.","b":"Legs 4×2 · Body 1","code":null,"rc":"crustacean","m":"본 9개 · 스크립트 자동","f":"Meshy_AI_Textured_Crystal_Isopod_3D_20261125_texture.glb","k":"크리스탈 이소포드 crystal isopod meshy_ai_textured_crystal_isopod_3d_20261125_texture.glb legs 4×2 · body 1","total":9,"s":"crystal_isopod"},{"n":"크림슨 샤크","e":"Crimson Shark","c":2,"i":"images/Meshy_AI_Textured_Crimson_Shark_Pet_3D_20261126_texture.webp","t":"15740","p":7,"d":"0.55×0.51×2.00","r":"날렵한 몸통에 크게 벌어진 턱이 7파츠로 나뉜 상어예요. 꼬리와 턱만 움직여도 사나운 헤엄이 나옵니다.","b":"Tail 2 · Jaw 1 · Pectoral_L/R 1","code":null,"rc":"shark","m":"본 5개 · 스크립트 자동","f":"Meshy_AI_Textured_Crimson_Shark_Pet_3D_20261126_texture.glb","k":"크림슨 샤크 crimson shark meshy_ai_textured_crimson_shark_pet_3d_20261126_texture.glb tail 2 · jaw 1 · pectoral_l/r 1","total":5,"s":"crimson_shark"},{"n":"클리오네","e":"Clione (Sea Angel)","c":2,"i":"images/Meshy_AI_Textured_Clione_Pet_3D_20261126_texture.webp","t":"15153","p":11,"d":"2.00×1.09×1.36","r":"두 개의 날개(파라포디아)가 11파츠로 분리된 바다천사예요. 날개를 젓는 본만 있으면 우아한 수영이 나옵니다.","b":"Wing_L/R 각 2 · Tail 1","code":null,"rc":"pteropod","m":"본 5개 또는 파츠 분리","f":"Meshy_AI_Textured_Clione_Pet_3D_20261126_texture.glb","k":"클리오네 clione (sea angel) meshy_ai_textured_clione_pet_3d_20261126_texture.glb wing_l/r 각 2 · tail 1","total":5,"s":"clione_sea_angel"},{"n":"템플 웨일","e":"Temple Whale","c":2,"i":"images/Meshy_AI_Refined_Temple_Whale_Pet_3D_20261125_texture.webp","t":"13449","p":58,"d":"0.65×0.44×0.95","r":"등에 사원이 얹힌 고래(58파츠)예요. 몸통과 사원은 단단하게 두고 꼬리와 가슴지느러미만 리깅해도 거대한 고래의 느린 유영이 나옵니다.","b":"Tail 2 · Pectoral_L/R 1","code":null,"rc":"cetacean","m":"본 4개 · 스크립트 자동","f":"Meshy_AI_Refined_Temple_Whale_Pet_3D_20261125_texture.glb","k":"템플 웨일 temple whale meshy_ai_refined_temple_whale_pet_3d_20261125_texture.glb tail 2 · pectoral_l/r 1","total":4,"s":"temple_whale"},{"n":"톱상어","e":"Sawshark","c":2,"i":"images/Meshy_AI_Final_Sawshark_3D_20261125_texture.webp","t":"9510","p":35,"d":"0.26×0.31×0.95","r":"길쭉한 톱 로스터가 특징인 35파츠 모델이에요. 로스터는 단단하게 두고 꼬리·가슴지느러미·턱만 움직여도 위화감이 없습니다.","b":"Tail 2 · Pectoral_L/R 1 · Jaw 1","code":null,"rc":"shark","m":"본 5개 · 스크립트 자동","f":"Meshy_AI_Final_Sawshark_3D_20261125_texture.glb","k":"톱상어 sawshark meshy_ai_final_sawshark_3d_20261125_texture.glb tail 2 · pectoral_l/r 1 · jaw 1","total":5,"s":"sawshark"},{"n":"피라냐","e":"Piranha","c":2,"i":"images/Meshy_AI_Piranha_Pet_3D_20261125_image-to-3d-texture.webp","t":"310566","p":1,"d":"0.82×1.06×1.90","r":"큰 턱과 이빨이 실루엣의 핵심인 2파츠 모델이에요. 턱을 벌리는 것과 꼬리 흔들기만으로 공격적인 느낌이 살아납니다.","b":"Jaw 1 · Tail 2","code":null,"rc":"fish","m":"본 3개 · 스크립트 자동","f":"Meshy_AI_Piranha_Pet_3D_20261125_image-to-3d-texture.glb","k":"피라냐 piranha meshy_ai_piranha_pet_3d_20261125_image-to-3d-texture.glb jaw 1 · tail 2","total":3,"s":"piranha"},{"n":"해마","e":"Seahorse","c":2,"i":"images/Meshy_AI_Seahorse_Pet_3D_20261125_image-to-3d-texture.webp","t":"216252","p":1,"d":"0.70×1.67×1.90","r":"세로로 선 몸통에 말린 꼬리와 잎사귀 지느러미가 붙어 있어요. 꼬리 말기와 등지느러미 파닥임이 핵심이라 2~3본이면 충분합니다.","b":"Tail 2 · Dorsal 1","code":null,"rc":"seahorse","m":"본 3개 · 스크립트 자동","f":"Meshy_AI_Seahorse_Pet_3D_20261125_image-to-3d-texture.glb","k":"해마 seahorse meshy_ai_seahorse_pet_3d_20261125_image-to-3d-texture.glb tail 2 · dorsal 1","total":3,"s":"seahorse"},{"n":"흰동가리 펫","e":"Clownfish Pet","c":2,"i":"images/Meshy_AI_Clownfish_Pet_3D_20261125_texture.webp","t":"10291","p":9,"d":"0.57×0.57×0.96","r":"통통한 몸통에 꼬리지느러미가 뚜렷한 9파츠 모델이에요. 꼬리와 가슴지느러미만 흔들어도 헤엄치는 느낌이 충분히 살아납니다.","b":"Tail 2 · Pectoral_L/R 각 1","code":null,"rc":"fish","m":"본 4개 · 스크립트 자동","f":"Meshy_AI_Clownfish_Pet_3D_20261125_texture.glb","k":"흰동가리 펫 clownfish pet meshy_ai_clownfish_pet_3d_20261125_texture.glb tail 2 · pectoral_l/r 각 1","total":4,"s":"clownfish_pet"},{"n":"고스트 블룹","e":"Ghost Bloop","c":3,"i":"images/Meshy_AI_Textured_Ghost_Bloop_3D_20261126_texture.webp","t":"15483","p":31,"d":"1.00×0.72×2.00","r":"입이 몸통 절반을 차지하는 통통한 고래(31파츠, 대부분 이빨)예요. 통째로 둥실둥실 떠다니며 입을 내미는 움직임이면 충분합니다.","b":null,"code":"local RunService = game:GetService(\"RunService\")\nlocal model = script.Parent          -- 펫 모델 (PrimaryPart 설정)\nlocal base = model:GetPivot()        -- 펫이 이동하면 매 프레임 갱신하세요\nlocal t = 0\n\nRunService.Heartbeat:Connect(function(dt)\n    t += dt\n    -- 느린 부유 + 앞으로 살짝 기울이며 입 내밀기\n    local bob = math.sin(t * 1.4) * 0.12\n    local pitch = math.rad(4) * math.sin(t * 0.7)\n    model:PivotTo(base * CFrame.new(0, bob, 0) * CFrame.Angles(pitch, 0, 0))\nend)","rc":"code","m":"Luau만 · 리깅 없음","f":"Meshy_AI_Textured_Ghost_Bloop_3D_20261126_texture.glb","k":"고스트 블룹 ghost bloop meshy_ai_textured_ghost_bloop_3d_20261126_texture.glb ","total":0,"s":"ghost_bloop"},{"n":"노틸러스","e":"Nautilus","c":3,"i":"images/Meshy_AI_Textured_Symmetrical_Nautilus_Pet_3D_20261125_texture.webp","t":"635637","p":1,"d":"1.12×1.35×2.00","r":"나선 껍데기와 촉수가 한 덩어리(1파츠)인 노틸러스예요. 껍데기는 단단한 구조라 천천히 떠다니며 회전하면 충분합니다.","b":null,"code":"local RunService = game:GetService(\"RunService\")\nlocal model = script.Parent          -- 펫 모델 (PrimaryPart 설정)\nlocal base = model:GetPivot()        -- 펫이 이동하면 매 프레임 갱신하세요\nlocal t = 0\n\nRunService.Heartbeat:Connect(function(dt)\n    t += dt\n    -- 아주 느린 상승·하강 + 15°/s 회전\n    local bob = math.sin(t * 0.6) * 0.10\n    model:PivotTo(base * CFrame.new(0, bob, 0) * CFrame.Angles(0, t * math.rad(15), 0))\nend)","rc":"code","m":"Luau만 · 리깅 없음","f":"Meshy_AI_Textured_Symmetrical_Nautilus_Pet_3D_20261125_texture.glb","k":"노틸러스 nautilus meshy_ai_textured_symmetrical_nautilus_pet_3d_20261125_texture.glb ","total":0,"s":"nautilus"},{"n":"라바 블롭피시","e":"Lava Blobfish","c":3,"i":"images/Meshy_AI_Textured_Lava_Blobfish_3D_20261125_texture.webp","t":"15298","p":28,"d":"1.63×0.77×2.00","r":"푹 퍼진 젤리 같은 몸(28파츠)이에요. 팔다리처럼 움직일 관절이 없어 천천히 흘러가듯 떠다니면 충분합니다.","b":null,"code":"local RunService = game:GetService(\"RunService\")\nlocal model = script.Parent          -- 펫 모델 (PrimaryPart 설정)\nlocal base = model:GetPivot()        -- 펫이 이동하면 매 프레임 갱신하세요\nlocal t = 0\n\nRunService.Heartbeat:Connect(function(dt)\n    t += dt\n    -- 젤리처럼 아주 느리게 흘러가기\n    local d = math.sin(t * 0.5)\n    model:PivotTo(base * CFrame.new(d * 0.10, math.sin(t * 0.7) * 0.10, 0)\n        * CFrame.Angles(0, math.rad(6) * d, math.rad(4) * d))\nend)","rc":"code","m":"Luau만 · 리깅 없음","f":"Meshy_AI_Textured_Lava_Blobfish_3D_20261125_texture.glb","k":"라바 블롭피시 lava blobfish meshy_ai_textured_lava_blobfish_3d_20261125_texture.glb ","total":0,"s":"lava_blobfish"},{"n":"라바 성게","e":"Lava Sea Urchin","c":3,"i":"images/Meshy_AI_Textured_Lava_Sea_Urchin_3D_20261125_texture.webp","t":"15132","p":53,"d":"2.00×1.92×1.76","r":"가시가 사방으로 뻗은 구체(53파츠)예요. 관절이 필요 없는 형태라 제자리에서 천천히 회전하며 떠다니면 충분합니다.","b":null,"code":"local RunService = game:GetService(\"RunService\")\nlocal model = script.Parent          -- 펫 모델 (PrimaryPart 설정)\nlocal base = model:GetPivot()        -- 펫이 이동하면 매 프레임 갱신하세요\nlocal t = 0\n\nRunService.Heartbeat:Connect(function(dt)\n    t += dt\n    -- 제자리에서 천천히 회전 + 위아래 부유\n    local bob = math.sin(t * 0.9) * 0.06\n    model:PivotTo(base * CFrame.new(0, bob, 0) * CFrame.Angles(0, t * math.rad(20), 0))\nend)","rc":"code","m":"Luau만 · 리깅 없음","f":"Meshy_AI_Textured_Lava_Sea_Urchin_3D_20261125_texture.glb","k":"라바 성게 lava sea urchin meshy_ai_textured_lava_sea_urchin_3d_20261125_texture.glb ","total":0,"s":"lava_sea_urchin"},{"n":"리파인드 아머드 스네일","e":"Refined Armored Snail","c":3,"i":"images/Meshy_AI_Textured_Refined_Armored_Snail_Pet_3D_20261125_texture.webp","t":"15568","p":4,"d":"1.53×1.30×2.00","r":"장식이 많아진 판금 달팽이(4파츠)예요. 관절이 필요한 부위가 없어 미끄러지는 이동과 낮은 부유만으로 충분합니다.","b":null,"code":"local RunService = game:GetService(\"RunService\")\nlocal model = script.Parent          -- 펫 모델 (PrimaryPart 설정)\nlocal base = model:GetPivot()        -- 펫이 이동하면 매 프레임 갱신하세요\nlocal t = 0\n\nRunService.Heartbeat:Connect(function(dt)\n    t += dt\n    -- 미끄러지듯 이동 + 낮은 진폭의 흔들기\n    local bob = math.sin(t * 0.9) * 0.03\n    local sway = math.rad(3) * math.sin(t * 0.6)\n    model:PivotTo(base * CFrame.new(0, bob, 0) * CFrame.Angles(0, 0, sway))\nend)","rc":"code","m":"Luau만 · 리깅 없음","f":"Meshy_AI_Textured_Refined_Armored_Snail_Pet_3D_20261125_texture.glb","k":"리파인드 아머드 스네일 refined armored snail meshy_ai_textured_refined_armored_snail_pet_3d_20261125_texture.glb ","total":0,"s":"refined_armored_snail"},{"n":"망둥어","e":"Goby","c":3,"i":"images/Meshy_AI_Stylized_Goby_Pet_3D_20261125_texture.webp","t":"9270","p":35,"d":"0.32×0.33×0.96","r":"바닥에 배를 붙이고 사는 망둥어형(35파츠)이에요. 통통 뛰어오르는 호핑과 좌우 흔들기만으로 바닥을 기는 느낌이 납니다.","b":null,"code":"local RunService = game:GetService(\"RunService\")\nlocal model = script.Parent          -- 펫 모델 (PrimaryPart 설정)\nlocal base = model:GetPivot()        -- 펫이 이동하면 매 프레임 갱신하세요\nlocal t = 0\n\nRunService.Heartbeat:Connect(function(dt)\n    t += dt\n    -- 통통 튀는 호핑 + 착지 시 살짝 기울기\n    local hop = math.abs(math.sin(t * 3)) * 0.18\n    local tilt = math.rad(6) * math.sin(t * 3)\n    model:PivotTo(base * CFrame.new(0, hop, 0) * CFrame.Angles(0, 0, tilt))\nend)","rc":"code","m":"Luau만 · 리깅 없음","f":"Meshy_AI_Stylized_Goby_Pet_3D_20261125_texture.glb","k":"망둥어 goby meshy_ai_stylized_goby_pet_3d_20261125_texture.glb ","total":0,"s":"goby"},{"n":"복어","e":"Pufferfish","c":3,"i":"images/Meshy_AI_Multi_View_Pufferfish_Pet_3D_20261125_image-to-3d-texture.webp","t":"232626","p":1,"d":"1.69×1.61×1.90","r":"거의 완전한 구형(1.69×1.61×1.90)에 가시가 박힌 1파츠예요. 부유와 몸집 부풀리기(스케일)만으로 복어 특유의 움직임이 완성됩니다.","b":null,"code":"local RunService = game:GetService(\"RunService\")\nlocal model = script.Parent          -- 펫 모델 (PrimaryPart 설정)\nlocal base = model:GetPivot()        -- 펫이 이동하면 매 프레임 갱신하세요\nlocal t = 0\n\nRunService.Heartbeat:Connect(function(dt)\n    t += dt\n    -- 둥실 떠다니며 몸집을 6%씩 부풀리기\n    local bob = math.sin(t * 1.2) * 0.08\n    model:PivotTo(base * CFrame.new(0, bob, 0) * CFrame.Angles(0, 0, 0))\n    model:ScaleTo(1 + math.sin(t * 1.8) * 0.06)\nend)","rc":"code","m":"Luau만 · 리깅 없음","f":"Meshy_AI_Multi_View_Pufferfish_Pet_3D_20261125_image-to-3d-texture.glb","k":"복어 pufferfish meshy_ai_multi_view_pufferfish_pet_3d_20261125_image-to-3d-texture.glb ","total":0,"s":"pufferfish"},{"n":"아머드 스네일","e":"Armored Snail","c":3,"i":"images/Meshy_AI_Textured_Armored_Snail_Pet_3D_20261125_texture.webp","t":"15898","p":2,"d":"1.42×1.27×2.00","r":"무거운 껍데기와 넓은 발이 2파츠로 나뉜 달팽이예요. 미끄러지듯 이동하면서 살짝 흔들리는 것만으로 충분합니다.","b":null,"code":"local RunService = game:GetService(\"RunService\")\nlocal model = script.Parent          -- 펫 모델 (PrimaryPart 설정)\nlocal base = model:GetPivot()        -- 펫이 이동하면 매 프레임 갱신하세요\nlocal t = 0\n\nRunService.Heartbeat:Connect(function(dt)\n    t += dt\n    -- 미끄러지듯 이동 + 낮은 진폭의 흔들기\n    local bob = math.sin(t * 0.9) * 0.03\n    local sway = math.rad(3) * math.sin(t * 0.6)\n    model:PivotTo(base * CFrame.new(0, bob, 0) * CFrame.Angles(0, 0, sway))\nend)","rc":"code","m":"Luau만 · 리깅 없음","f":"Meshy_AI_Textured_Armored_Snail_Pet_3D_20261125_texture.glb","k":"아머드 스네일 armored snail meshy_ai_textured_armored_snail_pet_3d_20261125_texture.glb ","total":0,"s":"armored_snail"},{"n":"아이스 펭귄","e":"Ice Penguin","c":3,"i":"images/Meshy_AI_Textured_Ice_Penguin_3D_20261125_texture.webp","t":"15252","p":8,"d":"1.72×1.69×2.00","r":"둥글둥글한 몸통(8파츠)이라 날개의 미세한 움직임 없이도 펭귄다운 실루엣이 나와요. 좌우로 갸우뚱거리며 뛰는 것만으로 충분합니다.","b":null,"code":"local RunService = game:GetService(\"RunService\")\nlocal model = script.Parent          -- 펫 모델 (PrimaryPart 설정)\nlocal base = model:GetPivot()        -- 펫이 이동하면 매 프레임 갱신하세요\nlocal t = 0\n\nRunService.Heartbeat:Connect(function(dt)\n    t += dt\n    -- 좌우로 갸우뚱 + 짧게 튀기\n    local sway = math.rad(9) * math.sin(t * 6)\n    local hop = math.abs(math.sin(t * 6)) * 0.08\n    model:PivotTo(base * CFrame.new(0, hop, 0) * CFrame.Angles(0, 0, sway))\nend)","rc":"code","m":"Luau만 · 리깅 없음","f":"Meshy_AI_Textured_Ice_Penguin_3D_20261125_texture.glb","k":"아이스 펭귄 ice penguin meshy_ai_textured_ice_penguin_3d_20261125_texture.glb ","total":0,"s":"ice_penguin"},{"n":"해초 불가사리","e":"Seaweed Starfish","c":3,"i":"images/Meshy_AI_Flat_Seaweed_Starfish_Pet_3D_20261125_texture.webp","t":"12534","p":30,"d":"0.95×0.78×0.17","r":"바닥에 붙은 납작한 별 모양(높이 0.17, 30파츠)이에요. 다리를 따로 움직이지 않아도 통째로 살짝 떠오르며 회전하면 충분히 살아 있어 보입니다.","b":null,"code":"local RunService = game:GetService(\"RunService\")\nlocal model = script.Parent          -- 펫 모델 (PrimaryPart 설정)\nlocal base = model:GetPivot()        -- 펫이 이동하면 매 프레임 갱신하세요\nlocal t = 0\n\nRunService.Heartbeat:Connect(function(dt)\n    t += dt\n    -- 바닥에서 살짝 떠올랐다 내려오기 + 천천히 좌우로\n    local lift = math.max(0, math.sin(t * 0.8)) * 0.12\n    local sway = math.rad(8) * math.sin(t * 0.35)\n    model:PivotTo(base * CFrame.new(0, lift, 0) * CFrame.Angles(0, sway, 0))\nend)","rc":"code","m":"Luau만 · 리깅 없음","f":"Meshy_AI_Flat_Seaweed_Starfish_Pet_3D_20261125_texture.glb","k":"해초 불가사리 seaweed starfish meshy_ai_flat_seaweed_starfish_pet_3d_20261125_texture.glb ","total":0,"s":"seaweed_starfish"},{"n":"크림슨 요르문간드","e":"Crimson Jormungandr","c":1,"i":"images/Meshy_AI_Textured_Crimson_Jormungandr_3D_20261126_texture.webp","t":"12778","p":35,"d":"1.58×1.89×2.00","r":"몸통이 두 바퀴로 감긴 채 앞발과 거대한 턱을 가진 35파츠 뱀 모델이에요. 감긴 몸통을 따라 본이 없으면 풀린 밧줄처럼 뻣뻣하고, 턱도 따로 벌릴 수 없습니다.","b":"Spine 8 · Neck 3 · Jaw 1 · Arms 2×3 · DorsalFins 4 · Tail 2 (총 23본)","code":null,"rc":"jormungandr","m":"본 23개 · 스크립트 자동","f":"Meshy_AI_Textured_Crimson_Jormungandr_3D_20261126_texture.glb","k":"크림슨 요르문간드 crimson jormungandr meshy_ai_textured_crimson_jormungandr_3d_20261126_texture.glb spine 8 · neck 3 · jaw 1 · arms 2×3 · dorsalfins 4 · tail 2 (총 23본)","total":23,"s":"crimson_jormungandr"},{"n":"고블린 상어 펫","e":"Goblin Shark Pet","c":2,"i":"images/Meshy_AI_Textured_Goblin_Shark_Pet_3D_20261126_texture.webp","t":"14445","p":30,"d":"0.45×0.63×2.00","r":"길쭉한 주둥이 아래로 턱이 툭 튀어나온 30파츠 상어예요. 몸통은 한 덩어리(1파츠)이고, 아래턱·아가미·이빨 20여 조각이 따로 붙어 있어 턱만 떼어 움직이면 됩니다.","b":"Tail 2 · Jaw 1 · Pectoral_L/R 1 · Eyes 2 (총 6본)","code":null,"rc":"goblinshark","m":"본 6개 또는 턱 Motor6D","f":"Meshy_AI_Textured_Goblin_Shark_Pet_3D_20261126_texture.glb","k":"고블린 상어 펫 goblin shark pet meshy_ai_textured_goblin_shark_pet_3d_20261126_texture.glb tail 2 · jaw 1 · pectoral_l/r 1 · eyes 2 (총 6본)","total":6,"s":"goblin_shark_pet"}];
 var RIG = {"humanoid":{"note":"상체가 사람 모양이라 본 위치를 잡기 쉬운 쪽입니다. 흐르는 머리 지느러미·팔 지느러미·꼬리 촉수는 스크립트가 중심선을 따라 따로 뽑습니다.","how":"몸통 3본 + 목·머리 2본 + 머리 지느러미 3줄×3본 + 팔 지느러미 2×2본 + 꼬리 촉수 4줄×2본 = {total}본. 사람 모양인 상체는 표준 위치(어깨·골반)를 그대로 쓰고, 흐르는 부분만 중심선을 따라 뽑습니다.","steps":["스크립트가 GLB를 열고 회전·스케일을 적용한 뒤, 메시가 위를 향하도록 축을 맞춥니다. 이 모델은 사람이 손으로 돌릴 일이 없습니다.","상체는 어깨·골반 좌표를 바운딩 박스 비율로 찾아 Spine1~3·Neck·Head를 놓습니다. 사람 모양이라 이 부분은 거의 틀리지 않습니다.","머리 지느러미 3줄·팔 지느러미·꼬리 촉수는 정점을 따라 늘어선 중심선에서 본을 뽑고, 좌우는 미러로 복제합니다.","자동 웨이트 후 촉수가 몸통에 끌려오면 몸통 본 그룹에서 촉수 정점을 0으로 지웁니다. 스크립트가 정점 거리로 자동으로 나눕니다.","포즈 테스트로 지느러미 30°·촉수 20°를 흔들어 정면·측면 렌더 2장을 남기고, 접히는 곳이 있으면 rig_report.json에 적습니다.","FBX 내보내기(스케일 0.01, Add Leaf Bones 해제)까지 스크립트가 끝내고, Studio에서 AnimationController + Animator를 붙입니다."]},"plesiosaur":{"note":"목 4본과 물갈퀴 4개가 전부입니다. 목이 S자를 그리려면 본 간격만 고르게 넣으면 되고, 이 모델은 자동으로 잘 나오는 편입니다.","how":"척추 4본 + 목 4본 + 꼬리 3본 + 물갈퀴 4개(각 2본) = {total}본. 목이 S자를 그리려면 목에 최소 4본이 필요합니다.","steps":["스크립트가 모델을 열고 회전·스케일을 정리합니다. 한 덩어리(1파츠)라 합칠 것도 없습니다.","꼬리 끝에서 목 끝까지 중심선을 따라 Spine 4본 → Neck 4본을 이어 붙입니다. 목은 곡선을 그대로 따라가며 앞 본 끝에 붙입니다.","물갈퀴 4개는 뿌리에서 바깥으로 2본씩 뽑고 좌우는 미러 복제합니다.","자동 웨이트 후 물갈퀴가 몸통에 끌리면 물갈퀴 본 그룹만 남기고 몸통 웨이트를 0으로 지웁니다.","포즈 테스트로 목을 8자로 굽히고 물갈퀴를 25° 젓는 포즈를 정면·측면 렌더로 남깁니다.","FBX(스케일 0.01)로 내보내고 Studio에서 Swim 클립을 붙입니다."]},"longneck":{"note":"목이 실루엣의 전부라 목 본 간격만 고르면 됩니다. 척추 8본 + 목 3본이면 충분합니다.","how":"척추 8본 + 목 3본 + 턱 1본 + 꼬리 2본 = {total}본. 목이 실루엣의 전부라 목 본 간격을 고르게 넣는 게 핵심입니다.","steps":["스크립트가 회전·스케일을 정리하고, 몸통이 휜 방향을 바운딩 박스로 확인합니다.","몸통 중심선을 따라 Spine1~8을 뽑습니다. 몸통이 휘어 있으면 중심선 좌표를 20개 뽑아 그 위에 본을 놓습니다.","세워진 목을 따라 Neck1~3, 머리 끝에서 턱 관절에 Jaw 1본을 따로 붙이고 Neck3의 자식으로 둡니다.","꼬리 2본을 마지막 척추에서 연장하고, 자동 웨이트 후 목 경계가 뭉개지면 Neck 그룹 위주로 다시 칠합니다.","포즈 테스트로 목을 좌우로 흔들고 머리를 살짝 끄덕여 렌더 2장을 남깁니다.","FBX(스케일 0.01) → Studio에서 Idle·Roar 클립."]},"eel":{"note":"몸통 중심선만 따라가면 되는 형태입니다. 긴 몸통은 2~4스터드마다 본 1개가 적당하고, 스크립트가 중심선을 자동으로 훑습니다.","how":"Root에서 몸통을 따라 6~8본 + 꼬리 2본 + 턱 1본(있으면) = {total}본. 긴 몸통은 2~4스터드마다 본 1개가 적당합니다.","steps":["스크립트가 모델을 열고 회전·스케일을 정리한 뒤, 가장 긴 축을 찾아 몸통이 뻗은 방향을 잡습니다.","파츠가 40개를 넘으면 스크립트가 전체 정점을 하나로 합칩니다(Join). 턱·집게·지느러미처럼 따로 움직일 파츠는 분리 목록에 넣어 합치지 않습니다.","꼬리 끝에서 머리 쪽으로 중심선 좌표를 따라 Spine1…Spine8을 뽑습니다. 각 본의 head가 앞 본의 tail에 정확히 붙습니다.","턱이 있는 모델은 턱 관절에 Jaw 1본을 따로 뽑아 Spine1의 자식으로 둡니다. 없으면 건너뜁니다.","자동 웨이트 후 몸통 전체가 한 본에 몰리면, 정점을 가장 가까운 두 본에 0.3~0.5씩 나눠 다시 칠합니다.","포즈 테스트로 본을 15~20°씩 번갈아 돌려 S자 유영이 되는지 확인하고 렌더 2장을 남깁니다.","FBX(스케일 0.01, Add Leaf Bones 해제, Limit to Selected) → Studio에서 Swim 클립."]},"ray":{"note":"날개가 넓어 자동 웨이트가 날개 끝을 몸통에 붙이기 쉽습니다. 스크립트가 날개 정점을 안쪽·바깥쪽으로 나눠 칠하면 해결됩니다.","how":"날개 좌우 4본씩 + 꼬리 3본 + 몸통 1본 = {total}본. 날개는 뿌리에서 끝으로 갈수록 본을 짧게 넣어야 물결이 자연스럽습니다.","steps":["스크립트가 회전·스케일을 정리하고, 날개가 좌우로 펼쳐진 축을 확인합니다.","파츠가 40개를 넘으면 스크립트가 전체 정점을 하나로 합칩니다(Join). 턱·집게·지느러미처럼 따로 움직일 파츠는 분리 목록에 넣어 합치지 않습니다.","몸통 가운데에 Root를 두고, 날개 뿌리에서 바깥으로 Wing_L 4본을 끝으로 갈수록 짧게 뽑습니다. 오른쪽은 미러 복제.","꼬리에 3본을 이어 붙입니다. 넓은 날개 끝은 몸통 본 웨이트를 0으로 지우고 날개 본만 1.0으로 칠합니다.","포즈 테스트로 날개를 위아래 20~30° 펄럭여 파도가 몸 끝까지 이어지는지 렌더로 확인합니다.","FBX(스케일 0.01) → Studio에서 Glide 클립."]},"octopus":{"note":"다리 8개 웨이트가 서로 번지기 쉬운 형태입니다. 스크립트가 다리별 정점 묶음을 먼저 나눈 뒤 웨이트를 칠하면 깔끔하게 끝납니다.","how":"몸통 1~2본 + 다리 8개 × 3본 = {total}본. 조각이 많은 모델이라 먼저 하나로 합치되, 다리 경계는 정점 묶음으로 나눕니다.","steps":["스크립트가 회전·스케일을 정리하고, 다리가 8방향으로 뻗은 것을 확인합니다.","파츠가 40개를 넘으면 스크립트가 전체 정점을 하나로 합칩니다(Join). 턱·집게·지느러미처럼 따로 움직일 파츠는 분리 목록에 넣어 합치지 않습니다.","몸통 가운데에 Root·Body를 두고, 다리 뿌리에서 바깥으로 3본씩 8개 다리를 모두 뽑습니다(Arm1_A/B/C …).","다리끼리 웨이트가 섞이지 않도록, 각 정점을 가장 가까운 다리 묶음에 먼저 배정한 뒤 같은 다리 안에서만 웨이트를 나눕니다.","포즈 테스트로 다리를 시계 방향으로 차례로 말아 올려 렌더 2장으로 확인합니다.","FBX(스케일 0.01) → Studio에서 Swim·Grab 클립."]},"squid":{"note":"망토는 통째로, 다리는 뿌리·중간·끝 3본으로 나눕니다. 다리 사이 웨이트가 번지는 것만 잡으면 됩니다.","how":"망토 2본 + 다리 8개 × 3본 + 지느러미 2본 = {total}본. 망토는 통째로, 다리는 뿌리·중간·끝 3본으로 나눕니다.","steps":["스크립트가 회전·스케일을 정리하고, 망토가 위로 솟은 방향을 확인합니다.","망토 끝에서 아래로 Body1·Body2 두 본을 뽑습니다.","다리 8개는 뿌리에서 3본씩, 좌우는 미러 복제로 만듭니다.","자동 웨이트 후 다리 사이 웨이트가 번지면 다리별 정점 묶음으로 잘라 다시 칠합니다.","지느러미 2본을 망토 옆에 붙이고, 포즈 테스트로 다리를 안쪽으로 말아 렌더로 확인합니다.","FBX(스케일 0.01) → Studio에서 Jet(빠른 수축·이완) 클립."]},"quadruped":{"note":"네 발이 한 덩어리라 다리마다 정점을 나눠야 걷는 느낌이 납니다. 스크립트가 다리 4개를 자동으로 갈라 웨이트합니다.","how":"척추 7본 + 목 2본 + 꼬리 2본 + 다리 4개(각 3본) = {total}본. 네 발이 한 메시라 다리 본을 따로 심어야 걷는 느낌이 납니다.","steps":["스크립트가 회전·스케일을 정리하고, 모델이 어느 방향을 정면으로 보는지 확인합니다.","골반에서 몸통을 따라 Spine 7본, 목 2본, 꼬리 2본을 중심선 위에 놓습니다.","다리 4개는 어깨·골반에서 아래로 3본씩(Upper·Lower·Foot) 뽑고, 반대편은 미러 복제.","다리 사이 웨이트가 섞이지 않도록 정점을 가장 가까운 다리에 먼저 배정한 뒤 웨이트를 나눕니다.","포즈 테스트로 다리를 번갈아 들어 걷는 자세를 만들고 렌더 2장을 남깁니다.","FBX(스케일 0.01, Add Leaf Bones 해제) → Studio에서 Walk·Idle 클립."]},"shark":{"note":"꼬리 2~3본 + 턱 1본이면 끝나는 단순한 형태입니다. 64종 중 일괄 실행에서 가장 빨리 끝나는 축에 듭니다.","how":"Body → Tail1 → Tail2(또는 Tail3) + 턱 1본 + 가슴지느러미 좌우 1본씩 = {total}본. 이 정도면 상어 유영은 충분합니다.","steps":["스크립트가 회전·스케일을 정리하고, 머리 방향과 꼬리 위치를 중심선으로 잡습니다.","몸통 가운데 Root에서 꼬리 쪽으로 Body → Tail1 → Tail2 순서로 3~4본을 뽑습니다.","턱이 벌어지는 지점에 Jaw 1본을 따로 뽑아 Body의 자식으로 둡니다. 이빨이 떨어진 파츠면 Jaw에 1.0으로 고정합니다.","가슴지느러미 좌우 1본씩 뽑고 미러로 대칭을 맞춥니다.","자동 웨이트 후 꼬리를 돌렸을 때 머리까지 끌려오면, 몸통 정점을 Body에 고정하고 꼬리 그룹만 남깁니다.","포즈 테스트로 꼬리를 좌우 18°, 턱을 5° 열어 렌더 2장을 남깁니다.","FBX(스케일 0.01) → Studio에서 Swim·Bite 클립."]},"cetacean":{"note":"본 4개면 끝나는 단순 구조입니다. 꼬리 2본만으로 고래 특유의 상하 유영이 나옵니다.","how":"Root → Body → Tail1 → Tail2 4본(+ 등지느러미 1본). 꼬리 본 2개만으로도 고래 특유의 상하 유영이 나옵니다.","steps":["스크립트가 회전·스케일을 정리하고, 몸통이 수평인지 확인합니다(고래류는 상하로 꼬리를 젓습니다).","몸통 앞쪽에 Body, 뒤로 Tail1·Tail2를 중심선을 따라 뽑습니다.","가슴지느러미가 있으면 좌우 1본씩 추가하고, 등지느러미는 Body에 1.0으로 고정합니다.","자동 웨이트 후 꼬리 끝이 뻣뻣하면 Tail2 그룹을 진하게 다시 칠합니다.","포즈 테스트로 꼬리를 위아래 12°씩 흔들어 물결이 앞까지 이어지는지 렌더로 확인합니다.","FBX(스케일 0.01) → Studio에서 Swim 클립."]},"fish":{"note":"본 3~5개짜리 단순 구조입니다. 중심선만 따라가면 되니 일괄 실행에서 실패가 거의 없는 형태입니다.","how":"Body → Tail1 → Tail2(또는 Tail3) + 가슴지느러미 좌우 + 턱(있으면) = {total}본. 가장 흔한 구성이라 한 번 만든 스크립트를 나머지 물고기에 그대로 씁니다.","steps":["스크립트가 회전·스케일을 정리하고, 머리 방향과 꼬리 위치를 잡습니다.","몸통 중앙에 Body, 꼬리로 Tail1·Tail2를 뽑습니다. 몸이 길면 한 본 더 붙입니다.","턱이 벌어지는 모델은 Jaw 1본, 등지느러미는 Body에 고정, 가슴지느러미는 좌우 1본씩.","자동 웨이트(ARMATURE_AUTO)로 묶습니다. 물고기는 몸통이 한 덩어리라 대부분 자동으로 잘 붙습니다.","포즈 테스트로 꼬리를 좌우 15~20°, 가슴지느러미를 살짝 벌려 렌더 2장을 남깁니다.","FBX(스케일 0.01) → Studio에서 Swim 클립."]},"flatfish":{"note":"납작한 몸이라 본 5개로 끝납니다. 본을 가로로 눕히고 위아래로 흔들면 파도처럼 물결칩니다.","how":"가로로 누운 척추 4본 + 꼬리 1본 = {total}본. 몸이 납작해서 본을 가로로 눕히고 위아래로 흔들면 파도처럼 물결칩니다.","steps":["스크립트가 회전·스케일을 정리하고, 몸이 바닥에 눕힌 자세인지 확인합니다.","몸통을 가로로 가로지르는 중심선을 따라 Spine1~4를 뽑습니다. 본은 납작한 면 안쪽에 둡니다.","꼬리 1본을 끝에 붙이고, 눈 쪽이 위로 오게 축을 맞춥니다.","자동 웨이트로 묶고, 몸이 세워지지 않게 축만 다시 확인합니다.","포즈 테스트로 본을 위아래로 8°씩 위상차를 두고 흔들어 렌더 2장을 남깁니다.","FBX(스케일 0.01) → Studio에서 Swim 클립."]},"seahorse":{"note":"본 3본이면 충분합니다. 몸이 세로로 서 있어서 본 방향만 세로로 잡으면 됩니다.","how":"몸통 1본 + 말린 꼬리 2본 + 등지느러미 1본 = {total}본. 몸이 세로로 서 있으니 본도 세로로 뽑습니다.","steps":["스크립트가 회전·스케일을 정리하고, 머리가 위로 오는지 확인합니다.","머리 아래에 Body, 아래로 꼬리를 따라 Tail1·Tail2를 뽑습니다. 꼬리가 말린 부분은 곡선을 따라 배치합니다.","등지느러미 1본을 등에 붙입니다. 폴리곤이 10만을 넘으니 Decimate 0.4를 스크립트가 먼저 적용합니다.","자동 웨이트로 묶고 포즈 테스트로 꼬리를 살짝 말고 등지느러미를 빠르게 떨어 봅니다(해마는 등지느러미로 나아갑니다).","렌더 2장을 남기고 FBX(스케일 0.01)로 내보냅니다.","Studio에서 Idle·Swim 클립."]},"crab":{"note":"다리 6~8개가 방사형이라 다리별로 정점을 나눠야 합니다. 스크립트가 다리 묶음을 먼저 나누면 손이 가장 적게 가는 모델입니다.","how":"몸통 1본 + 다리 6~8개(각 1본) + 집게 2본 = {total}본. 다리는 무릎에서 꺾이게 2본으로 나누면 더 자연스럽습니다.","steps":["스크립트가 회전·스케일을 정리하고, 몸통과 다리 방향을 확인합니다.","몸통 중앙에 Body를 두고, 다리 뿌리에서 바깥으로 1~2본씩 다리마다 반복해 뽑습니다.","집게는 집게뿌리에 Claw_L·Claw_R 1본씩. 다리 이름은 Leg1~Leg8로 규칙을 맞춥니다.","자동 웨이트 후 다리끼리 섞이면 다리별 정점 묶음으로 잘라 다시 칠합니다.","포즈 테스트로 다리를 차례로 들어 옆으로 걷는 동작을 렌더로 확인합니다.","FBX(스케일 0.01) → Studio에서 Walk·Idle 클립."]},"crustacean":{"note":"마디가 많은 갑각류라 마디를 구분해 본을 넣어야 합니다. 다리 1본 + 배 1~2본이면 충분합니다.","how":"몸통 1본 + 다리 4본 + 집게 2본 + 배(꼬리) 1~2본 = {total}본. 배를 2본으로 나누면 말아 올리는 동작이 됩니다.","steps":["스크립트가 회전·스케일을 정리하고, 몸통이 가로로 긴 방향을 확인합니다.","몸통에 Body, 배 마디를 따라 Tail1·Tail2를 뽑습니다.","다리 4쌍은 뿌리에서 1본씩, 집게 2본은 집게뿌리에 붙입니다. 다리가 짧아 1본이면 충분합니다.","자동 웨이트 후 마디가 뭉개지면 마디 경계에서 웨이트를 살짝 조입니다.","포즈 테스트로 배를 위로 말아 올리고 다리를 잰걸음처럼 흔들어 렌더로 확인합니다.","FBX(스케일 0.01) → Studio에서 Swim·Idle 클립."]},"jelly":{"note":"우산은 본보다 스케일 키프레임이 자연스럽습니다. 스크립트는 촉수 본만 심고, 우산 맥동은 애니메이션 단계에서 스케일로 넣습니다.","how":"우산 3본(또는 스케일 애니메이션) + 촉수 6본 = 9본. 우산은 Scale로 맥동시키고, 촉수는 본 회전을 살짝 늦게 따라오게 하면 해파리처럼 보입니다.","steps":["스크립트가 회전·스케일을 정리하고, 우산이 위를 향하는지 확인합니다.","우산 중앙에서 아래로 Bell1~3을 뽑고, 촉수 뿌리마다 1본씩 총 6본을 뽑습니다.","자동 웨이트로 묶고, 촉수가 우산에 끌려오면 촉수 본만 남깁니다.","포즈 테스트로 촉수를 10°씩 위상차를 두고 흔들어 렌더 2장을 남깁니다.","우산 맥동은 애니메이션 세션에서 Bell1의 Scale 0.9↔1.1 왕복으로 넣습니다(본 회전보다 자연스럽습니다).","FBX(스케일 0.01) → Studio에서 Pulse 클립."]},"turtle":{"note":"등껍데기가 휘면 바로 티가 납니다. 등껍데기 정점을 단단한 파츠로 묶어 1.0으로 고정하는 것이 핵심입니다.","how":"척추 2본 + 목 2본 + 앞지느러미 각 2본 + 뒷지느러미 각 1본 = {total}본. 등껍데기는 척추 본에 웨이트 1.0으로 고정해 통째로 움직입니다.","steps":["스크립트가 회전·스케일을 정리하고, 폴리곤이 10만을 넘으니 Decimate 0.4를 먼저 적용합니다.","몸통에 Spine1·Spine2, 목으로 2본을 중심선을 따라 뽑습니다.","앞지느러미 뿌리에서 2본씩, 뒷지느러미 뿌리에서 1본씩. 이름은 Flipper_FL·FR·BL·BR.","자동 웨이트 후 등껍데기 정점을 Spine1 그룹 1.0으로 고정합니다(껍데기가 휘면 안 됨).","포즈 테스트로 앞지느러미를 크게(30°), 뒤를 작게(15°) 저어 렌더 2장을 남깁니다.","FBX(스케일 0.01) → Studio에서 Swim 클립."]},"seal":{"note":"척추 2본 + 지느러미 4본이면 끝납니다. 몸통은 살짝만 굽고 앞지느러미를 크게 젓습니다.","how":"척추 2본 + 앞·뒤 지느러미 4본 = {total}본. 물개는 앞지느러미를 크게 젓고 몸통은 살짝만 굽힙니다.","steps":["스크립트가 회전·스케일을 정리하고, 몸통이 수평인지 확인합니다.","몸통을 따라 Spine1·Spine2 두 본만 뽑습니다.","앞지느러미 좌우 1본씩, 뒷지느러미 좌우 1본씩 뽑고 미러로 대칭을 맞춥니다.","자동 웨이트로 묶고, 포즈 테스트로 앞지느러미를 35° 위아래로 젓고 몸통을 5°만 굽혀 봅니다.","렌더 2장을 남기고 FBX(스케일 0.01)로 내보냅니다.","Studio에서 Swim 클립."]},"pteropod":{"note":"날개 2쌍이면 끝나는 단순한 형태입니다. 날개를 파츠로 떼면 본 없이도 됩니다.","how":"날개 좌우 2본씩 + 꼬리 1본 = 5본, 또는 날개를 파츠로 떼어 Motor6D로 나비처럼 젓기. 물개처럼 위아래로 젓는 동작이면 충분합니다.","steps":["스크립트가 회전·스케일을 정리합니다.","몸통에 Root를 두고 날개 뿌리에서 바깥으로 2본씩 좌우로 뽑습니다.","꼬리 1본을 아래로 붙입니다. 날개는 얇아서 자동 웨이트가 잘 먹습니다.","포즈 테스트로 날개를 위아래 30° 젓고 렌더 2장을 남깁니다.","FBX(스케일 0.01) → Studio에서 Fly 클립."]},"shell":{"note":"본이 필요 없는 모델입니다. 껍데기를 위·아래 파츠로 나눠 경첩 Motor6D 하나만 만들면 됩니다.","how":"본 대신 껍데기를 위·아래 파츠로 나누고 Motor6D 1개로 경첩을 만듭니다. 열고 닫는 동작만 있으면 되니 금방 끝납니다.","steps":["스크립트가 회전·스케일을 정리하고, 위·아래 껍데기가 이미 분리돼 있으면 그대로 씁니다.","한 덩어리면 정점을 경첩 높이에서 잘라 위 껍데기를 따로 떼어 냅니다. 경첩(힌지) 위치가 회전축입니다.","떼어낸 파츠의 원점을 경첩에 맞춥니다(3D 커서를 경첩에 두고 Origin to 3D Cursor와 같은 처리).","FBX로 각각 내보내고 Studio에서 Model로 묶습니다. Motor6D의 Part0=아래껍데기, Part1=위껍데기.","C0에 경첩 위치를 넣고, Animator 또는 Tween으로 0°↔-25°를 반복합니다."]},"jormungandr":{"note":"두 바퀴로 감긴 몸통이 이 사이트의 기준 예시입니다. 정점을 가장 가까운 중심선 구간에만 묶어야 반대쪽 바퀴가 따라 끌려오지 않습니다.","how":"감긴 몸통 Spine 8본 + 목 3본 + 턱 1본 + 팔 2×3본 + 등지느러미 4본 + 꼬리 2본 = {total}본. 35파츠 중 몸통 주 파츠가 대부분이라, 몸통을 따라 본을 심고 나머지는 본에 고정하거나 파츠로 분리합니다.","steps":["스크립트가 회전·스케일을 정리하고, 감긴 몸통이 도는 평면을 옆·위에서 확인합니다. 몸통 주 파츠(11,447 tris)를 기준으로 잡습니다.","등지느러미 4조각과 발톱처럼 떨어진 파츠는 분리 목록에 두고, 몸통만 합칩니다.","감긴 몸통의 중심선을 40점 이상 뽑아 Spine1~8을 놓습니다. 본은 감긴 곡선 안쪽에, head는 앞 본 tail에 붙입니다.","목 3본을 세우고 턱 관절에 Jaw 1본을 Neck3의 자식으로 붙입니다. 턱이 별도 파츠면 Jaw에 1.0으로 고정합니다.","팔 2개는 어깨에서 3본씩, 발톱 파츠는 Hand 본에 1.0으로 고정합니다.","자동 웨이트는 정점마다 가장 가까운 중심선 구간에만 배정합니다. 이걸 안 하면 옆 바퀴 정점까지 칠해져 몸이 엉킵니다.","포즈 테스트로 본을 10°씩 차례로 돌려 감긴 몸이 풀리는지 렌더 2장으로 확인합니다. 이게 이 모델의 핵심 동작입니다.","FBX(스케일 0.01, Add Leaf Bones 해제, Limit to Selected) → Studio에서 Coil(감긴 자세)·Strike(풀며 덮치기) 클립."]},"goblinshark":{"note":"아래턱이 별도 파츠(1,138 tris)라 턱만 떼어 Motor6D로 여닫는 쪽이 훨씬 가볍습니다. 본을 심어도 6본이면 끝납니다.","how":"아래턱·아가미가 별도 조각(1,138 tris)이라 턱만 떼어 Motor6D로 여닫으면 본이 필요 없습니다. 본을 심는다면 Tail 2 + Jaw 1 + 가슴지느러미 2 + 눈 2 = {total}본.","steps":["스크립트가 회전·스케일을 정리하고, 길쭉한 주둥이와 아래로 처진 턱의 위치를 확인합니다.","아래턱·아가미 파츠를 따로 떼어 냅니다. 이빨 20여 조각은 턱에 합쳐 턱 파츠 하나로 만듭니다.","턱 파츠의 원점을 턱 관절로 옮깁니다(3D 커서를 관절에 두고 Origin to 3D Cursor와 같은 처리).","본을 심는 경우: 몸통 가운데 Root → Tail1 → Tail2, 턱 관절에 Jaw 1본, 가슴지느러미 좌우 1본. 눈 2본은 깜빡임을 넣을 때만.","본 없이 가는 쪽이 더 쉽습니다: Studio에서 Motor6D(Part0=머리, Part1=턱)로 연결하고 Animator로 여닫습니다.","포즈 테스트로 턱을 25° 벌려 이빨이 겹치지 않는지 렌더로 확인합니다. 이 모델은 턱이 앞으로 튀어나오는 동작이 포인트입니다.","FBX(스케일 0.01) → Studio에서 Swim·Bite 클립."]},"code":{"note":"관절이 없는 실루엣이라 리깅이 필요 없습니다. 클로드 코드가 Luau 스크립트만 만들어 주면 끝납니다.","how":"리깅 없이 Luau로 통통 튀기·기울이기·회전시키기. 모델 전체를 CFrame으로 흔드는 것만으로 펫처럼 보입니다.","steps":["Claude Code가 FBX 또는 GLB를 Studio 3D Importer로 올리는 순서까지 안내하고, Model의 PrimaryPart를 몸통으로 지정합니다.","Model 안에 Script를 만들고 아래 Luau 예시를 붙여 넣습니다(카드 상세의 코드).","Anchored는 해제, CanCollide는 해제. 펫이 바닥을 뚫고 떨어지면 BodyPosition이나 Weld로 고정합니다.","math.sin의 속도(2 → 3)와 진폭(0.25 → 0.4)을 모델 크기에 맞춰 조정합니다. 작은 모델일수록 진폭을 줄입니다.","몸이 꺾이는 움직임이 필요해지면 그때 본 2개만 심는 쪽으로 넘어갑니다."]}};
 var CAT = { 1: ['리깅 필수', 'b1', 'ai-0'], 2: ['부분 리깅', 'b2', 'ai-1'], 3: ['코드만', 'b3', 'ai-2'] };
 
@@ -1142,6 +560,43 @@ var CAT = { 1: ['리깅 필수', 'b1', 'ai-0'], 2: ['부분 리깅', 'b2', 'ai-1
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function fill(s, m) {
     return s.replace(/\{(\w+)\}/g, function (_, k) { return esc(m[k] == null ? '' : m[k]); });
+  }
+  function plain(s, m) {
+    return String(s).replace(/\{(\w+)\}/g, function (_, k) { return m[k] == null ? '' : String(m[k]); });
+  }
+
+  // 이 모델을 AI에게 시키는 프롬프트 — 파일명과 본 설계가 자동으로 채워집니다
+  function buildPrompt(m, rig) {
+    var s = m.s || 'model';
+    if (m.rc === 'code') {
+      return 'models/' + m.f + ' 은(는) 리깅 없이 Luau로만 움직여 줘.\n\n'
+        + '- Model의 PrimaryPart를 몸통으로, Anchored·CanCollide 해제\n'
+        + '- Script 하나로 math.sin 부유 + 살짝 기울임 (진폭은 모델 크기에 맞춰)\n'
+        + '- 결과: out/' + s + '_motion.lua 와 붙이는 순서 3줄\n'
+        + '- 본을 심거나 Studio 업로드는 아직 하지 마';
+    }
+    if (m.rc === 'shell') {
+      return 'models/' + m.f + ' 를 열고, 본 대신 껍데기를 위·아래 파츠로 나눠 경첩 Motor6D로 움직이게 해 줘.\n\n'
+        + '- 위 껍데기를 분리하고 원점을 경첩 위치로 옮기기\n'
+        + '- Studio에서 Motor6D: Part0=아래 껍데기, Part1=위 껍데기, C0에 경첩 위치\n'
+        + '- Tween 또는 Animator로 0°↔-25° 열고 닫기\n'
+        + '- 결과: out/' + s + '_top.fbx · out/' + s + '_bottom.fbx, 스케일 0.01';
+    }
+    if (m.rc === 'goblinshark') {
+      return 'models/' + m.f + ' 를 열고 리깅해 줘. 턱만 떼어 Motor6D로 돌리는 쪽이 가볍습니다.\n\n'
+        + '- 아래턱·아가미 파츠만 분리(이빨은 턱에 합치기), 원점을 턱 관절로\n'
+        + '- 본을 심는다면 Tail 2 · Jaw 1 · 가슴지느러미 2 = 6본\n'
+        + '- Studio Motor6D: Part0=머리, Part1=턱, 0°↔25° 열고 닫기\n'
+        + '- 결과: out/' + s + '.fbx, 포즈 렌더 2장(턱 벌린 모습), out/' + s + '_report.json\n'
+        + '- 애니메이션과 Studio 업로드는 아직 하지 마';
+    }
+    return 'models/' + m.f + ' 를 열고, 아래 설계대로 본을 심어서 out/' + s + '.fbx 로 내보내 줘.\n\n'
+      + '본 설계: ' + plain(rig.how, m) + (m.b ? '\n본 구조: ' + m.b : '') + '\n\n'
+      + '- 몸통 중심선을 따라 본을 놓고, 각 본 head는 앞 본 tail에 붙이기\n'
+      + '- 턱·집게·지느러미처럼 따로 움직일 파츠만 분리, 나머지는 합치기\n'
+      + '- 자동 웨이트 후 관절을 15도씩 구부려 포즈 렌더 2장(정면·측면)\n'
+      + '- 결과: out/' + s + '.fbx, out/' + s + '_pose_front.png, out/' + s + '_pose_side.png, out/' + s + '_report.json\n'
+      + '- 스케일 0.01 · Add Leaf Bones 해제, 애니메이션과 Studio 업로드는 아직 하지 마';
   }
 
   // ── cards ──
@@ -1219,12 +674,16 @@ var CAT = { 1: ['리깅 필수', 'b1', 'ai-0'], 2: ['부분 리깅', 'b2', 'ai-1
 
     var body = el('m-body');
     body.innerHTML =
+      '<div class="field"><h4>이 모델 AI한테 시키는 프롬프트</h4>' +
+        '<div class="prompt"><div class="ph"><b>그대로 복사해서 붙여 넣기</b>' +
+        '<button class="copy" type="button">복사</button></div><pre><code id="m-pr"></code></pre></div></div>' +
       '<div class="field"><h4>본 설계 (스펙)</h4><p class="bones">' + fill(rig.how, m) + '</p></div>' +
       '<div class="field"><h4>스크립트가 하는 일</h4><ol class="steps">' +
         rig.steps.map(function (s) { return '<li>' + s.replace(/\{(\w+)\}/g, function (_, k) { return '<b>' + esc(m[k] == null ? '' : m[k]) + '</b>'; }) + '</li>'; }).join('') +
       '</ol></div>' +
       (m.b ? '<div class="field"><h4>본 구조</h4><p class="bones">' + esc(m.b) + '</p></div>' : '') +
       (m.code ? '<div class="field"><h4>Luau 예시</h4><div class="code"><button class="copy" type="button">복사</button><code>' + esc(m.code) + '</code></div></div>' : '');
+    el('m-pr').textContent = buildPrompt(m, rig);
 
     var meta = el('m-meta');
     meta.innerHTML = '<span>' + m.t.replace(/\B(?=(\d{3})+(?!\d))/g, ',') + ' tris</span><span>파츠 ' + m.p + '</span><span>' + m.d + '</span>' +
@@ -1273,7 +732,7 @@ var CAT = { 1: ['리깅 필수', 'b1', 'ai-0'], 2: ['부분 리깅', 'b2', 'ai-1
   document.addEventListener('click', function (e) {
     var cp = e.target.closest('.copy');
     if (!cp) return;
-    var holder = cp.closest('.code') || cp.closest('.prompt') || cp.closest('.tpl');
+    var holder = cp.closest('.code') || cp.closest('.prompt') || cp.closest('.ask') || cp.closest('.tpl');
     if (!holder) return;
     var code = holder.querySelector('code').textContent;
     navigator.clipboard.writeText(code).then(function () {
@@ -1308,6 +767,13 @@ var CAT = { 1: ['리깅 필수', 'b1', 'ai-0'], 2: ['부분 리깅', 'b2', 'ai-1
     }
   });
   openGuideTarget(location.hash);
+  // 상단 스트립에서 접힌 항목을 바로 펼치기
+  document.querySelectorAll('.strip a').forEach(function (a) {
+    a.addEventListener('click', function () {
+      var t = document.querySelector(a.getAttribute('href'));
+      if (t && t.tagName === 'DETAILS') t.open = true;
+    });
+  });
 })();
 </script>
 </body>

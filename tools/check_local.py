@@ -27,85 +27,103 @@ with sync_playwright() as p:
     page.on('pageerror', lambda e: errors.append('pageerror: ' + str(e)))
     page.on('requestfailed', lambda r: failed.append(r.url + ' ' + str(r.failure)))
     page.goto('http://127.0.0.1:8899/index.html', wait_until='networkidle')
-    page.wait_for_timeout(600)
+    page.wait_for_timeout(500)
 
     out['cards'] = page.eval_on_selector_all('.card', 'e => e.length')
-    out['hero_h'] = page.eval_on_selector('.hero', 'e => Math.round(e.getBoundingClientRect().height)')
-    out['grid_cols'] = page.eval_on_selector('.grid', 'e => getComputedStyle(e).gridTemplateColumns')
-    out['narrow_flow_visible'] = page.eval_on_selector('.flow .narrow', 'e => getComputedStyle(e).display')
-    out['wide_flow_visible'] = page.eval_on_selector('.flow .wide', 'e => getComputedStyle(e).display')
-    out['anchors'] = page.evaluate("""() => ['p-prep','p-words','p-flow','p-ask','p-check','p-where','p-table','p-spec','p-token','p-model']
-        .map(id => [id, !!document.getElementById(id)]).filter(x => !x[1])""")
-    out['sections'] = page.eval_on_selector_all('.guide .sec > h3', 'e => e.map(x => x.textContent)')
-    out['prompts'] = page.eval_on_selector_all('.guide .tpl', 'e => e.length')
-    out['bad_examples'] = page.eval_on_selector_all('.guide .bad', 'e => e.length')
-    out['cc_blocks'] = page.eval_on_selector_all('.guide .cc', 'e => e.length')
+    out['body_m'] = page.evaluate('document.body.scrollHeight')
+    out['guide_m'] = page.evaluate("Math.round(document.getElementById('guide').getBoundingClientRect().height)")
+    out['guide_top_m'] = page.evaluate("Math.round(document.getElementById('guide').getBoundingClientRect().top+scrollY)")
+    out['flow_seen_m'] = page.evaluate("""() => {
+        const r = document.getElementById('p-flow').getBoundingClientRect();
+        return {h: Math.round(r.height), screens: +(r.height / window.innerHeight).toFixed(2)};
+    }""")
+    out['steps'] = page.eval_on_selector_all('.fstep h3', 'e => e.map(x => x.textContent)')
+    out['asks'] = page.eval_on_selector_all('.ask', 'e => e.length')
+    out['ask_copy'] = page.eval_on_selector_all('.ask .copy', 'e => e.length')
+    out['more'] = page.eval_on_selector_all('details.more-i', 'e => e.length')
+    out['more_open_default'] = page.eval_on_selector_all('details.more-i[open]', 'e => e.length')
+    out['dead_anchors'] = page.evaluate(
+        """() => ['p-prep','p-words','p-ask','p-check','p-where','p-table','p-model']
+            .filter(id => document.getElementById(id)).length""")
+    out['strip'] = page.eval_on_selector_all('.strip a', 'e => e.map(x => x.textContent.trim())')
+    out['body_overflow'] = page.evaluate("document.documentElement.scrollWidth + '/' + window.innerWidth")
 
-    page.screenshot(path=OUT + '/m-top.png')
-
-    # lazy 이미지 전부 트리거
+    # lazy images
     h = page.evaluate('document.body.scrollHeight')
     y = 0
     while y < h:
-        y += 400
+        y += 500
         page.evaluate('window.scrollTo(0, %d)' % y)
-        page.wait_for_timeout(110)
+        page.wait_for_timeout(90)
         h = page.evaluate('document.body.scrollHeight')
-    page.wait_for_timeout(2200)
-    imgs = page.eval_on_selector_all('.card img', 'els => els.map(e => ({s: (e.currentSrc||"").split("/").pop(), ok: e.complete && e.naturalWidth > 0}))')
+    page.wait_for_timeout(2000)
+    imgs = page.eval_on_selector_all('.card img', 'els => els.map(e => ({s:(e.currentSrc||"").split("/").pop(), ok: e.complete && e.naturalWidth>0}))')
     out['img_total'] = len(imgs)
     out['img_ok'] = sum(1 for i in imgs if i['ok'])
     out['img_bad'] = [i['s'] for i in imgs if not i['ok']]
 
-    # filters / search
-    page.evaluate('window.scrollTo(0,0)')
-    page.click('.tab[data-f="2"]')
-    page.wait_for_timeout(400)
-    out['filter2'] = [page.eval_on_selector('#count', 'e => e.textContent'), page.eval_on_selector_all('.card:not([hidden])', 'e => e.length')]
-    page.click('.tab[data-f="all"]')
+    # flow copy button
+    page.evaluate("window.scrollTo(0,0)")
+    page.evaluate("document.getElementById('p-flow').scrollIntoView({block:'start'})")
     page.wait_for_timeout(300)
-    page.click('#stoggle')
-    page.fill('#q', '상어')
-    page.wait_for_timeout(300)
-    out['search_shark'] = page.eval_on_selector_all('.card:not([hidden]) h3', 'e => e.map(x => x.textContent)')
-    page.fill('#q', '')
-    page.click('#stoggle')
-    page.wait_for_timeout(200)
+    cps = page.query_selector_all('.ask .copy')
+    cps[0].click()
+    page.wait_for_timeout(250)
+    out['flow_copy_label'] = cps[0].inner_text()
+    out['flow_clip_head'] = page.evaluate('navigator.clipboard.readText()').split('\n')[0][:70] if False else 'skip'
+    page.screenshot(path=OUT + '/n-flow-m.png')
+    page.screenshot(path=OUT + '/n-flow-m2.png', full_page=False)
 
-    # modal — 요르문간드 (new note/steps copy)
+    # 더보기 열기
+    page.evaluate("document.getElementById('p-spec').open = true")
+    page.wait_for_timeout(300)
+    page.evaluate("document.getElementById('p-symptom').open = true")
+    page.wait_for_timeout(200)
+    page.screenshot(path=OUT + '/n-more-m.png')
+
+    # 모달 — 요르문간드 프롬프트
+    page.evaluate('window.scrollTo(0,0)')
     page.click('#stoggle')
     page.wait_for_timeout(200)
     page.fill('#q', '요르문간드')
-    page.wait_for_timeout(300)
+    page.wait_for_timeout(350)
     page.click('.card:not([hidden])')
     page.wait_for_timeout(600)
     out['modal_title'] = page.eval_on_selector('#m-title', 'e => e.textContent')
-    out['modal_ai'] = page.eval_on_selector('#m-ai', 'e => e.textContent.slice(0, 60)')
     out['modal_fields'] = page.eval_on_selector_all('#m-body h4', 'e => e.map(x => x.textContent)')
-    out['modal_steps'] = page.eval_on_selector_all('#m-body .steps li', 'e => e.length')
-    out['dialog_overflow'] = page.evaluate("document.querySelector('.dialog').scrollWidth + '/' + document.querySelector('.dialog').clientWidth")
-    page.screenshot(path=OUT + '/m-modal.png')
-    page.keyboard.press('Escape')
+    pr = page.eval_on_selector('#m-pr', 'e => e.textContent')
+    out['prompt_len'] = len(pr)
+    out['prompt_head'] = pr.split('\n')[:4]
+    out['prompt_has_file'] = 'Crimson_Jormungandr' in pr
+    out['prompt_has_23'] = '23본' in pr
+    page.click('#m-body .prompt .copy')
     page.wait_for_timeout(300)
-    page.fill('#q', '')
-    page.click('#stoggle')
+    out['modal_copy_label'] = page.eval_on_selector('#m-body .prompt .copy', 'e => e.textContent')
+    out['clip_matches'] = page.evaluate("""() => navigator.clipboard.readText().then(t => t === document.getElementById('m-pr').textContent)""")
+    out['dialog_overflow'] = page.evaluate("document.querySelector('.dialog').scrollWidth + '/' + document.querySelector('.dialog').clientWidth")
+    page.screenshot(path=OUT + '/n-modal-m.png')
+    page.keyboard.press('Escape')
+    page.wait_for_timeout(250)
+
+    # 코드 모델 모달
+    page.fill('#q', '복어')
+    page.wait_for_timeout(350)
+    page.click('.card:not([hidden])')
+    page.wait_for_timeout(500)
+    out['code_modal'] = page.eval_on_selector('#m-title', 'e => e.textContent')
+    out['code_prompt_head'] = page.eval_on_selector('#m-pr', 'e => e.textContent').split('\n')[0]
+    page.keyboard.press('Escape')
     page.wait_for_timeout(200)
 
-    # guide screenshots
-    for sid, name in [('p-prep', 'm-guide-prep'), ('p-flow', 'm-guide-flow'), ('p-ask', 'm-guide-ask'),
-                      ('p-check', 'm-guide-check'), ('p-where', 'm-guide-where'), ('p-table', 'm-guide-table'),
-                      ('p-spec', 'm-guide-spec'), ('p-token', 'm-guide-token'), ('p-model', 'm-guide-model')]:
-        page.evaluate("document.getElementById('%s').scrollIntoView({block:'start'})" % sid)
-        page.wait_for_timeout(400)
-        page.screenshot(path=OUT + '/' + name + '.png')
+    # 조개 모달 (Motor6D)
+    page.fill('#q', '조개')
+    page.wait_for_timeout(350)
+    page.click('.card:not([hidden])')
+    page.wait_for_timeout(500)
+    out['shell_prompt_head'] = page.eval_on_selector('#m-pr', 'e => e.textContent').split('\n')[0]
+    page.keyboard.press('Escape')
+    page.wait_for_timeout(200)
 
-    # copy button works
-    page.evaluate("document.querySelector('.tpl .copy').scrollIntoView({block:'center'})")
-    page.click('.tpl .copy')
-    page.wait_for_timeout(300)
-    out['copy_label'] = page.eval_on_selector('.tpl .copy', 'e => e.textContent')
-
-    out['body_overflow'] = page.evaluate("document.documentElement.scrollWidth + '/' + window.innerWidth")
     out['console_errors'] = errors
     out['failed_requests'] = failed
 
@@ -114,21 +132,22 @@ with sync_playwright() as p:
     p2 = ctx2.new_page()
     e2 = []
     p2.on('console', lambda m: e2.append(m.type + ': ' + m.text) if m.type == 'error' else None)
+    p2.on('pageerror', lambda e: e2.append('pageerror: ' + str(e)))
     p2.goto('http://127.0.0.1:8899/index.html', wait_until='networkidle')
-    out['desk_cols'] = p2.eval_on_selector('.grid', 'e => getComputedStyle(e).gridTemplateColumns')
-    out['desk_wide_flow'] = p2.eval_on_selector('.flow .wide', 'e => getComputedStyle(e).display')
-    out['desk_narrow_flow'] = p2.eval_on_selector('.flow .narrow', 'e => getComputedStyle(e).display')
-    p2.screenshot(path=OUT + '/d-top.png')
-    p2.evaluate("document.getElementById('p-flow').scrollIntoView({block:'start'})")
     p2.wait_for_timeout(500)
-    p2.screenshot(path=OUT + '/d-flow.png')
-    p2.evaluate("document.getElementById('p-table').scrollIntoView({block:'start'})")
-    p2.wait_for_timeout(500)
-    p2.screenshot(path=OUT + '/d-table.png')
-    p2.evaluate("document.getElementById('p-ask').scrollIntoView({block:'start'})")
-    p2.wait_for_timeout(500)
-    p2.screenshot(path=OUT + '/d-ask.png')
+    out['body_d'] = p2.evaluate('document.body.scrollHeight')
+    out['guide_d'] = p2.evaluate("Math.round(document.getElementById('guide').getBoundingClientRect().height)")
+    out['flow_d'] = p2.evaluate("Math.round(document.getElementById('p-flow').getBoundingClientRect().height)")
     out['desk_overflow'] = p2.evaluate("document.documentElement.scrollWidth + '/' + window.innerWidth")
+    p2.evaluate("document.getElementById('guide').scrollIntoView({block:'start'})")
+    p2.wait_for_timeout(400)
+    p2.screenshot(path=OUT + '/n-flow-d.png')
+    p2.evaluate("document.getElementById('p-flow').scrollIntoView({block:'start'})")
+    p2.wait_for_timeout(300)
+    p2.screenshot(path=OUT + '/n-flow-d2.png')
+    p2.evaluate('window.scrollTo(0,0)')
+    p2.wait_for_timeout(300)
+    p2.screenshot(path=OUT + '/n-top-d.png')
     out['desk_errors'] = e2
 
     # 320px
@@ -136,11 +155,10 @@ with sync_playwright() as p:
     p3 = ctx3.new_page()
     p3.goto('http://127.0.0.1:8899/index.html', wait_until='networkidle')
     out['w320_overflow'] = p3.evaluate("document.documentElement.scrollWidth + '/' + window.innerWidth")
-    out['w320_cols'] = p3.eval_on_selector('.grid', 'e => getComputedStyle(e).gridTemplateColumns')
-    p3.evaluate("document.getElementById('p-ask').scrollIntoView({block:'start'})")
-    p3.wait_for_timeout(400)
-    p3.screenshot(path=OUT + '/m320-ask.png')
+    p3.evaluate("document.getElementById('p-flow').scrollIntoView({block:'start'})")
+    p3.wait_for_timeout(300)
+    p3.screenshot(path=OUT + '/n-flow-320.png')
     b.close()
 srv.shutdown()
-json.dump(out, open(OUT + '/check.json', 'w'), ensure_ascii=False, indent=1)
+json.dump(out, open(OUT + '/check_new.json', 'w'), ensure_ascii=False, indent=1)
 print(json.dumps(out, ensure_ascii=False, indent=1))

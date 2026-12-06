@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>수중 펫 64종 · AI 리깅 파이프라인 (코덱스 기준)</title>
-<meta name="description" content="Meshy GLB 64종을 코덱스(Codex)에 넘겨 Blender 파이썬 스크립트로 한 번에 리깅하고, 포즈 렌더를 보고 어색한 관절만 고치는 파이프라인 문서. 단계별 세션 설계표·복사용 프롬프트·토큰 절약 규칙 포함.">
+<meta name="description" content="Meshy GLB 64종을 AI에게 넘겨 본을 심고, 포즈 사진을 보고 어색한 관절만 고치는 5단계. 깔기 → 넣기 → 프롬프트 → 검수 → Studio 확인, 복사용 프롬프트 포함.">
 <meta name="theme-color" content="#081627">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐟</text></svg>">
@@ -113,149 +113,86 @@ h1 span { color: var(--mint); }
 .chips span.hi { color: #a35c0c; background: #fff8ec; border-color: #ffe7c4; }
 .empty { grid-column: 1 / -1; text-align: center; padding: 70px 0; color: var(--muted); font-size: 14px; }
 
-/* ── guide ──────────────────────────────── */
-.guide { background: #fff; border-top: 1px solid var(--line); padding: 44px 0 56px; scroll-margin-top: 56px; }
-.guide h2 { margin: 0 0 8px; font-size: clamp(19px, 3vw, 25px); letter-spacing: -.02em; }
-.guide .sub { margin: 0 0 26px; color: var(--muted); font-size: 13.5px; line-height: 1.75; }
-.guide h3 { margin: 0 0 4px; font-size: 16px; letter-spacing: -.01em; }
-.tbl-wrap { overflow-x: auto; margin: 0 0 12px; -webkit-overflow-scrolling: touch; }
-table { width: 100%; border-collapse: collapse; font-size: 12.5px; min-width: 560px; }
-table.stack { min-width: 760px; }
-table.ses { min-width: 880px; }
-th, td { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
-th { font-size: 11px; letter-spacing: .06em; color: var(--muted); font-weight: 700; background: #f8fafd; white-space: nowrap; }
-td b { font-weight: 700; }
-td .m { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px;
-  background: #f1f6fc; border: 1px solid #e2eaf4; border-radius: 4px; padding: 1px 4px; white-space: nowrap; }
-td .lvl { font-weight: 700; color: #0b6b61; }
-.src { margin: 0 0 26px; font-size: 11.5px; color: #8294a9; line-height: 1.7; }
-details.acc { scroll-margin-top: 64px; border: 1px solid var(--line); border-radius: 14px; background: #fbfdff; margin-bottom: 12px; overflow: hidden; }
-details.acc > summary { list-style: none; cursor: pointer; padding: 15px 16px; display: flex; align-items: flex-start; gap: 11px; }
-details.acc > summary::-webkit-details-marker { display: none; }
-details.acc > summary::after { content: "＋"; margin-left: auto; color: #8fa3b8; font-size: 15px; line-height: 1.2; flex: 0 0 auto; }
-details.acc[open] > summary::after { content: "－"; }
-details.acc > summary .no { flex: 0 0 auto; width: 22px; height: 22px; border-radius: 7px; background: var(--ink);
-  color: #fff; font-size: 11px; font-weight: 800; display: grid; place-items: center; margin-top: 1px; }
-details.acc > summary .t { flex: 1; }
-details.acc > summary .t small { display: block; margin-top: 2px; font-size: 12px; color: var(--muted); font-weight: 500; }
-.acc-body { padding: 0 16px 18px; font-size: 13.5px; line-height: 1.78; color: #33475e; }
-.acc-body > *:first-child { margin-top: 0; }
-.acc-body h4 { margin: 22px 0 8px; font-size: 13px; letter-spacing: .04em; color: var(--ink); font-weight: 800; }
-.acc-body h4:first-child { margin-top: 0; }
-.acc-body p { margin: 0 0 10px; }
-.acc-body ul, .acc-body ol { margin: 0 0 12px; padding-left: 20px; }
-.acc-body li { margin-bottom: 6px; }
-.acc-body li::marker { color: #0e8f83; font-weight: 700; }
-.acc-body b { color: var(--ink); font-weight: 700; }
-.acc-body code, .inline-code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px;
-  background: #eef3f9; border: 1px solid #e2eaf4; border-radius: 5px; padding: 1px 5px; white-space: nowrap; }
-.kbd { display: inline-block; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px;
-  background: #fff; border: 1px solid #d5e0ec; border-bottom-width: 2px; border-radius: 5px; padding: 0 5px; color: var(--ink); }
-.note-box { background: #f3fbfa; border-left: 3px solid #8fe0d6; border-radius: 0 10px 10px 0; padding: 11px 13px; margin: 0 0 12px; font-size: 13px; }
-.warn-box { background: #fff8ec; border-left: 3px solid #f0b657; border-radius: 0 10px 10px 0; padding: 11px 13px; margin: 0 0 12px; font-size: 13px; }
-.code { position: relative; margin: 0 0 12px; background: #0b1a2c; color: #cfe1f4; border-radius: 10px; padding: 34px 14px 13px;
-  overflow-x: auto; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11.5px; line-height: 1.7; }
-.code code { white-space: pre; background: none; border: 0; padding: 0; color: inherit; font-size: inherit; }
-.copy { position: absolute; top: 7px; right: 7px; border: 1px solid rgba(255,255,255,.2); background: rgba(255,255,255,.1);
-  color: #dfeaf7; border-radius: 6px; padding: 4px 8px; font: inherit; font-size: 10.5px; cursor: pointer; }
-.plans { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 0 0 18px; }
-.plan { border: 1px solid var(--line); border-radius: 12px; padding: 14px; background: #fff; }
-.plan .n { font-size: 11px; font-weight: 800; letter-spacing: .1em; }
-.plan h5 { margin: 6px 0 6px; font-size: 13.5px; }
-.plan p { margin: 0; font-size: 12px; line-height: 1.6; color: var(--muted); }
-.p1 { border-top: 3px solid var(--rose); } .p1 .n { color: var(--rose); }
-.p2 { border-top: 3px solid var(--amber); } .p2 .n { color: var(--amber); }
-.p3 { border-top: 3px solid var(--teal); } .p3 .n { color: var(--teal); }
+/* ── guide (compact) ────────────────────── */
+.guide { background: #fff; border-top: 1px solid var(--line); padding: 34px 0 46px; scroll-margin-top: 66px; }
+.ghead { margin: 0 0 14px; }
+.guide h2 { margin: 0; font-size: clamp(19px, 3vw, 24px); letter-spacing: -.02em; }
+.ghead .sub { margin: 6px 0 0; color: var(--muted); font-size: 13px; line-height: 1.7; }
+.hint { display: inline-block; margin-top: 8px; font-size: 11.5px; font-weight: 700; color: #0e8f83;
+  background: #f0fcfa; border: 1px solid #cdeee9; border-radius: 999px; padding: 4px 10px; }
 
-/* ── pipeline extras ───────────────────── */
-.flow { margin: 4px 0 10px; padding: 6px 0 0; }
-.flow svg { display: block; width: 100%; height: auto; }
-.flow .narrow { display: none; }
-.flow-cap { margin: 6px 0 26px; font-size: 12px; color: var(--muted); line-height: 1.7; }
-.flow-cap b { color: var(--ink-2); }
-.gloss { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 10px; margin: 0 0 26px; }
-.gloss div { border: 1px solid var(--line); border-radius: 12px; background: #fbfdff; padding: 12px 13px; }
-.gloss b { display: block; font-size: 12.5px; margin-bottom: 3px; color: var(--ink); }
-.gloss span { font-size: 12px; line-height: 1.65; color: #4a5f76; }
-
-.prompt { position: relative; margin: 0 0 6px; background: #0b1a2c; color: #cfe1f4; border-radius: 12px; overflow: hidden; }
-.prompt .ph { display: flex; align-items: center; gap: 8px; padding: 9px 12px; background: rgba(255,255,255,.05);
-  border-bottom: 1px solid rgba(255,255,255,.08); font-size: 11.5px; color: #a9c4de; }
-.prompt .ph b { color: #eaf2fb; font-size: 12px; font-weight: 700; }
-.prompt .ph .tag { font-size: 10px; font-weight: 700; color: #0a2b26; background: #7fe3d5;
-  border-radius: 999px; padding: 2px 7px; }
-.prompt pre { margin: 0; padding: 13px 14px 15px; overflow-x: auto; }
-.prompt code { white-space: pre; font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 11.5px; line-height: 1.75; color: inherit; }
-.prompt .copy { position: static; margin-left: auto; flex: 0 0 auto; }
-.cc { margin: 0 0 22px; padding: 9px 12px 9px 13px; border-left: 3px solid #cfd9e6; background: #f7f9fc;
-  border-radius: 0 8px 8px 0; font-size: 11.5px; line-height: 1.7; color: #5c7089; }
-.cc b { color: #3f556d; font-weight: 700; }
-.cc code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 10.5px;
-  background: #eef2f8; border: 1px solid #e1e8f1; border-radius: 4px; padding: 0 4px; }
-.say { margin: 0 0 22px; padding: 0; list-style: none; }
-.say li { position: relative; padding: 8px 12px 8px 30px; margin-bottom: 6px; background: #fffdf7;
-  border: 1px solid #f3e6c9; border-radius: 9px; font-size: 12.5px; color: #5a4a2c; }
-.say li::before { content: "“"; position: absolute; left: 11px; top: 5px; font-size: 20px; color: #d9a93f; font-weight: 800; }
-.rules { counter-reset: r; margin: 0 0 24px; padding: 0; list-style: none; }
-.rules li { counter-increment: r; position: relative; padding: 10px 12px 10px 40px; margin-bottom: 8px;
-  background: #fbfdff; border: 1px solid var(--line); border-radius: 10px; font-size: 13px; line-height: 1.7; color: #33475e; }
-.rules li::before { content: counter(r); position: absolute; left: 11px; top: 10px; width: 19px; height: 19px;
-  border-radius: 50%; background: var(--ink); color: #fff; font-size: 10.5px; font-weight: 800;
-  display: grid; place-items: center; }
-.rules li b { color: var(--ink); }
-.rules li em { font-style: normal; color: #0b6b61; font-weight: 600; }
-.human { border: 1px solid #f3e6c9; background: #fffdf7; border-radius: 12px; padding: 14px 15px; margin: 0 0 34px; }
-.human h4 { margin: 0 0 6px; font-size: 12.5px; color: #94600a; }
-.human ul { margin: 0; padding-left: 18px; font-size: 13px; line-height: 1.75; color: #5a4a2c; }
-.human li { margin-bottom: 4px; }
-.sec { margin-top: 40px; }
-.sec, .flow, details.acc { scroll-margin-top: 72px; }
-.sec > h3 { margin: 0 0 4px; font-size: 17px; }
-.sec > .sd { margin: 0 0 14px; font-size: 12.5px; color: var(--muted); line-height: 1.7; }
-
-.prep, .four { display: grid; grid-template-columns: repeat(auto-fit, minmax(215px, 1fr)); gap: 10px; margin: 0 0 14px; }
-.prep div, .four div { border: 1px solid var(--line); background: #fbfdff; border-radius: 12px; padding: 12px 13px; }
-.prep b, .four b { display: block; font-size: 12.5px; margin-bottom: 3px; color: var(--ink); }
-.prep span, .four span { font-size: 12px; line-height: 1.65; color: #4a5f76; }
-.four div { border-left: 3px solid #8fe0d6; }
-.pair { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 10px; margin: 0 0 8px; align-items: start; }
-.tpl { background: #0b1a2c; color: #cfe1f4; border-radius: 12px; overflow: hidden; }
-.tpl .th, .bad .bh { padding: 8px 12px; font-size: 11.5px; font-weight: 700; }
-.tpl .th { background: rgba(127,227,213,.16); color: #a9e9e0; display: flex; align-items: center; gap: 8px; }
-.tpl .th .copy { position: static; margin-left: auto; }
-.tpl pre { margin: 0; padding: 12px 13px 14px; overflow-x: auto; }
-.tpl code { white-space: pre; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11.5px; line-height: 1.75; }
-.bad { background: #fff7f8; border: 1px solid #f6d6dc; border-radius: 12px; }
-.bad .bh { background: #fdeef1; color: #a63d52; }
-.bad p { margin: 0; padding: 10px 12px; font-size: 12.5px; line-height: 1.65; color: #7a4a55; }
-.bad p q { font-weight: 700; color: #8d2438; }
-details.mini { margin: 0 0 8px; border: 1px solid var(--line); border-radius: 10px; background: #fbfdff; }
-details.mini > summary { list-style: none; cursor: pointer; padding: 9px 12px; font-size: 12px; font-weight: 700; color: #0e7a70; }
-details.mini > summary::-webkit-details-marker { display: none; }
-details.mini > summary::before { content: "▸ "; }
-details.mini[open] > summary::before { content: "▾ "; }
-details.mini pre { margin: 0; padding: 0 12px 12px; overflow-x: auto; }
-details.mini code { white-space: pre; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11.5px; line-height: 1.7; color: #38495d; }
-.chk { margin: 0 0 14px; padding: 0; list-style: none; }
-.chk li { position: relative; padding: 10px 12px 10px 36px; margin-bottom: 7px; background: #fbfdff;
-  border: 1px solid var(--line); border-radius: 10px; font-size: 13px; line-height: 1.7; color: #33475e; }
-.chk li::before { content: "☐"; position: absolute; left: 12px; top: 8px; font-size: 15px; color: #0e8f83; }
-.chk li b { color: var(--ink); }
-.chk code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11.5px;
+.flowmap { list-style: none; margin: 0; padding: 0; position: relative; }
+.flowmap::before { content: ""; position: absolute; left: 17px; top: 20px; bottom: 22px; width: 2px;
+  background: linear-gradient(180deg, #8fe0d6, #cfe0ee 65%, #e6eef7); }
+.fstep { position: relative; display: grid; grid-template-columns: 36px minmax(0, 1fr); gap: 12px; padding-bottom: 12px; }
+.fstep:last-child { padding-bottom: 0; }
+.fnum { position: relative; z-index: 1; width: 36px; height: 36px; border-radius: 11px; background: var(--ink);
+  color: #fff; font-size: 13px; font-weight: 800; display: grid; place-items: center; box-shadow: 0 0 0 4px #fff; }
+.fstep:not(:last-child) .fnum::after { content: ""; position: absolute; left: 50%; bottom: -13px; width: 0; height: 0;
+  transform: translateX(-50%); border-left: 5px solid transparent; border-right: 5px solid transparent; border-top: 6px solid #7fd8cc; }
+.fstep.act .fnum { background: #0b6b61; }
+.fbody { background: #fbfdff; border: 1px solid var(--line); border-radius: 14px; padding: 11px 14px 13px; min-width: 0; }
+.fstep.act .fbody { background: #f7fdfc; border-color: #c8ece4; }
+.fbody h3 { margin: 0 0 3px; font-size: 15px; letter-spacing: -.01em; }
+.fline { margin: 0; font-size: 13px; line-height: 1.65; color: #33475e; }
+.fline b { color: var(--ink); }
+.fsub { margin: 5px 0 0; font-size: 12px; line-height: 1.6; color: var(--muted); }
+.fline code, .fsub code, .more-b code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11.5px;
   background: #eef3f9; border: 1px solid #e2eaf4; border-radius: 4px; padding: 1px 5px; }
-@media (max-width: 760px) {
-  .pair { grid-template-columns: 1fr; }
-  .tbl-wrap table.stack { display: block; min-width: 0; width: 100%; }
-  .tbl-wrap table.stack thead { display: none; }
-  .tbl-wrap table.stack tbody { display: block; }
-  .tbl-wrap table.stack tr { display: block; border: 1px solid var(--line); border-radius: 10px;
-    padding: 9px 11px; margin-bottom: 9px; background: #fff; }
-  .tbl-wrap table.stack td { display: block; border: 0; padding: 2px 0; font-size: 12.5px; line-height: 1.6; }
-  .tbl-wrap table.stack td + td { margin-top: 6px; }
-  .tbl-wrap table.stack td::before { content: attr(data-l); display: block; font-size: 10px; letter-spacing: .07em;
-    color: #93a5ba; font-weight: 700; margin-bottom: 1px; }
-  .tbl-wrap table.stack td:not([data-l=""])::before { }
+
+.ask { margin: 9px 0 0; border: 1px solid #dbe6f2; border-radius: 11px; overflow: hidden; background: #fff; }
+.ask-h { display: flex; align-items: center; gap: 8px; padding: 7px 8px 7px 11px; background: #f1f7fd;
+  border-bottom: 1px solid #e6eef7; }
+.ask-h b { font-size: 11.5px; font-weight: 800; color: var(--ink); }
+.mdl { display: flex; flex-wrap: wrap; gap: 5px; margin: 0; padding: 6px 11px; background: #f8fbfe;
+  border-bottom: 1px solid #eaf1f8; }
+.mdl span { font-size: 10px; font-weight: 700; color: #4c637b; background: #fff; border: 1px solid #e1e9f2;
+  border-radius: 999px; padding: 2px 7px; }
+.ask pre { margin: 0; padding: 9px 11px 11px; overflow-x: auto; background: #0b1a2c; }
+.ask code, .prompt code { white-space: pre-wrap; word-break: break-word;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; line-height: 1.72; color: #cfe1f4; }
+
+.copy { border: 1px solid #d5e0ec; background: #fff; color: #3f556d; border-radius: 6px; padding: 4px 9px;
+  font: inherit; font-size: 10.5px; font-weight: 700; cursor: pointer; margin-left: auto; flex: 0 0 auto; }
+.copy:hover { background: #eef6ff; }
+.code { position: relative; margin: 0; background: #0b1a2c; color: #cfe1f4; border-radius: 10px;
+  padding: 34px 12px 12px; overflow-x: auto; }
+.code code { white-space: pre; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px;
+  line-height: 1.7; background: none; border: 0; padding: 0; color: inherit; }
+.code .copy, .prompt .copy { position: absolute; top: 6px; right: 6px; margin: 0;
+  background: rgba(255,255,255,.1); border-color: rgba(255,255,255,.2); color: #dfeaf7; }
+.prompt { position: relative; margin: 0; background: #0b1a2c; color: #cfe1f4; border-radius: 11px; overflow: hidden; }
+.prompt .ph { display: flex; align-items: center; gap: 8px; padding: 8px 10px; background: rgba(255,255,255,.06);
+  border-bottom: 1px solid rgba(255,255,255,.09); font-size: 11px; color: #a9c4de; }
+.prompt .ph b { color: #eaf2fb; font-size: 11.5px; }
+.prompt .ph .copy { position: static; margin-left: auto; }
+.prompt pre { margin: 0; padding: 10px 12px 12px; overflow-x: auto; }
+
+.more { margin-top: 20px; border-top: 1px dashed var(--line); padding-top: 14px; }
+details.more-i { border: 1px solid var(--line); border-radius: 11px; background: #fbfdff; margin-bottom: 8px; scroll-margin-top: 64px; }
+details.more-i > summary { list-style: none; cursor: pointer; padding: 11px 13px; display: flex; align-items: baseline; gap: 8px;
+  font-size: 12.5px; font-weight: 800; color: var(--ink-2); }
+details.more-i > summary::-webkit-details-marker { display: none; }
+details.more-i > summary::after { content: "＋"; margin-left: auto; color: #8fa3b8; font-weight: 600; }
+details.more-i[open] > summary::after { content: "－"; }
+details.more-i > summary span { font-weight: 500; color: var(--muted); font-size: 11.5px; }
+.more-b { padding: 0 13px 13px; font-size: 12.5px; line-height: 1.75; color: #33475e; }
+.more-b p { margin: 0 0 8px; }
+.more-b ul { margin: 0; padding: 0 0 0 17px; }
+.more-b li { margin-bottom: 5px; }
+.more-b b { color: var(--ink); }
+
+@media (max-width: 640px) {
+  .guide { padding: 26px 0 36px; }
+  .flowmap::before { left: 15px; }
+  .fstep { grid-template-columns: 32px minmax(0, 1fr); gap: 9px; padding-bottom: 10px; }
+  .fnum { width: 32px; height: 32px; border-radius: 10px; font-size: 12px; }
+  .fstep:not(:last-child) .fnum::after { bottom: -11px; }
+  .fbody { padding: 10px 12px 11px; border-radius: 12px; }
+  .fbody h3 { font-size: 14px; }
+  .fline { font-size: 12.5px; }
+  .ask code, .prompt code { font-size: 10.5px; line-height: 1.65; }
+  details.more-i > summary { font-size: 12px; padding: 10px 12px; }
 }
 
 /* ── footer ─────────────────────────────── */
@@ -368,9 +305,7 @@ footer .fnote { margin: 10px 0 0; color: #7d92ab; }
   <div class="wrap">
     <div class="eyebrow">Meshy GLB 64종 · Codex → Blender → Roblox</div>
     <h1>수중 펫 64종 <span>AI 리깅 파이프라인</span></h1>
-    <p class="lede">리깅도 애니메이션도 AI가 합니다. 이 64종은 사람 캐릭터가 없는 해양 생물이라 기성 자동 리깅의 한계가 걸리지 않습니다.
-      <b>코덱스(Codex)에 모델 파일을 주고 본을 심는 Blender 파이썬 스크립트를 만들게 한 뒤</b> 64개를 한 번에 돌리고,
-      사람은 <b>포즈 렌더 이미지를 보고 어색한 관절만 짚습니다</b>. 이 페이지는 AI 도구를 처음 쓰는 동료가 위에서부터 그대로 따라 할 수 있게 쓴 문서입니다.</p>
+    <p class="lede">리깅도 애니메이션도 AI가 합니다. <b>모델 파일을 AI에게 주고 → 본을 심는 스크립트로 {{TOTAL}}종을 한 번에 돌리고 → 포즈 사진을 보고 어색한 곳만 짚습니다.</b> 사람은 본을 직접 심지 않습니다.</p>
     <div class="stats">
       <span><b>{{TOTAL}}</b>종</span>
       <span class="k1"><b>{{N1}}</b>리깅 필수</span>
@@ -401,14 +336,11 @@ footer .fnote { margin: 10px 0 0; color: #7d92ab; }
 
 <main class="wrap">
   <div class="strip">
-    <a href="#p-prep">준비물 <span>4가지</span></a>
-    <a href="#p-words">용어 <span>리깅·본·웨이트</span></a>
-    <a href="#p-flow">전체 흐름 <span>8단계</span></a>
-    <a href="#p-ask">요청 형식 <span>복사용 템플릿</span></a>
-    <a href="#p-check">결과 판정 <span>정상·비정상</span></a>
-    <a href="#p-where">어디서 확인 <span>VS Code·블렌더·Studio</span></a>
-    <a href="#p-table">세션표 <span>모델·추론 강도</span></a>
-    <a href="#p-token">토큰 규칙 <span>8가지</span></a>
+    <a href="#guide">따라 하기 <span>5단계</span></a>
+    <a href="#p-spec">스펙 파일 <span>rig_spec.json</span></a>
+    <a href="#p-symptom">증상 수정 <span>4개</span></a>
+    <a href="#p-token">토큰 <span>3줄</span></a>
+    <a href="#p-fbx">FBX <span>4개</span></a>
   </div>
   <div class="result"><span id="count">전체 {{TOTAL}}종</span><span>폴리곤 합계 {{TRIS}} tris</span></div>
   <section class="grid" id="grid" aria-label="모델 목록"></section>
@@ -417,439 +349,102 @@ footer .fnote { margin: 10px 0 0; color: #7d92ab; }
 
 <section class="guide" id="guide">
   <div class="wrap">
-    <h2>리깅, AI에게 이렇게 시킵니다</h2>
-    <p class="sub">리깅을 처음 하는 두 사람이 <b>위에서 아래로 그대로 따라 하면 실행되는 순서</b>로 썼습니다. 사람이 Blender를 열어 본을 하나씩 심던 방식은 그만둡니다. 모델 파일을 코덱스에 주면 구조를 읽고, 본을 심는 파이썬 스크립트를 쓰고, 직접 실행해서 포즈 렌더까지 뽑아 줍니다. 사람은 그 이미지를 보고 “이 관절이 이상하다”만 말합니다.</p>
-
-    <div class="sec" id="p-prep" style="margin-top:0">
-      <h3>준비물 — 네 가지만 설치</h3>
-      <p class="sd">모두 무료이고, 공식 사이트에서 받아 기본값으로 설치하면 됩니다.</p>
-      <div class="prep">
-        <div><b>Blender 4.x (무료)</b><span>본을 심고 렌더를 돌리는 3D 프로그램. blender.org</span></div>
-        <div><b>VS Code</b><span>스크립트 파일을 열고, 아래 터미널에서 실행하는 편집기. code.visualstudio.com</span></div>
-        <div><b>Python 3.10 이상</b><span>스크립트 실행 환경. Blender에도 들어 있지만 VS Code에서 따로 돌리려면 python.org에서 설치합니다.</span></div>
-        <div><b>Roblox Studio</b><span>게임 안에서 어떻게 보이는지 확인할 때. create.roblox.com/products/studio</span></div>
-      </div>
+    <div class="ghead">
+      <h2>따라 하기 — 다섯 단계</h2>
+      <p class="sub">깔고 → 넣고 → 프롬프트 주고 → 사진 보고 → 스튜디오에서 확인. 본을 직접 심는 일은 없습니다.</p>
+      <span class="hint">모델 카드를 누르면 그 모델 프롬프트가 나옵니다</span>
     </div>
 
-    <div class="sec" id="p-words">
-      <h3>처음 나오는 말 — 한 줄씩</h3>
-      <p class="sd">3D를 처음 봐도 읽을 수 있게, 어려운 말은 그 자리에서 풀어 씁니다. 아래로 가며 막히면 여기로 돌아오세요.</p>
-      <div class="gloss">
-        <div><b>리깅 (rigging)</b><span>모델에 뼈를 심어 움직일 수 있게 만드는 일. 지금은 사람이 아니라 <b>AI가 만든 스크립트</b>가 합니다.</span></div>
-        <div><b>본 (bone)</b><span>모델 속에 넣는 뼈. 본을 돌리면 거기 붙은 부분이 따라 움직입니다.</span></div>
-        <div><b>웨이트 (weight)</b><span>각 정점이 어느 뼈를 얼마나 따라갈지 정한 0~1 값. 잘못 칠하면 옆 부위가 끌려옵니다.</span></div>
-        <div><b>포즈 · 포즈 렌더</b><span>본을 구부려 만든 자세가 <b>포즈</b>, 그걸 이미지로 찍은 게 <b>포즈 렌더</b>. 우리가 눈으로 보는 결과물입니다.</span></div>
-        <div><b>키프레임</b><span>애니메이션에서 “0초에 이 자세, 1초에 저 자세”를 찍어 두는 점. 사이는 자동으로 이어집니다.</span></div>
-        <div><b>GLB · FBX</b><span>GLB는 지금 가진 모델 파일(메시+텍스처), FBX는 본·웨이트까지 담아 Studio로 넘기는 파일입니다.</span></div>
-      </div>
-    </div>
-
-    <div class="flow" id="p-flow">
-      <svg class="wide" viewBox="0 0 1080 334" role="img" aria-label="전체 흐름도: GLB 준비 → 구조 분석(고추론) → 본 설계·스크립트(고추론) → 64종 일괄 실행 → 포즈 렌더 검수(사람) → 검수·수정 세션(저추론) → FBX·Studio 업로드 → 애니메이션 세션">
-        <defs>
-          <marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-            <path d="M 0 0 L 10 5 L 0 10 z" fill="#9fb3c8"></path>
-          </marker>
-          <marker id="arm" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-            <path d="M 0 0 L 10 5 L 0 10 z" fill="#8fe0d6"></path>
-          </marker>
-        </defs>
-
-        <!-- row 1 -->
-        <g>
-          <rect x="16" y="26" width="236" height="106" rx="14" fill="#eef3fa" stroke="#cfe0ee"></rect>
-          <circle cx="40" cy="50" r="11" fill="#c8d6e6"></circle>
-          <text x="40" y="54" text-anchor="middle" font-size="12" font-weight="700" fill="#33475e">1</text>
-          <text x="60" y="54" font-size="14" font-weight="800" fill="#0c1a2b">GLB 준비</text>
-          <text x="32" y="82" font-size="11.5" fill="#5c7089">models/ 폴더에 64개</text>
-          <text x="32" y="100" font-size="11.5" fill="#5c7089">파일명 목록은 models.json</text>
-          <text x="32" y="118" font-size="11" fill="#8fa3b8">사람: 폴더 확인만</text>
-        </g>
-        <line x1="256" y1="79" x2="284" y2="79" stroke="#9fb3c8" stroke-width="2" marker-end="url(#ar)"></line>
-        <g>
-          <rect x="288" y="26" width="236" height="106" rx="14" fill="#f0fcfa" stroke="#8fe0d6"></rect>
-          <circle cx="312" cy="50" r="11" fill="#8fe0d6"></circle>
-          <text x="312" y="54" text-anchor="middle" font-size="12" font-weight="700" fill="#0a2b26">2</text>
-          <text x="332" y="54" font-size="14" font-weight="800" fill="#0c1a2b">구조 분석</text>
-          <text x="304" y="82" font-size="11.5" fill="#4a6b66">머리→몸통→꼬리 흐름, 파츠</text>
-          <text x="304" y="100" font-size="11.5" fill="#4a6b66">중심선 좌표, 떨어진 파츠</text>
-          <text x="304" y="118" font-size="11" font-weight="700" fill="#0b6b61">고추론 · 세션 1</text>
-        </g>
-        <line x1="528" y1="79" x2="556" y2="79" stroke="#9fb3c8" stroke-width="2" marker-end="url(#ar)"></line>
-        <g>
-          <rect x="560" y="26" width="236" height="106" rx="14" fill="#f0fcfa" stroke="#8fe0d6"></rect>
-          <circle cx="584" cy="50" r="11" fill="#8fe0d6"></circle>
-          <text x="584" y="54" text-anchor="middle" font-size="12" font-weight="700" fill="#0a2b26">3</text>
-          <text x="604" y="54" font-size="14" font-weight="800" fill="#0c1a2b">본 설계 · 스크립트</text>
-          <text x="576" y="82" font-size="11.5" fill="#4a6b66">rig_spec.json 규칙대로</text>
-          <text x="576" y="100" font-size="11.5" fill="#4a6b66">rig_batch.py 생성</text>
-          <text x="576" y="118" font-size="11" font-weight="700" fill="#0b6b61">고추론 · 같은 세션 이어서</text>
-        </g>
-        <line x1="800" y1="79" x2="828" y2="79" stroke="#9fb3c8" stroke-width="2" marker-end="url(#ar)"></line>
-        <g>
-          <rect x="832" y="26" width="236" height="106" rx="14" fill="#f0fcfa" stroke="#8fe0d6"></rect>
-          <circle cx="856" cy="50" r="11" fill="#8fe0d6"></circle>
-          <text x="856" y="54" text-anchor="middle" font-size="12" font-weight="700" fill="#0a2b26">4</text>
-          <text x="876" y="54" font-size="14" font-weight="800" fill="#0c1a2b">64종 일괄 실행</text>
-          <text x="848" y="82" font-size="11.5" fill="#4a6b66">Blender --background 1회</text>
-          <text x="848" y="100" font-size="11.5" fill="#4a6b66">성공 64 · 실패 목록 저장</text>
-          <text x="848" y="118" font-size="11" font-weight="700" fill="#0b6b61">AI 판단 거의 없음 · 스크립트</text>
-        </g>
-
-        <!-- elbow 4 → 5 -->
-        <path d="M 950 132 V 176 H 134 V 206" fill="none" stroke="#9fb3c8" stroke-width="2" marker-end="url(#ar)"></path>
-
-        <!-- row 2 -->
-        <g>
-          <rect x="16" y="210" width="236" height="106" rx="14" fill="#fff8ec" stroke="#f0b657"></rect>
-          <circle cx="40" cy="234" r="11" fill="#f0b657"></circle>
-          <text x="40" y="238" text-anchor="middle" font-size="12" font-weight="700" fill="#3a2a06">5</text>
-          <text x="60" y="238" font-size="14" font-weight="800" fill="#0c1a2b">포즈 렌더 검수</text>
-          <text x="32" y="266" font-size="11.5" fill="#7a5a15">정면·측면 등 2~4장</text>
-          <text x="32" y="284" font-size="11.5" fill="#7a5a15">어색한 관절만 짚기</text>
-          <text x="32" y="302" font-size="11" font-weight="700" fill="#94600a">사람이 하는 일</text>
-        </g>
-        <line x1="256" y1="263" x2="284" y2="263" stroke="#9fb3c8" stroke-width="2" marker-end="url(#ar)"></line>
-        <g>
-          <rect x="288" y="210" width="300" height="106" rx="14" fill="#fff8ec" stroke="#f0b657"></rect>
-          <circle cx="312" cy="234" r="11" fill="#f0b657"></circle>
-          <text x="312" y="238" text-anchor="middle" font-size="12" font-weight="700" fill="#3a2a06">6</text>
-          <text x="332" y="238" font-size="14" font-weight="800" fill="#0c1a2b">검수 · 수정 세션</text>
-          <text x="304" y="266" font-size="11.5" fill="#7a5a15">모델 1개 + 짚은 지점만</text>
-          <text x="304" y="284" font-size="11.5" fill="#7a5a15">웨이트·본 각도만 조정 → 재렌더</text>
-          <text x="304" y="302" font-size="11" font-weight="700" fill="#94600a">저추론 · 앞 대화 안 물림</text>
-        </g>
-        <line x1="592" y1="263" x2="620" y2="263" stroke="#9fb3c8" stroke-width="2" marker-end="url(#ar)"></line>
-        <g>
-          <rect x="624" y="210" width="212" height="106" rx="14" fill="#f6f9fd" stroke="#cfe0ee"></rect>
-          <circle cx="648" cy="234" r="11" fill="#c8d6e6"></circle>
-          <text x="648" y="238" text-anchor="middle" font-size="12" font-weight="700" fill="#33475e">7</text>
-          <text x="668" y="238" font-size="14" font-weight="800" fill="#0c1a2b">FBX → Studio</text>
-          <text x="640" y="266" font-size="11.5" fill="#5c7089">스케일 0.01 · 3D Importer</text>
-          <text x="640" y="284" font-size="11.5" fill="#5c7089">AnimationController+Animator</text>
-          <text x="640" y="302" font-size="11" font-weight="700" fill="#0b6b61">중간</text>
-        </g>
-        <line x1="840" y1="263" x2="868" y2="263" stroke="#9fb3c8" stroke-width="2" marker-end="url(#ar)"></line>
-        <g>
-          <rect x="872" y="210" width="196" height="106" rx="14" fill="#f6f9fd" stroke="#cfe0ee"></rect>
-          <circle cx="896" cy="234" r="11" fill="#c8d6e6"></circle>
-          <text x="896" y="238" text-anchor="middle" font-size="12" font-weight="700" fill="#33475e">8</text>
-          <text x="916" y="238" font-size="14" font-weight="800" fill="#0c1a2b">애니메이션</text>
-          <text x="888" y="266" font-size="11.5" fill="#5c7089">idle · swim · attack</text>
-          <text x="888" y="284" font-size="11.5" fill="#5c7089">상태별로 따로 지시</text>
-          <text x="888" y="302" font-size="11" font-weight="700" fill="#0b6b61">중간 · 새 세션</text>
-        </g>
-      </svg>
-
-      <svg class="narrow" viewBox="0 0 360 900" role="img" aria-label="전체 흐름도: 8단계 세로 배치">
-        <defs>
-          <marker id="ard" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-            <path d="M 0 0 L 10 5 L 0 10 z" fill="#9fb3c8"></path>
-          </marker>
-        </defs>
-        <g>
-          <rect x="8" y="6" width="344" height="88" rx="12" fill="#eef3fa" stroke="#cfe0ee"></rect>
-          <text x="24" y="32" font-size="13" font-weight="800" fill="#0c1a2b">1 · GLB 준비</text>
-          <text x="24" y="54" font-size="11.5" fill="#5c7089">models/ 폴더에 64개 · 사람은 확인만</text>
-          <text x="24" y="76" font-size="11" fill="#8fa3b8">파일명 목록은 models.json</text>
-        </g>
-        <line x1="180" y1="94" x2="180" y2="108" stroke="#9fb3c8" stroke-width="2" marker-end="url(#ard)"></line>
-        <g>
-          <rect x="8" y="112" width="344" height="88" rx="12" fill="#f0fcfa" stroke="#8fe0d6"></rect>
-          <text x="24" y="138" font-size="13" font-weight="800" fill="#0c1a2b">2 · 구조 분석</text>
-          <text x="24" y="160" font-size="11.5" fill="#4a6b66">머리→몸통→꼬리 흐름, 중심선, 떨어진 파츠</text>
-          <text x="24" y="182" font-size="11" font-weight="700" fill="#0b6b61">고추론 · 세션 1</text>
-        </g>
-        <line x1="180" y1="200" x2="180" y2="214" stroke="#9fb3c8" stroke-width="2" marker-end="url(#ard)"></line>
-        <g>
-          <rect x="8" y="218" width="344" height="88" rx="12" fill="#f0fcfa" stroke="#8fe0d6"></rect>
-          <text x="24" y="244" font-size="13" font-weight="800" fill="#0c1a2b">3 · 본 설계 · 스크립트</text>
-          <text x="24" y="266" font-size="11.5" fill="#4a6b66">rig_spec.json 규칙대로 rig_batch.py 생성</text>
-          <text x="24" y="288" font-size="11" font-weight="700" fill="#0b6b61">고추론 · 세션 1 이어서</text>
-        </g>
-        <line x1="180" y1="306" x2="180" y2="320" stroke="#9fb3c8" stroke-width="2" marker-end="url(#ard)"></line>
-        <g>
-          <rect x="8" y="324" width="344" height="88" rx="12" fill="#f0fcfa" stroke="#8fe0d6"></rect>
-          <text x="24" y="350" font-size="13" font-weight="800" fill="#0c1a2b">4 · 64종 일괄 실행</text>
-          <text x="24" y="372" font-size="11.5" fill="#4a6b66">Blender --background 1회 · 실패 목록 저장</text>
-          <text x="24" y="394" font-size="11" font-weight="700" fill="#0b6b61">AI 판단 거의 없음 · 스크립트가 실행</text>
-        </g>
-        <line x1="180" y1="412" x2="180" y2="426" stroke="#9fb3c8" stroke-width="2" marker-end="url(#ard)"></line>
-        <g>
-          <rect x="8" y="430" width="344" height="88" rx="12" fill="#fff8ec" stroke="#f0b657"></rect>
-          <text x="24" y="456" font-size="13" font-weight="800" fill="#0c1a2b">5 · 포즈 렌더 검수</text>
-          <text x="24" y="478" font-size="11.5" fill="#7a5a15">정면·측면 등 2~4장을 보고 짚기</text>
-          <text x="24" y="500" font-size="11" font-weight="700" fill="#94600a">사람이 하는 일</text>
-        </g>
-        <line x1="180" y1="518" x2="180" y2="532" stroke="#9fb3c8" stroke-width="2" marker-end="url(#ard)"></line>
-        <g>
-          <rect x="8" y="536" width="344" height="88" rx="12" fill="#fff8ec" stroke="#f0b657"></rect>
-          <text x="24" y="562" font-size="13" font-weight="800" fill="#0c1a2b">6 · 검수 · 수정 세션</text>
-          <text x="24" y="584" font-size="11.5" fill="#7a5a15">모델 1개 + 짚은 지점만 → 값 조정 → 재렌더</text>
-          <text x="24" y="606" font-size="11" font-weight="700" fill="#94600a">저추론 · 고친 모델만 4번부터 다시</text>
-        </g>
-        <line x1="180" y1="624" x2="180" y2="638" stroke="#9fb3c8" stroke-width="2" marker-end="url(#ard)"></line>
-        <g>
-          <rect x="8" y="642" width="344" height="88" rx="12" fill="#f6f9fd" stroke="#cfe0ee"></rect>
-          <text x="24" y="668" font-size="13" font-weight="800" fill="#0c1a2b">7 · FBX → Studio 업로드</text>
-          <text x="24" y="690" font-size="11.5" fill="#5c7089">스케일 0.01 · 3D Importer · Animator</text>
-          <text x="24" y="712" font-size="11" font-weight="700" fill="#0b6b61">중간</text>
-        </g>
-        <line x1="180" y1="730" x2="180" y2="744" stroke="#9fb3c8" stroke-width="2" marker-end="url(#ard)"></line>
-        <g>
-          <rect x="8" y="748" width="344" height="88" rx="12" fill="#f6f9fd" stroke="#cfe0ee"></rect>
-          <text x="24" y="774" font-size="13" font-weight="800" fill="#0c1a2b">8 · 애니메이션 (별도 세션)</text>
-          <text x="24" y="796" font-size="11.5" fill="#5c7089">idle · swim · attack 상태별로 지시</text>
-          <text x="24" y="818" font-size="11" font-weight="700" fill="#0b6b61">중간 · 모델 1개씩</text>
-        </g>
-        <text x="8" y="868" font-size="11" fill="#8fa3b8">주황 = 사람이 보는 지점, 민트 = AI 작업, 회색 = 파일·엔진</text>
-        <text x="8" y="886" font-size="11" fill="#8fa3b8">포즈가 이상하면 6번에서 값만 고쳐 그 모델만 다시 돌립니다.</text>
-      </svg>
-    </div>
-    <p class="flow-cap"><b>6번(검수·수정)을 따로 두는 이유</b> — 앞 단계 대화(64개 로그·구조 분석)를 다시 물리지 않고 모델 1개와 짚은 지점만 받으므로, 고칠 때마다 드는 토큰이 거의 없습니다.</p>
-
-    <div class="sec" id="p-words-ai">
-      <h3>AI 쪽 단어 세 개</h3>
-      <p class="sd">도구를 처음 써도 이 세 개만 알면 아래 표를 그대로 따라 할 수 있습니다.</p>
-      <div class="gloss">
-        <div><b>세션 = 대화 창 하나</b><span>코덱스(또는 클로드 코드)를 켜면 열리는 대화방입니다. 창을 닫으면 그 대화는 기억에서 사라지고, 새 창은 아무것도 모른 채 시작합니다. 그래서 필요한 것만 <b>파일로</b> 넘깁니다.</span></div>
-        <div><b>프롬프트 = 시키는 글</b><span>대화창에 붙여 넣는 지시문입니다. 아래 예시는 코드 블록으로 되어 있으니 오른쪽 위 <b>복사</b> 버튼을 누르고 그대로 붙여 넣으면 됩니다. 파일 경로는 작업 폴더 기준으로 적습니다.</span></div>
-        <div><b>추론 강도 = 생각하는 시간</b><span>AI가 답을 내기 전에 얼마나 따져 보는지를 고르는 단계입니다. 어려운 일은 높게, 정해진 일은 낮게 — 이게 토큰을 아끼는 핵심입니다.</span></div>
-      </div>
-    </div>
-
-    <div class="sec" id="p-ask">
-      <h3>① 요청 형식 — 이렇게 시키면 됩니다</h3>
-      <p class="sd">AI는 “알아서 잘” 하지 않습니다. 무엇을, 어디까지, 어디에 저장할지가 빠지면 매번 다른 결과가 나옵니다. 요청에는 아래 네 가지를 꼭 넣고, 템플릿의 <b>[ ]</b>만 바꿔 쓰면 됩니다.</p>
-      <div class="four">
-        <div><b>1. 대상</b><span>파일 경로 하나 — <code>models/[모델이름].glb</code></span></div>
-        <div><b>2. 이번에 할 일 하나</b><span>분석만 / 본 심기만 / 고치기만. 한 번에 두 개를 시키지 않습니다.</span></div>
-        <div><b>3. 산출물</b><span>저장할 파일·이미지 경로 — <code>out/[모델이름]_pose_front.png</code></span></div>
-        <div><b>4. 하지 말 것</b><span>“아직 애니메이션·업로드는 하지 마”</span></div>
-      </div>
-
-      <h4 style="margin:26px 0 8px;font-size:13.5px">1) 구조 분석</h4>
-      <div class="pair">
-        <div class="tpl">
-          <div class="th"><b>이렇게 시키세요</b><button class="copy" type="button">복사</button></div>
-          <pre><code>첨부한 models/[모델이름].glb 를 분석해서 알려 줘. 아직 아무것도 수정하지 마.
-① 파츠 개수와 몸통 주 파츠
-② 폴리곤 수, 지금 크기(스터드)
-③ 스킨·본·애니메이션이 들어 있는지 (없으면 '없음'이라고만)
-④ 머리 → 몸통 → 꼬리 흐름과 중심선 좌표 30점
-⑤ 턱·지느러미처럼 따로 떨어진 파츠 목록
-결과는 rig/[모델이름]_structure.json 에 저장하고, 요약 표로도 보여 줘.</code></pre>
+    <ol class="flowmap" id="p-flow">
+      <li class="fstep">
+        <span class="fnum">1</span>
+        <div class="fbody">
+          <h3>프로그램 깔기</h3>
+          <p class="fline"><b>Blender</b> · <b>VS Code</b> · <b>Roblox Studio</b> — 셋 다 무료</p>
+          <p class="fsub">공식 사이트에서 기본값으로 설치. 파이썬은 Blender에 들어 있어 따로 깔 필요 없습니다.</p>
         </div>
-        <div class="bad">
-          <div class="bh">이렇게 시키면 안 됩니다</div>
-          <p><q>“이 모델 분석해 줘”</q><br>무엇을 뽑을지, 어디에 저장할지가 없어서 매번 다른 답이 옵니다. 64개를 같은 기준으로 비교할 수도 없습니다.</p>
+      </li>
+
+      <li class="fstep">
+        <span class="fnum">2</span>
+        <div class="fbody">
+          <h3>파일 넣기</h3>
+          <p class="fline">작업 폴더에 <code>models/</code>를 만들고 <b>.glb {{TOTAL}}개</b>를 넣습니다.</p>
+          <p class="fsub">AI에게는 이 폴더 경로만 알려 주면 됩니다. 모델 파일을 통째로 붙이지 않습니다.</p>
         </div>
-      </div>
-      <details class="mini">
-        <summary>요르문간드로 채우면 이렇게 됩니다</summary>
-        <pre><code>models/Meshy_AI_Textured_Crimson_Jormungandr_3D_20261126_texture.glb 파일을 열어서
-구조만 파악해 줘. 아직 리깅은 하지 마.
+      </li>
 
-1. 파츠 개수, 몸통 주 파츠가 무엇인지, 각 파츠 크기
-2. 머리 → 몸통 → 꼬리가 어느 축으로 어떤 순서로 이어지는지
-3. 두 바퀴로 감긴 몸통의 중심선 좌표를 40점 정도 뽑아서 보여 줘
-4. 턱·등지느러미·발톱처럼 따로 떨어진 파츠 목록 (분리 후보)
-5. 폴리곤 수, 지금 크기 (스터드 기준)
+      <li class="fstep act">
+        <span class="fnum">3</span>
+        <div class="fbody">
+          <h3>AI 켜고 프롬프트 넣기</h3>
+          <p class="fline">Codex나 Claude Code를 <b>작업 폴더에서</b> 열고, 아래 두 개를 차례로 붙여 넣습니다.</p>
 
-결과는 rig/jormungandr_structure.json 으로 저장하고, 내가 읽을 요약 표도 같이 보여 줘.
-파일은 통째로 읽지 말고 필요한 값만 뽑아서 정리해.</code></pre>
-      </details>
-      <div class="cc"><b>클로드 코드:</b> <code>claude --model opus</code>로 열고 <code>/effort high</code>. 파일은 경로 대신 <code>@models/…glb</code>처럼 <code>@</code>로 붙일 수 있습니다. 2)까지 이어 쓰고, 분석이 끝나면 <code>/compact</code>로 대화를 줄여 두면 다음 단계가 가벼워집니다.</div>
+          <div class="ask">
+            <div class="ask-h"><b>① 구조 분석 + 본 심기 스크립트</b><button class="copy" type="button">복사</button></div>
+            <p class="mdl"><span>Codex · gpt-6.2-sol · High</span><span>Claude · Opus 5.5 · high</span></p>
+            <pre><code>models/ 폴더의 .glb {{TOTAL}}개를 읽고, 본을 심는 Blender 파이썬 스크립트 rig/rig_batch.py 를 만들어 직접 실행해 줘.
 
-      <h4 style="margin:26px 0 8px;font-size:13.5px">2) 본 심기 · 리깅 스크립트</h4>
-      <div class="pair">
-        <div class="tpl">
-          <div class="th"><b>이렇게 시키세요</b><button class="copy" type="button">복사</button></div>
-          <pre><code>이 모델에 본을 심어 줘. 아래 방식으로만 해.
-- 척추 본 [N]개를 중심선을 따라, 각 본 head가 앞 본 tail에 붙게
-- [턱·등지느러미]는 파츠로 분리 (자연스러움이 깨지는 분리는 하지 마)
-- 본 이름·순서는 rig_spec.json 규칙대로, 자동 웨이트 후 포즈 테스트
-- Blender 파이썬 스크립트로 작성: rig/rig_[모델이름].py
-- 결과: out/[모델이름].fbx, 포즈 렌더 4장 out/[모델이름]_pose_*.png,
-        out/[모델이름]_report.json (본 수·경고)
-애니메이션과 Studio 업로드는 아직 하지 마. 스크립트는 네가 직접 실행해서 에러까지 잡아 줘.</code></pre>
+- 모델마다 중심선을 뽑아 Spine1…N, 각 본 head는 앞 본 tail에 붙이기
+- 턱·집게·지느러미처럼 따로 움직일 파츠만 분리, 나머지는 합치기
+- 본 이름·스케일·FBX 설정은 rig_spec.json 값 그대로
+- 결과: out/모델이름.fbx, 포즈 렌더 2장(정면·측면), out/모델이름_report.json
+- 실패한 모델은 out/failed.json 에 이유와 함께, 멈추지 말고 끝까지
+- 애니메이션과 Studio 업로드는 아직 하지 마</code></pre>
+          </div>
+
+          <div class="ask">
+            <div class="ask-h"><b>② {{TOTAL}}종 한 번에 돌리기</b><button class="copy" type="button">복사</button></div>
+            <p class="mdl"><span>Codex · gpt-6-luna · Low</span><span>Claude · Haiku 5.5 · low</span></p>
+            <pre><code>blender --background --python rig/rig_batch.py -- --spec rig_spec.json --models models/ --out out/</code></pre>
+          </div>
+          <p class="fsub">터미널에 그대로 넣거나, AI에게 “이 명령 돌려 줘”라고 한 줄만 하면 됩니다. 끝나면 <code>out/</code>에 <code>.fbx</code>와 포즈 사진 2장이 생깁니다.</p>
         </div>
-        <div class="bad">
-          <div class="bh">이렇게 시키면 안 됩니다</div>
-          <p><q>“리깅 좀 해줘”</q><br>범위·산출물·확인 방법이 없어 결과가 매번 달라지고, 어디까지 했는지도 알 수 없습니다. 다음 모델에 같은 방식을 재현할 수도 없습니다.</p>
+      </li>
+
+      <li class="fstep act">
+        <span class="fnum">4</span>
+        <div class="fbody">
+          <h3>포즈 사진 보고 검수·수정</h3>
+          <p class="fline">뽑힌 <code>*_pose_front.png</code>·<code>_side.png</code>를 보고 <b>이상한 모델만</b> 새 창에서 한 줄로 고칩니다.</p>
+
+          <div class="ask">
+            <div class="ask-h"><b>검수·수정 세션 (모델 1개씩)</b><button class="copy" type="button">복사</button></div>
+            <p class="mdl"><span>Codex · gpt-6-luna · Low</span><span>Claude · Haiku 5.5 · low</span></p>
+            <pre><code>out/모델이름_pose_front.png / _side.png 만 보고 고쳐 줘. 구조 분석은 다시 하지 마.
+
+- 고칠 곳: 요르문간드 꼬리 3번 본 각도만 완만하게
+- rig_spec.json 값 안에서만, 다른 본은 건드리지 마
+- 다시 돌려 포즈 렌더 2장 새로 저장하고, 바뀐 값만 한 줄씩 알려 줘</code></pre>
+          </div>
         </div>
-      </div>
-      <details class="mini">
-        <summary>요르문간드로 채우면 이렇게 됩니다</summary>
-        <pre><code>방금 만든 rig/jormungandr_structure.json 과 rig_spec.json 을 기준으로
-Blender 파이썬 스크립트 rig/rig_jormungandr.py 를 만들어 줘.
-Blender는 --background 로 실행할 거야.
+      </li>
 
-- 척추 본 8개를 몸통 중심선을 따라, 각 본 head가 앞 본 tail에 붙게
-- 목 3본, 턱 1본(Neck3의 자식), 팔 2×3, 등지느러미 4, 꼬리 2
-- 이름·순서는 rig_spec.json 그대로 (Spine1.. / Neck1.. / Jaw / Arm_L_Upper..)
-- 두 바퀴가 붙어 있으니, 정점은 가장 가까운 중심선 구간에만 묶어 (반대편 바퀴 0)
-- 자동 웨이트 후 포즈 테스트: Spine 각 10도, Jaw 25도, 유영 1주기
-- 결과: out/jormungandr.fbx, out/jormungandr_pose_front.png,
-        out/jormungandr_pose_side.png, out/jormungandr_report.json
+      <li class="fstep">
+        <span class="fnum">5</span>
+        <div class="fbody">
+          <h3>스튜디오에 넣고 움직임 확인</h3>
+          <p class="fline">고친 <code>.fbx</code>를 Studio <b>Avatar → 3D Importer</b>로 올리고, Play에서 애니메이션이 도는지 봅니다.</p>
 
-스크립트만 주지 말고 네가 직접 실행해서, 에러가 나면 고쳐서 다시 돌려 줘.
-마지막에 바뀐 것과 렌더 이미지 경로를 알려 줘.</code></pre>
-      </details>
-      <div class="cc"><b>클로드 코드:</b> 같은 세션에서 이어서 시킵니다(새로 열면 구조 분석을 다시 설명해야 합니다). 실행이 계속 막히면 <code>/effort xhigh</code>. 경로는 <code>@rig/rig_spec.json</code>처럼 지정합니다.</div>
+          <div class="ask">
+            <div class="ask-h"><b>Studio에 붙이는 순서 + Luau</b><button class="copy" type="button">복사</button></div>
+            <p class="mdl"><span>Codex · gpt-6.2-sol · Medium</span><span>Claude · Sonnet 5.5 · medium</span></p>
+            <pre><code>이 .fbx를 Roblox Studio에서 움직이게 하는 순서를 알려 주고, 필요한 Luau를 만들어 줘.
 
-      <h4 style="margin:26px 0 8px;font-size:13.5px">3) 64종 일괄 실행</h4>
-      <div class="pair">
-        <div class="tpl">
-          <div class="th"><b>이렇게 시키세요</b><button class="copy" type="button">복사</button></div>
-          <pre><code>rig/rig_batch.py 를 models/ 폴더 [N]개에 한 번에 돌려 줘.
-- 모델마다 형태가 달라서, 본 구성은 rig_spec.json 의 형태 분류를 따르게
-- 실패해도 멈추지 말고, 실패한 모델만 out/failed.json 에 이유와 함께
-- 끝나면 out/summary.md 에 성공/실패 표
-- 모델마다 로그를 다 읽지 말고, 실패 원인은 묶어서 상위 3개만 알려 줘
-애니메이션은 아직 하지 마.</code></pre>
+- Avatar 탭 → 3D Importer로 올리고 Model로 두기, Anchored·CanCollide 해제
+- AnimationController + Animator를 자식으로 넣고 idle·swim 클립 연결
+- Play에서 재생되는지, 100배로 커지지 않는지 확인할 체크리스트도</code></pre>
+          </div>
         </div>
-        <div class="bad">
-          <div class="bh">이렇게 시키면 안 됩니다</div>
-          <p><q>“64종 전부 리깅해 줘”</q><br>한 세션에서 모델마다 대화로 시키면 같은 설명을 64번 하고, 중간에 실패하면 어디까지 됐는지도 모릅니다.</p>
-        </div>
-      </div>
-      <div class="cc"><b>클로드 코드:</b> 이 단계는 대화 없이 터미널이 더 쌉니다 — <code>blender --background --python rig/rig_batch.py -- --spec rig_spec.json</code>. 실패 로그 분류만 시키려면 <code>/model haiku</code> + <code>/effort low</code>로 <b>새 세션</b>을 엽니다.</div>
+      </li>
+    </ol>
 
-      <h4 style="margin:26px 0 8px;font-size:13.5px">4) 검수 · 수정</h4>
-      <div class="pair">
-        <div class="tpl">
-          <div class="th"><b>이렇게 시키세요</b><button class="copy" type="button">복사</button></div>
-          <pre><code>아래 포즈 렌더만 보고 고쳐 줘. 구조 분석은 다시 하지 마.
-- 대상: out/[모델이름]_pose_front.png, out/[모델이름]_pose_side.png,
-        rig/rig_[모델이름].py
-- 고칠 곳: [꼬리 3번 본이 뻣뻣함 → 각도만 완만하게]
-- rig_spec.json 값 안에서만 고치고, 다른 본은 건드리지 마
-- 다시 돌려서 포즈 렌더 2장을 새로 저장하고, 바꾼 값만 한 줄씩 알려 줘</code></pre>
-        </div>
-        <div class="bad">
-          <div class="bh">이렇게 시키면 안 됩니다</div>
-          <p><q>“이상한데 고쳐 줘”</q><br>어디가 어떻게 이상한지가 없으면 AI가 엉뚱한 곳을 고칩니다. 무엇을 건드리지 말아야 하는지도 말해야 합니다.</p>
-        </div>
-      </div>
-      <p class="sd" style="margin:16px 0 8px;font-size:12.5px;color:#66788e">검수 세션에는 이렇게 말해도 됩니다 — 길게 쓰지 않아도 됩니다.</p>
-      <ul class="say">
-        <li>요르문간드 꼬리 감기는 부분이 뻣뻣해. 3번 본 각도만 완만하게.</li>
-        <li>지느러미가 이상해. 몸통이랑 같이 끌려와.</li>
-        <li>턱 벌릴 때 이빨이 머리에 딸려 와.</li>
-        <li>바다거북 등껍데기가 휘어. 단단하게 고정해 줘.</li>
-      </ul>
-      <div class="cc"><b>클로드 코드:</b> 모델마다 새 세션 + <code>/model haiku</code> + <code>/effort low</code>. 5.5 계열은 사고를 끌 수 없어 effort로만 낮춥니다. 앞 세션을 이어 쓰면 64개 로그가 매번 딸려 오니 새로 엽니다.</div>
-    </div>
-
-    <div class="sec" id="p-check">
-      <h3>② 결과 판정 — 답이 오면 뭘 보나</h3>
-      <p class="sd">AI가 “됐습니다”라고 말해도 그대로 믿지 말고, 아래 네 가지를 확인합니다. 30초면 됩니다.</p>
-      <ul class="chk">
-        <li><b>파일이 실제로 생겼나</b> — AI가 말한 경로를 VS Code 탐색기에서 직접 엽니다. 없으면 “파일이 없어. 실제로 저장한 경로를 다시 확인해”라고 말합니다.</li>
-        <li><b>실행했고 에러는 없었나</b> — 마지막 몇 줄에 <code>Traceback</code>·<code>Error</code>가 있는지 봅니다. 있으면 그 부분만 복사해 다시 붙입니다.</li>
-        <li><b>포즈 렌더가 몇 장인가</b> — 요청한 4장(또는 2장)이 다 있는지. 1장만 있으면 “4장 다 뽑아 줘”라고 말합니다.</li>
-        <li><b>본 개수·이름이 요청과 같은가</b> — <code>report.json</code>의 본 수와 이름(Spine1, Jaw…)을 요청과 견줍니다.</li>
-      </ul>
-      <p class="warn-box"><b>코드로는 “뼈가 제대로 심어졌는지” 알 수 없습니다.</b> 스크립트와 로그는 <b>맞게 돌았는지</b>만 보여 줍니다. 뼈 위치와 웨이트는 블렌더 화면에서 눈으로, 자연스러움은 포즈 렌더로 판정합니다.</p>
-      <div class="tbl-wrap">
-        <table class="stack">
-          <thead><tr><th>포즈 렌더·블렌더에서 보이는 것</th><th>뜻</th><th>이렇게 다시 시키기</th></tr></thead>
-          <tbody>
-            <tr><td data-l="포즈 렌더·블렌더에서 보이는 것">렌더가 하얗거나 텅 빔</td><td data-l="뜻">카메라·조명이 모델을 못 잡음</td><td data-l="이렇게 다시 시키기">“카메라를 모델 크기 기준 3/4 뷰로 다시 잡고, 렌더 4장 다시 뽑아 줘.”</td></tr>
-            <tr><td data-l="포즈 렌더·블렌더에서 보이는 것">지느러미·팔이 몸통을 뚫고 나옴</td><td data-l="뜻">웨이트가 몸통에 묶임</td><td data-l="이렇게 다시 시키기">“지느러미 정점 웨이트를 해당 본 1.0, 몸통 웨이트 0으로 바꿔 다시.”</td></tr>
-            <tr><td data-l="포즈 렌더·블렌더에서 보이는 것">뼈가 몸 밖으로 튀어나옴</td><td data-l="뜻">중심선·본 위치 오류</td><td data-l="이렇게 다시 시키기">“중심선 좌표를 40점으로 다시 뽑고, 본이 메시 안쪽으로 들어가게 다시.”</td></tr>
-            <tr><td data-l="포즈 렌더·블렌더에서 보이는 것">관절이 접히며 파임</td><td data-l="뜻">웨이트가 두 본에 반반</td><td data-l="이렇게 다시 시키기">“falloff를 0.35에서 0.5로 넓혀 다시 렌더.”</td></tr>
-            <tr><td data-l="포즈 렌더·블렌더에서 보이는 것">반대쪽 바퀴·다른 다리까지 끌려옴</td><td data-l="뜻">자동 웨이트가 가까운 본 전부에 칠함</td><td data-l="이렇게 다시 시키기">“정점을 가장 가까운 중심선 구간에만 배정하도록 고쳐.”</td></tr>
-            <tr><td data-l="포즈 렌더·블렌더에서 보이는 것">턱 벌릴 때 이빨이 머리에 붙음</td><td data-l="뜻">턱 파츠가 머리 본에 묶임</td><td data-l="이렇게 다시 시키기">“Jaw 그룹만 1.0으로, 머리 본에서는 빼고.”</td></tr>
-            <tr><td data-l="포즈 렌더·블렌더에서 보이는 것">모델이 100배로 큼</td><td data-l="뜻">FBX 스케일 미적용</td><td data-l="이렇게 다시 시키기">“fbx_scale 0.01, apply_unit 켜고 다시 내보내.”</td></tr>
-            <tr><td data-l="포즈 렌더·블렌더에서 보이는 것">움직임이 뻣뻣함</td><td data-l="뜻">본이 적거나 각도가 작음</td><td data-l="이렇게 다시 시키기">“꼬리 본을 2개 더 넣고 포즈 각도를 5도 키워.”</td></tr>
-          </tbody>
-        </table>
-      </div>
-    </div>
-
-    <div class="sec" id="p-where">
-      <h3>③ 어디서 확인하나</h3>
-      <p class="sd">확인 장소는 네 곳뿐입니다. 순서대로 보면 됩니다 — <b>VS Code(코드) → 블렌더(뼈·웨이트) → 포즈 렌더(눈) → Studio(게임)</b>.</p>
-      <div class="tbl-wrap">
-        <table class="stack">
-          <thead><tr><th>확인할 것</th><th>어디서 (도구)</th><th>처음 보는 사람이 보는 신호</th></tr></thead>
-          <tbody>
-            <tr><td data-l="확인할 것"><b>스크립트 · 에러 로그</b></td><td data-l="어디서 (도구)">VS Code — 폴더 열고 <code>.py</code> 파일을 봅니다. 아래 터미널에서 명령을 칩니다.</td><td data-l="처음 보는 사람이 보는 신호">마지막 줄에 빨간 <code>Traceback</code> 없이 저장 경로가 찍혀 있으면 성공. 빨간 글씨가 보이면 실패 — 그 부분만 복사해 붙입니다.</td></tr>
-            <tr><td data-l="확인할 것"><b>뼈가 심어졌나</b></td><td data-l="어디서 (도구)">블렌더 — 아마추어(뼈) 표시를 켜고 <span class="kbd">Z</span> → Wireframe</td><td data-l="처음 보는 사람이 보는 신호">몸통을 따라 뼈가 한 줄로 이어져 있으면 성공. 뼈가 몸 밖으로 튀어나오거나 따로 떠 있으면 실패.</td></tr>
-            <tr><td data-l="확인할 것"><b>웨이트(어디가 어느 뼈에 붙었나)</b></td><td data-l="어디서 (도구)">블렌더 — Weight Paint 모드(색으로 표시)</td><td data-l="처음 보는 사람이 보는 신호">다리·지느러미별로 색이 갈라져 있으면 성공. 몸 전체가 한 색으로 덮여 있으면 실패(자동 웨이트가 한 본에 몰림).</td></tr>
-            <tr><td data-l="확인할 것"><b>움직임이 자연스러운가</b></td><td data-l="어디서 (도구)">포즈 렌더 PNG — <code>out/[모델]_pose_front.png</code> 등</td><td data-l="처음 보는 사람이 보는 신호">구부린 곳이 찢어지지 않고, 다른 부위가 끌려오지 않으면 성공. 찢어지거나 끌려오면 그 관절만 짚어 수정을 시킵니다.</td></tr>
-            <tr><td data-l="확인할 것"><b>게임 안에서 어떻게 보이나</b></td><td data-l="어디서 (도구)">Roblox Studio — Avatar 탭 → 3D Importer로 업로드, Play로 실행</td><td data-l="처음 보는 사람이 보는 신호">펫이 바닥 위에 서 있고 애니메이션이 재생되면 성공. 바닥에 파묻히거나 100배로 크면 스케일·Anchored 문제입니다.</td></tr>
-            <tr><td data-l="확인할 것"><b>애니메이션 상태 전환</b></td><td data-l="어디서 (도구)">Studio — Animation Editor 또는 인게임</td><td data-l="처음 보는 사람이 보는 신호">idle → swim으로 바뀔 때 끊기지 않으면 성공. 클립 ID가 비었거나 Animator가 없으면 재생되지 않습니다.</td></tr>
-          </tbody>
-        </table>
-      </div>
-      <p class="note-box">블렌더를 잘 몰라도 <b>켜야 할 두 가지만</b> 알면 됩니다: 오른쪽 위 <b>뼈(아마추어) 표시</b>를 켜고, <span class="kbd">Z</span> → <b>Wireframe</b>으로 바꿔 몸이 비쳐 보이게 하는 것. 이 두 개만 하면 뼈가 어디에 있는지 바로 보입니다.</p>
-    </div>
-
-    <div class="sec" id="p-table">
-      <h3>단계별 세션 설계표 — 코덱스 기준</h3>
-      <p class="sd">같은 일을 한 세션에서 다 하면, 앞에서 주고받은 로그가 매 요청마다 다시 올라가 토큰이 몇 배로 늘어납니다. 단계마다 <b>어떤 세션에서, 어떤 모델로, 얼마나 생각하게 할지</b>를 미리 정해 둡니다.</p>
-      <div class="tbl-wrap">
-        <table class="stack ses">
-          <thead><tr><th>단계</th><th>세션</th><th>코덱스 모델 · 추론 강도</th><th>클로드 코드로 할 경우</th><th>왜 그 강도인가</th></tr></thead>
-          <tbody>
-            <tr>
-              <td data-l="단계"><b>① 구조 분석</b><br><span style="font-size:11.5px;color:#66788e">메시·중심선·파츠 읽기</span></td>
-              <td data-l="세션">새 세션 1회<br><span style="font-size:11.5px;color:#66788e">이후 ②까지 이어서</span></td>
-              <td data-l="코덱스 모델 · 추론 강도"><span class="m">gpt-6.2-sol</span><br><span class="lvl">High</span></td>
-              <td data-l="클로드 코드로 할 경우"><b>Opus 5.5</b> + <code>/effort high</code><br>(비용 아끼려면 Sonnet 5.5 + high)</td>
-              <td data-l="왜 그 강도인가">모델을 눈대중이 아니라 좌표로 읽는 판단이 필요합니다. 평생 1회라 비싼 쪽을 써도 전체 비용은 작습니다.</td>
-            </tr>
-            <tr>
-              <td data-l="단계"><b>② 본 설계 · 스크립트 작성</b><br><span style="font-size:11.5px;color:#66788e">rig_batch.py, rig_spec.json</span></td>
-              <td data-l="세션">① 세션 이어서</td>
-              <td data-l="코덱스 모델 · 추론 강도"><span class="m">gpt-6.2-sol</span><br><span class="lvl">High</span><br><span style="font-size:11px;color:#8294a9">계속 틀리면 Extra High, 그래도 막히면 <span class="m">gpt-6.2-astra</span></span></td>
-              <td data-l="클로드 코드로 할 경우"><b>Opus 5.5</b> + <code>/effort high</code><br>디버깅이 길어지면 <code>/effort xhigh</code></td>
-              <td data-l="왜 그 강도인가">예외 처리(감긴 몸통, 떨어진 파츠)를 코드로 옮기는 단계입니다. 여기서 아끼면 64개가 다 틀어집니다.</td>
-            </tr>
-            <tr>
-              <td data-l="단계"><b>③ 64종 일괄 실행</b><br><span style="font-size:11.5px;color:#66788e">성공/실패 목록</span></td>
-              <td data-l="세션">새 세션 1회<br><span style="font-size:11.5px;color:#66788e">또는 세션 없이 터미널</span></td>
-              <td data-l="코덱스 모델 · 추론 강도"><span class="m">gpt-6-luna</span><br><span class="lvl">Low</span><br><span style="font-size:11px;color:#8294a9">대부분은 명령 한 줄로 끝</span></td>
-              <td data-l="클로드 코드로 할 경우"><b>Haiku 5.5</b> + <code>/effort low</code></td>
-              <td data-l="왜 그 강도인가">스크립트가 다 하고 AI는 실패 로그를 묶어 주기만 합니다. 판단이 거의 없어 비싼 모델을 쓸 이유가 없습니다.</td>
-            </tr>
-            <tr>
-              <td data-l="단계"><b>④ 포즈 렌더 검수</b><br><span style="font-size:11.5px;color:#66788e">이미지 보고 짚기</span></td>
-              <td data-l="세션">세션 없음 (사람)</td>
-              <td data-l="코덱스 모델 · 추론 강도">—</td>
-              <td data-l="클로드 코드로 할 경우">—</td>
-              <td data-l="왜 그 강도인가">“자연스러운가”는 취향 판단이라 AI에게 맡기면 오히려 왕복이 늘어납니다.</td>
-            </tr>
-            <tr>
-              <td data-l="단계"><b>⑤ 검수 · 수정</b><br><span style="font-size:11.5px;color:#66788e">모델 1개, 짚은 지점만</span></td>
-              <td data-l="세션">새 가벼운 세션<br><span style="font-size:11.5px;color:#66788e">모델마다 하나씩</span></td>
-              <td data-l="코덱스 모델 · 추론 강도"><span class="m">gpt-6-luna</span><br><span class="lvl">Low</span><br><span style="font-size:11px;color:#8294a9">웨이트 수식이 꼬이면 Medium</span></td>
-              <td data-l="클로드 코드로 할 경우"><b>Haiku 5.5</b> + <code>/effort low</code><br>복잡하면 Sonnet 5.5 + low</td>
-              <td data-l="왜 그 강도인가">“3번 본 각도만 완만하게” 수준의 짧은 지시라 생각할 거리가 적습니다. 앞 대화를 물리지 않으니 토큰도 적습니다.</td>
-            </tr>
-            <tr>
-              <td data-l="단계"><b>⑥ Studio 업로드 · 애니메이션 상태 설계</b><br><span style="font-size:11.5px;color:#66788e">idle·swim·attack</span></td>
-              <td data-l="세션">새 세션<br><span style="font-size:11.5px;color:#66788e">모델 1개씩</span></td>
-              <td data-l="코덱스 모델 · 추론 강도"><span class="m">gpt-6.2-sol</span><br><span class="lvl">Medium</span></td>
-              <td data-l="클로드 코드로 할 경우"><b>Sonnet 5.5</b> + <code>/effort medium</code></td>
-              <td data-l="왜 그 강도인가">상태 목록과 전환 규칙을 짜는 중간 난도. 1회성이라 한 번만 제대로 하면 됩니다.</td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-      <p class="src"> 확인 날짜 2026-12-07. 코덱스 모델·추론 단계: OpenAI Codex 문서 <a href="https://learn.chatgpt.com/codex/models">learn.chatgpt.com/codex/models</a> (GPT-6.2 Astra · GPT-6.2 Sol · GPT-6.1 Terra · GPT-6 Luna, 추론 강도 Light(Low)·Medium·High·Extra High·Max·Ultra, 대화 중 <code>/model</code>로 전환). 클로드: Claude Code 문서 <a href="https://code.claude.com/docs/en/model-config">model-config</a>·commands (Opus 5.5 · Sonnet 5.5 · Haiku 5.5, <code>/model</code>·<code>/effort</code>). 플랜마다 쓸 수 있는 모델·사용량이 다르니 콘솔에서 확인하세요.</p>
-
-      <div class="cc"><b>클로드 코드로 할 경우 — 모델 바꾸는 법</b><br>
-      대화 중 <code>/model</code>을 치면 목록이 뜨고, <code>/model opus</code>·<code>/model sonnet</code>·<code>/model haiku</code>처럼 바로 지정할 수 있습니다. 시작할 때는 <code>claude --model opus</code>. 생각량은 <code>/effort low|medium|high|xhigh</code>로 조절하고, <code>Alt+T</code>(맥은 <code>Option+T</code>)는 확장 사고 켜기/끄기입니다. 다만 Opus 5.5·Sonnet 5.5·Haiku 5.5는 사고를 아예 끌 수 없어서, 저렴하게 쓰려면 <b>Haiku 5.5 + low</b>로 낮추는 쪽이 현실적입니다.</div>
-    </div>
-
-    <div class="sec" id="p-spec">
-      <h3>스펙 파일 하나로 규칙 고정</h3>
-      <p class="sd">본 이름·스케일·FBX 설정을 매번 프롬프트에 쓰지 않고 <b>rig_spec.json</b> 한 파일에 적어 둡니다. AI는 이 파일만 읽으면 되고, 64개 결과가 같은 규칙으로 나옵니다.</p>
-      <div class="code"><button class="copy" type="button">복사</button><code>{
+    <div class="more">
+      <details class="more-i" id="p-spec">
+        <summary>rig_spec.json <span>규칙 파일 하나로 {{TOTAL}}종 통일</span></summary>
+        <div class="more-b">
+          <p>작업 폴더에 두면 AI가 이 값만 읽습니다. 본 이름·스케일·FBX 설정을 프롬프트마다 다시 쓰지 않아도 됩니다.</p>
+          <div class="code"><button class="copy" type="button">복사</button><code>{
   "unit":        { "target_height": 2.0, "fbx_scale": 0.01, "apply_unit": true },
   "bones": {
     "root": "Root", "spine": "Spine", "neck": "Neck", "tail": "Tail",
@@ -870,225 +465,48 @@ Blender는 --background 로 실행할 거야.
               "anchored": false, "can_collide": false },
   "anim_states": ["idle", "swim", "attack"]
 }</code></div>
-      <p class="sd" style="margin-bottom:8px">실행은 한 줄입니다. 64개를 대화로 하나씩 시키지 않고 이 명령 한 번으로 돌립니다.</p>
-      <div class="code"><button class="copy" type="button">복사</button><code># Blender 설치 후, 작업 폴더에서
-blender --background --python rig/rig_batch.py -- --spec rig_spec.json --models models/ --out out/</code></div>
-      <p class="src" style="margin-bottom:20px"><code>--background</code>는 화면 없이 도는 모드입니다. 스크립트가 실패한 모델은 <code>out/failed.json</code>에 이유와 함께 남습니다.</p>
-    </div>
+        </div>
+      </details>
 
-    <div class="sec" id="p-token">
-      <h3>토큰 아끼는 실전 규칙</h3>
-      <p class="sd">3만 원대 플랜은 사용량이 넉넉하지 않습니다. 같은 결과를 절반 이하로 얻는 방법만 모았습니다.</p>
-      <ol class="rules">
-        <li><b>모델 파일은 경로만 준다</b> — GLB를 프롬프트에 붙이거나 텍스처·정점을 다 읽히면 한 번에 수만 토큰이 나갑니다. <em>models/…glb</em> 경로와 “필요한 값만 뽑아라” 한 줄이면 충분합니다.</li>
-        <li><b>규칙은 스펙 파일 하나로</b> — 본 이름·스케일·FBX 설정을 프롬프트마다 반복하지 않습니다. <em>rig_spec.json</em>을 읽게 하고, 바뀐 것만 말합니다.</li>
-        <li><b>같은 단계는 세션을 이어 쓴다</b> — ①구조 분석 → ②스크립트는 한 세션에서. 파일을 다시 붙이지 않아도 되고 맥락도 남습니다.</li>
-        <li><b>단계가 바뀌면 새 세션</b> — 64개 로그가 쌓인 세션에서 검수를 시작하면 매 요청마다 그 로그가 따라옵니다. 검수는 <em>모델 1개 + 짚은 지점</em>만 있는 새 창에서.</li>
-        <li><b>64종은 스크립트로 한 번에, 실패만 다시</b> — 모델마다 대화로 시키면 같은 설명을 64번 합니다. <em>일괄 실행 1회 + 실패 5~10개</em>만 재지시.</li>
-        <li><b>포즈 렌더는 작게, 2장만</b> — 검수용은 <em>512px 정면·측면</em>이면 충분합니다. 큰 이미지는 토큰도, 확인 시간도 늘립니다.</li>
-        <li><b>분석 결과는 JSON으로 남긴다</b> — 다음 세션에는 모델 대신 <em>structure.json</em> 하나만 넘깁니다. 같은 분석을 두 번 시키지 않습니다.</li>
-        <li><b>추론 강도를 일에 맞춘다</b> — 판단이 없는 일(일괄 실행·짧은 수정)은 low, 설계·디버깅만 high. 표의 기본값을 그대로 쓰면 됩니다.</li>
-      </ol>
-      <div class="cc"><b>클로드 코드에서 특히:</b> 세션을 이어 쓰면 컨텍스트가 길어져 요청마다 비용이 늘어납니다. 단계가 끝나면 <code>/compact</code>로 요약하거나, 단계를 바꿀 때 새 세션을 열고 필요한 파일 경로만 넘기세요. <code>/clear</code>는 대화를 완전히 비웁니다.</div>
-    </div>
-
-    <div class="sec">
-      <h3>사람이 직접 하는 일 — 섬세한 예외만</h3>
-      <p class="sd">아래 네 가지 말고는 스크립트가 합니다. 손으로 본을 심거나 웨이트를 칠하는 일은 없습니다.</p>
-      <div class="human">
-        <h4>이럴 때만 사람이 손댑니다</h4>
-        <ul>
-          <li><b>포즈 렌더를 보고 짚기</b> — “꼬리가 뻣뻣해”, “지느러미가 끌려와”처럼 증상만 말합니다. 원인은 AI가 찾습니다.</li>
-          <li><b>손가락·얼굴 수준의 미세 조정</b> — 이 64종에는 없지만, 손가락 마디나 표정 본이 필요해지면 그때만 Blender를 엽니다.</li>
-          <li><b>파츠를 뗄지 말지 판단</b> — 자연스러움이 깨지는 분리는 하지 않습니다. 턱·집게처럼 원래 따로 움직이는 것만 뗍니다.</li>
-          <li><b>최종 룩 판정</b> — 게임에 넣고 어색한지 보는 건 사람 몫입니다.</li>
-        </ul>
-      </div>
-    </div>
-
-    <div class="sec" id="p-model">
-      <h3>모델 64종 — 무엇이 달라지나</h3>
-      <p class="sd">분류는 “본이 얼마나 필요한가”입니다. 어떤 분류든 사람이 본을 심지 않고, <b>스크립트가 처리하는 방식만</b> 달라집니다.</p>
-      <div class="tbl-wrap">
-        <table class="stack">
-          <thead><tr><th>분류</th><th>대상</th><th>AI가 하는 일</th><th>사람이 보는 것</th></tr></thead>
-          <tbody>
-            <tr><td data-l="분류"><b>리깅 필수 {{N1}}종</b></td><td data-l="대상">긴 몸통·여러 다리·촉수가 실루엣을 만드는 모델</td><td data-l="AI가 하는 일">중심선을 따라 본 9~26개를 스크립트가 심고 자동 웨이트</td><td data-l="사람이 보는 것">포즈 렌더에서 관절 접힘만 확인</td></tr>
-            <tr><td data-l="분류"><b>부분 리깅 {{N2}}종</b></td><td data-l="대상">꼬리·지느러미·턱·다리 몇 개만 움직이면 되는 모델</td><td data-l="AI가 하는 일">본 2~6개만 심거나, 턱·지느러미를 파츠로 떼어 Motor6D로 연결</td><td data-l="사람이 보는 것">끌려오는 부위가 없는지</td></tr>
-            <tr><td data-l="분류"><b>코드만 {{N3}}종</b></td><td data-l="대상">뭉툭한 몸·껍데기·우산 모양처럼 관절이 없어도 되는 모델</td><td data-l="AI가 하는 일">본 없이 Luau <code>CFrame</code>·<code>Tween</code>·<code>math.sin</code> 코드만 생성</td><td data-l="사람이 보는 것">게임에서 움직임이 자연스러운지</td></tr>
-          </tbody>
-        </table>
-      </div>
-
-      <details class="acc" id="g-a">
-        <summary><span class="no">A</span><span class="t">리깅 필수 {{N1}}종 — 스크립트가 본을 심는 순서<small>중심선 뽑기 · 본 체인 생성 · 자동 웨이트 · 포즈 렌더 · FBX</small></span></summary>
-        <div class="acc-body">
-          <p>아래 순서는 <b>스크립트가 하는 일</b>입니다. 사람은 4번에서 렌더 이미지만 봅니다. 한 번 잘 만든 <code>rig_batch.py</code>를 64개에 그대로 돌리는 게 핵심입니다.</p>
-
-          <h4>0. 준비 — 스크립트 첫 줄들이 하는 일</h4>
+      <details class="more-i" id="p-symptom">
+        <summary>포즈가 이상할 때 <span>증상 4개 · 이 한 줄만 말하면 됩니다</span></summary>
+        <div class="more-b">
           <ul>
-            <li>GLB를 열고 회전·스케일을 적용합니다(Blender API의 <code>transform_apply</code>). 이걸 빼먹으면 본 방향이 틀어집니다.</li>
-            <li>파츠가 40개를 넘는 모델은 정점을 하나로 합칩니다. <b>턱·집게·지느러미처럼 따로 움직일 파츠는 분리 목록에 넣어 합치지 않습니다.</b></li>
-            <li>10만 트라이앵글 이상 7종(바다거북·해마·아귀·피라냐·복어·노틸러스·개복치)은 Decimate 0.3~0.5를 자동 적용해 Roblox 업로드 한도 안으로 줄입니다.</li>
+            <li><b>지느러미·팔이 몸통을 뚫고 나옴</b> → “지느러미 정점 웨이트를 해당 본 1.0, 몸통 웨이트 0으로.”</li>
+            <li><b>반대쪽 바퀴·다른 다리까지 끌려옴</b> → “정점을 가장 가까운 중심선 구간에만 배정해.”</li>
+            <li><b>관절이 접히며 파임</b> → “falloff를 0.35에서 0.5로 넓혀 다시 렌더.”</li>
+            <li><b>모델이 100배로 큼</b> → “fbx_scale 0.01, apply_unit 켜고 다시 내보내.”</li>
           </ul>
+        </div>
+      </details>
 
-          <h4>1. 중심선 뽑기 — 본을 놓을 길</h4>
-          <ol>
-            <li>바운딩 박스와 정점 분포로 몸이 길게 뻗은 축을 찾습니다.</li>
-            <li>그 축을 따라 단면의 무게 중심을 20~40점 찍어 <b>중심선 좌표</b>를 만듭니다. 뱀처럼 감긴 몸은 이 좌표가 곧 본의 길입니다.</li>
-            <li>결과는 <code>rig/&lt;모델&gt;_structure.json</code>에 저장합니다. 다음 세션은 GLB 대신 이 파일만 읽습니다.</li>
-          </ol>
-
-          <h4>2. 본 체인 — Root → Spine → Tail, 갈라지는 곳은 _L/_R</h4>
-          <ol>
-            <li>중심선 위에 <code>Spine1…SpineN</code>을 놓고, 각 본의 head가 앞 본의 tail에 붙게 합니다.</li>
-            <li>머리·꼬리·지느러미는 마지막 본에서 연장하고, 좌우가 갈라지는 곳은 <code>Arm_L</code>/<code>Arm_R</code>처럼 <code>_L</code>·<code>_R</code>을 붙입니다.</li>
-            <li>본은 메시 안쪽에 둡니다(스크립트가 표면까지의 거리를 확인해 안쪽 좌표로 밀어 넣습니다).</li>
-          </ol>
-          <p class="warn-box"><b>본 개수 기준</b> — 긴 몸통은 2~4스터드마다 본 1개(모레이 6~8본), 지느러미·다리는 뿌리+끝 2본, 턱은 1본. 총 9~26본이면 충분하고, <code>rig_spec.json</code>의 <code>max_bones</code>가 이걸 넘지 않게 막습니다.</p>
-
-          <h4>3. 자동 웨이트 + 정리</h4>
-          <ol>
-            <li>메시를 아마추어에 <code>ARMATURE_AUTO</code>로 묶습니다. 대부분 여기서 끝납니다.</li>
-            <li>감긴 몸통·여러 다리처럼 붙은 부분은 <b>정점을 가장 가까운 중심선 구간에만 배정</b>해 반대편이 끌려오지 않게 합니다.</li>
-            <li>껍데기·투구·이빨 같은 단단한 파츠는 해당 본에 1.0으로 고정합니다(<code>hard_parts</code>).</li>
-          </ol>
-
-          <h4>4. 포즈 테스트 렌더 — 사람이 보는 유일한 화면</h4>
-          <ol>
-            <li>관절을 <code>bend_deg</code>(기본 15도)만큼 구부리고, 종류별로 다른 동작(꼬리 흔들기·다리 들기·턱 벌리기)을 넣습니다.</li>
-            <li>512px 정면·측면 등 2~4장을 <code>out/&lt;모델&gt;_pose_*.png</code>로 저장합니다.</li>
-            <li>사람은 이 이미지들을 보고 어색한 곳만 말합니다. 고치는 건 ⑤ 검수·수정 세션에서 값만 바꿔 다시 실행합니다.</li>
-          </ol>
-
-          <h4>5. FBX 내보내기 — 규칙 4개는 spec에 고정</h4>
+      <details class="more-i" id="p-token">
+        <summary>토큰 아끼는 3줄 <span>3만 원대 플랜 기준</span></summary>
+        <div class="more-b">
           <ul>
+            <li><b>모델 파일은 경로만</b> — <code>models/…glb</code>와 “필요한 값만 뽑아라” 한 줄이면 충분합니다.</li>
+            <li><b>단계가 바뀌면 새 세션</b> — {{TOTAL}}개 로그가 쌓인 창에서 검수를 시작하면 매번 그 로그가 따라옵니다.</li>
+            <li><b>판단 없는 일은 낮게</b> — 일괄 실행·짧은 수정은 Low/Haiku, 설계만 High.</li>
+          </ul>
+        </div>
+      </details>
+
+      <details class="more-i" id="p-fbx">
+        <summary>FBX 내보낼 때 4개 <span>스크립트가 맞춰 두지만 확인</span></summary>
+        <div class="more-b">
+          <ul>
+            <li><b>Scale 0.01 · Apply Unit</b> — 안 하면 Studio에서 100배로 커집니다.</li>
+            <li><b>Add Leaf Bones 해제</b> — 끝에 쓸데없는 본이 붙습니다.</li>
             <li><b>Limit to Selected</b> — 메시+아마추어만 내보냅니다.</li>
-            <li><b>Add Leaf Bones 해제</b> — 켜 두면 끝에 쓸데없는 본이 붙어 Studio에서 꼬입니다.</li>
-            <li><b>Scale 0.01 · Apply Unit</b> — Blender는 m, Studio는 스터드 기준이라 이걸 안 하면 100배로 커집니다.</li>
             <li><b>Path Mode Copy + Embed Textures</b> — 텍스처까지 같이 들어갑니다.</li>
-          </ul>
-
-          <h4>6. Roblox Studio에서 애니메이션</h4>
-          <ol>
-            <li>Studio 상단 <b>Avatar</b> 탭 → <b>3D Importer</b>로 FBX를 올립니다. 펫은 Humanoid가 아닌 <b>Model</b>로 둡니다.</li>
-            <li>모델 안에 <code>AnimationController</code>와 <code>Animator</code>를 넣습니다. Animator는 AnimationController의 자식이어야 합니다.</li>
-            <li>애니메이션은 다음 세션에서 상태별로 시킵니다(아래 C 참고). 64개에 같은 상태 목록을 쓰면 클립 이름을 맞추기 쉽습니다.</li>
-          </ol>
-          <div class="code"><button class="copy" type="button">복사</button><code>local animator = script.Parent.AnimationController.Animator
-local anim = Instance.new("Animation")
-anim.AnimationId = "rbxassetid://0000000000"   -- Animation Editor로 저장한 클립 ID
-
-local track = animator:LoadAnimation(anim)
-track.Looped = true
-track:Play()</code></div>
-        </div>
-      </details>
-
-      <details class="acc" id="g-b">
-        <summary><span class="no">B</span><span class="t">부분 리깅 {{N2}}종 — 본 2~6개 아니면 파츠 분리<small>Motor6D는 본 없이 코드로 흔드는 우회법</small></span></summary>
-        <div class="acc-body">
-          <div class="plans">
-            <div class="plan p2"><span class="n">B-1</span><h5>본 2~6개</h5><p>상어·고래는 꼬리 2~3본, 게는 다리 1본씩. 스크립트가 30초에 끝냅니다.</p></div>
-            <div class="plan p2"><span class="n">B-2</span><h5>파츠 분리 + Motor6D</h5><p>턱·지느러미를 떼어 코드로 회전. 본을 안 심으니 자동 웨이트 실패가 없습니다.</p></div>
-            <div class="plan p2"><span class="n">B-3</span><h5>본 + 코드</h5><p>본 2개만 심고 흔들림은 math.sin으로. 손이 가장 적게 갑니다.</p></div>
-          </div>
-
-          <h4 id="g-b1">B-1. 본 2~6개만 심기</h4>
-          <p>A의 0~2단계는 같고 본 개수만 줄어듭니다. 중심선을 따라 2~4번만 연장하면 끝이라, 일괄 실행에서 실패가 가장 적은 묶음입니다.</p>
-          <div class="tbl-wrap">
-            <table class="stack">
-              <thead><tr><th>모델</th><th>본 구성</th><th>스크립트가 넣는 동작</th></tr></thead>
-              <tbody>
-                <tr><td data-l="모델"><b>상어·참치·고래류</b></td><td data-l="본 구성"><code>Root → Body → Tail1 → Tail2</code> (3~4본) + <code>Pectoral_L/R</code></td><td data-l="스크립트가 넣는 동작">꼬리 좌우 15~20°, 가슴지느러미 살짝</td></tr>
-                <tr><td data-l="모델"><b>게·랍스터·새우</b></td><td data-l="본 구성"><code>Body</code> 1본 + 다리마다 1본(6~8본) + <code>Claw_L/R</code></td><td data-l="스크립트가 넣는 동작">다리는 위상차를 주고 물결, 집게는 까딱</td></tr>
-                <tr><td data-l="모델"><b>거북·물개</b></td><td data-l="본 구성"><code>Spine</code> 2본 + 앞·뒤 지느러미 4본</td><td data-l="스크립트가 넣는 동작">앞지느러미는 크게, 뒤는 작게</td></tr>
-                <tr><td data-l="모델"><b>조개</b></td><td data-l="본 구성">껍데기 위·아래 2파츠(경첩)</td><td data-l="스크립트가 넣는 동작">열고 닫기만(각 25°)</td></tr>
-                <tr><td data-l="모델"><b>해파리</b></td><td data-l="본 구성">촉수 6본 (우산은 스케일)</td><td data-l="스크립트가 넣는 동작">촉수는 늦게 따라오기, 우산은 Scale 0.9↔1.1</td></tr>
-              </tbody>
-            </table>
-          </div>
-          <p class="note-box">본 2~4개짜리는 <b>웨이트를 자동으로 칠하는 게 오히려 정확합니다</b>. 자동 웨이트 뒤 꼬리 본 그룹만 남기고 몸통 웨이트를 0으로 지우는 처리를 스크립트가 합니다.</p>
-
-          <h4 id="g-b2">B-2. 파츠 분리 + Motor6D — 본을 안 심는 방법</h4>
-          <p>턱·지느러미가 메시에서 따로 떨어진 조각이면, 본 대신 <b>파츠로 떼어 관절로 연결</b>하고 코드로 돌립니다. 자동 웨이트가 필요 없어 실패가 가장 적습니다.</p>
-          <ol>
-            <li><b>스크립트가 분리</b> — 정점 묶음(연결 요소)을 계산해 떨어진 파츠를 각각 오브젝트로 떼어 냅니다.</li>
-            <li><b>원점을 관절로</b> — 떼어낸 파츠의 원점을 회전축(관절 위치)으로 옮깁니다.</li>
-            <li><b>내보내기</b> — 파츠들을 각각 FBX로 내보내고(스케일 0.01) Studio에서 이름으로 구분합니다.</li>
-            <li><b>Studio에서 연결</b> — 파츠를 <code>Model</code>로 묶고 <code>PrimaryPart</code>를 몸통으로. <code>Motor6D</code>의 <code>Part0</code>=몸통, <code>Part1</code>=턱. 둘 다 <b>Anchored 해제</b>, <b>CanCollide 해제</b>.</li>
-            <li><b>코드로 회전</b> — <code>Motor6D.Transform</code>에 사인파를 넣으면 흔들립니다. Animator 클립으로 넣어도 됩니다.</li>
-          </ol>
-          <div class="code"><button class="copy" type="button">복사</button><code>-- 몸통(Body)에 꼬리(Tail)를 Motor6D로 붙이고 흔들기
-local model = script.Parent                 -- Model
-local body  = model.Body
-local tail  = model.Tail
-
-local motor = Instance.new("Motor6D")
-motor.Name = "TailMotor"
-motor.Part0 = body                          -- 기준이 되는 파츠
-motor.Part1 = tail                          -- 움직일 파츠
-motor.C0 = CFrame.new(0, 0, -body.Size.Z / 2) * CFrame.Angles(0, math.rad(180), 0)
-motor.Parent = body
-
-local RunService = game:GetService("RunService")
-RunService.Heartbeat:Connect(function()
-    local t = os.clock()
-    -- Transform 은 원래 붙은 자세에 더해지는 회전이라 관절이 안 풀립니다
-    motor.Transform = CFrame.Angles(0, math.rad(math.sin(t * 4) * 18), 0)
-end)</code></div>
-          <p class="warn-box"><b>주의</b> — Motor6D는 두 파츠가 <b>같은 조립체(같은 Model 안, Anchored=false)</b>여야 움직입니다. 몸통을 <code>Anchored = true</code>로 두고 나머지를 전부 Anchored 해제하면, 몸통은 제자리에 있고 꼬리만 도는 펫이 됩니다.</p>
-        </div>
-      </details>
-
-      <details class="acc" id="g-c">
-        <summary><span class="no">C</span><span class="t">코드만 {{N3}}종 — Luau로 움직이기<small>CFrame · Tween · math.sin / 리깅 없이 5분</small></span></summary>
-        <div class="acc-body">
-          <p>뭉툭한 몸, 껍데기, 우산 모양처럼 <b>관절이 없어도 되는 실루엣</b>은 본을 심지 않습니다. AI가 Luau 스크립트만 만들어 주면 끝입니다.</p>
-          <h4>기본형 — 사인파로 흔들기(가장 많이 씀)</h4>
-          <div class="code"><button class="copy" type="button">복사</button><code>local RunService = game:GetService("RunService")
-local model = script.Parent
-local base = model:GetPivot()                 -- 원래 자리·자세
-local t0 = os.clock()
-
-RunService.Heartbeat:Connect(function()
-    local t = os.clock() - t0
-    -- 위아래로 0.25스터드, 좌우로 4도 흔들기
-    local bob = CFrame.new(0, math.sin(t * 2) * 0.25, 0)
-    local sway = CFrame.Angles(0, math.rad(math.sin(t * 1.3) * 4), 0)
-    model:PivotTo(base * bob * sway)
-end)</code></div>
-          <h4>Tween으로 열고 닫기(조개·껍데기)</h4>
-          <div class="code"><button class="copy" type="button">복사</button><code>local TweenService = game:GetService("TweenService")
-local lid = script.Parent.Lid            -- 위쪽 껍데기 파츠
-
-local close = CFrame.Angles(0, 0, 0)
-local open  = CFrame.Angles(math.rad(-25), 0, 0)
-
-local tw = TweenService:Create(lid,
-    TweenInfo.new(1.2, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true),
-    { CFrame = lid.CFrame * open })       -- -1 = 무한 반복, true = 왕복
-tw:Play()</code></div>
-          <p class="note-box"><b>업그레이드 기준</b> — 코드만으로 만족스럽지 않고 "몸이 꺾여야 한다" 싶어지면, 그때 <a href="#g-b1" style="color:#0b6b61;font-weight:700">B-1</a>로 넘어가 본 2개만 심습니다. 처음부터 풀 리깅을 할 필요는 없습니다.</p>
-        </div>
-      </details>
-
-      <details class="acc">
-        <summary><span class="no">✓</span><span class="t">업로드 전 점검 — 스크립트가 확인하는 것<small>스케일 · 트라이앵글 · Anchored · Animator</small></span></summary>
-        <div class="acc-body">
-          <ul>
-            <li>FBX 설정 네 개(<b>Scale 0.01 · Apply Unit · Add Leaf Bones 해제 · Limit to Selected</b>)가 <code>rig_spec.json</code> 값과 같은가?</li>
-            <li>모델 키가 1~3스터드 안에 들어오는가? 펫은 2스터드 정도가 적당합니다.</li>
-            <li>10만 트라이앵글을 넘는 모델은 Decimate로 줄였는가? (Roblox 업로드 한도)</li>
-            <li>파츠 분리 방식이면 <b>Anchored·CanCollide</b>를 전부 해제했는가?</li>
-            <li>애니메이션을 쓰려면 <code>AnimationController</code> + <code>Animator</code>가 모델 안에 있는가?</li>
-            <li>본 이름에 한글·공백이 없는가? Studio 스크립트에서 <code>WaitForChild("Spine1")</code>로 찾을 때 문제가 됩니다.</li>
           </ul>
         </div>
       </details>
     </div>
   </div>
 </section>
+
+
 
 <footer>
   <div class="wrap">
@@ -1142,6 +560,43 @@ var CAT = { 1: ['리깅 필수', 'b1', 'ai-0'], 2: ['부분 리깅', 'b2', 'ai-1
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function fill(s, m) {
     return s.replace(/\{(\w+)\}/g, function (_, k) { return esc(m[k] == null ? '' : m[k]); });
+  }
+  function plain(s, m) {
+    return String(s).replace(/\{(\w+)\}/g, function (_, k) { return m[k] == null ? '' : String(m[k]); });
+  }
+
+  // 이 모델을 AI에게 시키는 프롬프트 — 파일명과 본 설계가 자동으로 채워집니다
+  function buildPrompt(m, rig) {
+    var s = m.s || 'model';
+    if (m.rc === 'code') {
+      return 'models/' + m.f + ' 은(는) 리깅 없이 Luau로만 움직여 줘.\n\n'
+        + '- Model의 PrimaryPart를 몸통으로, Anchored·CanCollide 해제\n'
+        + '- Script 하나로 math.sin 부유 + 살짝 기울임 (진폭은 모델 크기에 맞춰)\n'
+        + '- 결과: out/' + s + '_motion.lua 와 붙이는 순서 3줄\n'
+        + '- 본을 심거나 Studio 업로드는 아직 하지 마';
+    }
+    if (m.rc === 'shell') {
+      return 'models/' + m.f + ' 를 열고, 본 대신 껍데기를 위·아래 파츠로 나눠 경첩 Motor6D로 움직이게 해 줘.\n\n'
+        + '- 위 껍데기를 분리하고 원점을 경첩 위치로 옮기기\n'
+        + '- Studio에서 Motor6D: Part0=아래 껍데기, Part1=위 껍데기, C0에 경첩 위치\n'
+        + '- Tween 또는 Animator로 0°↔-25° 열고 닫기\n'
+        + '- 결과: out/' + s + '_top.fbx · out/' + s + '_bottom.fbx, 스케일 0.01';
+    }
+    if (m.rc === 'goblinshark') {
+      return 'models/' + m.f + ' 를 열고 리깅해 줘. 턱만 떼어 Motor6D로 돌리는 쪽이 가볍습니다.\n\n'
+        + '- 아래턱·아가미 파츠만 분리(이빨은 턱에 합치기), 원점을 턱 관절로\n'
+        + '- 본을 심는다면 Tail 2 · Jaw 1 · 가슴지느러미 2 = 6본\n'
+        + '- Studio Motor6D: Part0=머리, Part1=턱, 0°↔25° 열고 닫기\n'
+        + '- 결과: out/' + s + '.fbx, 포즈 렌더 2장(턱 벌린 모습), out/' + s + '_report.json\n'
+        + '- 애니메이션과 Studio 업로드는 아직 하지 마';
+    }
+    return 'models/' + m.f + ' 를 열고, 아래 설계대로 본을 심어서 out/' + s + '.fbx 로 내보내 줘.\n\n'
+      + '본 설계: ' + plain(rig.how, m) + (m.b ? '\n본 구조: ' + m.b : '') + '\n\n'
+      + '- 몸통 중심선을 따라 본을 놓고, 각 본 head는 앞 본 tail에 붙이기\n'
+      + '- 턱·집게·지느러미처럼 따로 움직일 파츠만 분리, 나머지는 합치기\n'
+      + '- 자동 웨이트 후 관절을 15도씩 구부려 포즈 렌더 2장(정면·측면)\n'
+      + '- 결과: out/' + s + '.fbx, out/' + s + '_pose_front.png, out/' + s + '_pose_side.png, out/' + s + '_report.json\n'
+      + '- 스케일 0.01 · Add Leaf Bones 해제, 애니메이션과 Studio 업로드는 아직 하지 마';
   }
 
   // ── cards ──
@@ -1219,12 +674,16 @@ var CAT = { 1: ['리깅 필수', 'b1', 'ai-0'], 2: ['부분 리깅', 'b2', 'ai-1
 
     var body = el('m-body');
     body.innerHTML =
+      '<div class="field"><h4>이 모델 AI한테 시키는 프롬프트</h4>' +
+        '<div class="prompt"><div class="ph"><b>그대로 복사해서 붙여 넣기</b>' +
+        '<button class="copy" type="button">복사</button></div><pre><code id="m-pr"></code></pre></div></div>' +
       '<div class="field"><h4>본 설계 (스펙)</h4><p class="bones">' + fill(rig.how, m) + '</p></div>' +
       '<div class="field"><h4>스크립트가 하는 일</h4><ol class="steps">' +
         rig.steps.map(function (s) { return '<li>' + s.replace(/\{(\w+)\}/g, function (_, k) { return '<b>' + esc(m[k] == null ? '' : m[k]) + '</b>'; }) + '</li>'; }).join('') +
       '</ol></div>' +
       (m.b ? '<div class="field"><h4>본 구조</h4><p class="bones">' + esc(m.b) + '</p></div>' : '') +
       (m.code ? '<div class="field"><h4>Luau 예시</h4><div class="code"><button class="copy" type="button">복사</button><code>' + esc(m.code) + '</code></div></div>' : '');
+    el('m-pr').textContent = buildPrompt(m, rig);
 
     var meta = el('m-meta');
     meta.innerHTML = '<span>' + m.t.replace(/\B(?=(\d{3})+(?!\d))/g, ',') + ' tris</span><span>파츠 ' + m.p + '</span><span>' + m.d + '</span>' +
@@ -1273,7 +732,7 @@ var CAT = { 1: ['리깅 필수', 'b1', 'ai-0'], 2: ['부분 리깅', 'b2', 'ai-1
   document.addEventListener('click', function (e) {
     var cp = e.target.closest('.copy');
     if (!cp) return;
-    var holder = cp.closest('.code') || cp.closest('.prompt') || cp.closest('.tpl');
+    var holder = cp.closest('.code') || cp.closest('.prompt') || cp.closest('.ask') || cp.closest('.tpl');
     if (!holder) return;
     var code = holder.querySelector('code').textContent;
     navigator.clipboard.writeText(code).then(function () {
@@ -1308,6 +767,13 @@ var CAT = { 1: ['리깅 필수', 'b1', 'ai-0'], 2: ['부분 리깅', 'b2', 'ai-1
     }
   });
   openGuideTarget(location.hash);
+  // 상단 스트립에서 접힌 항목을 바로 펼치기
+  document.querySelectorAll('.strip a').forEach(function (a) {
+    a.addEventListener('click', function () {
+      var t = document.querySelector(a.getAttribute('href'));
+      if (t && t.tagName === 'DETAILS') t.open = true;
+    });
+  });
 })();
 </script>
 </body>
