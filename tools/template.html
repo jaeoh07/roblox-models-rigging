@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>수중 펫 64종 · AI 리깅 파이프라인 (코덱스 기준)</title>
-<meta name="description" content="Meshy GLB 64종을 AI에게 넘겨 본을 심고, 포즈 사진을 보고 어색한 관절만 고치는 5단계. 깔기 → 넣기 → 프롬프트 → 검수 → Studio 확인, 복사용 프롬프트 포함.">
+<title>게임 몬스터 63종 · AI 리깅 파이프라인 (코덱스 기준)</title>
+<meta name="description" content="TalkFile GLB 63종(Stage 1~10)을 AI에게 넘겨 본을 심고, 포즈 사진을 보고 어색한 관절만 고치는 5단계. 깔기 → 넣기 → 프롬프트 → 검수 → Studio 확인, 모델별 복사용 프롬프트 포함.">
 <meta name="theme-color" content="#081627">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐟</text></svg>">
@@ -71,6 +71,22 @@ h1 span { color: var(--mint); }
 .srow input { width: 100%; padding: 10px 14px; border-radius: 10px; border: 1px solid var(--line);
   background: #fff; font: inherit; font-size: 14px; color: var(--ink); outline: none; }
 .srow input:focus { border-color: #9fd9d1; box-shadow: 0 0 0 3px rgba(46,211,191,.14); }
+
+/* ── stage filter row ──────────────────── */
+.sbar { display: flex; align-items: center; gap: 8px; padding: 0 0 8px; }
+.stlab { flex: 0 0 auto; font-size: 9.5px; letter-spacing: .12em; font-weight: 800; color: #93a5ba; }
+.stages { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+.stages::-webkit-scrollbar { display: none; }
+.stg { flex: 0 0 auto; border: 1px solid var(--line); background: #fff; border-radius: 8px;
+  padding: 5px 10px; font: inherit; font-size: 12px; font-weight: 700; color: var(--ink-2);
+  cursor: pointer; font-variant-numeric: tabular-nums; transition: background .15s, color .15s, border-color .15s; }
+.stg:hover { border-color: #cfe0ee; }
+.stg.active { background: var(--ink); color: #fff; border-color: var(--ink); }
+.stage-tag { position: absolute; top: 8px; right: 8px; font-size: 10px; font-weight: 800; letter-spacing: .02em;
+  padding: 4px 8px; border-radius: 999px; color: #23384f; background: rgba(255,255,255,.92);
+  box-shadow: 0 3px 10px rgba(9,22,39,.14); font-variant-numeric: tabular-nums; }
+.dialog .stage-tag { position: static; display: inline-block; margin-left: 6px; box-shadow: none;
+  background: #eef3fa; color: #3f556d; border: 1px solid #e1e9f2; }
 
 /* ── quick guide strip ──────────────────── */
 .strip { display: flex; gap: 8px; overflow-x: auto; padding: 12px 0 4px; scrollbar-width: none; }
@@ -267,6 +283,9 @@ footer .fnote { margin: 10px 0 0; color: #7d92ab; }
   .stats span { font-size: 10.5px; padding: 4px 9px; }
   .stats b { font-size: 11.5px; }
   .bar .wrap { padding: 7px 0; gap: 8px; }
+  .sbar { padding: 0 0 7px; gap: 6px; }
+  .stg { padding: 4px 9px; font-size: 11.5px; }
+  .stage-tag { top: 6px; right: 6px; font-size: 9.5px; padding: 3px 7px; }
   .tab { padding: 7px 11px; font-size: 12.5px; }
   .tab .long { display: none; } .tab .short { display: inline; }
   .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; padding-bottom: 40px; }
@@ -296,15 +315,16 @@ footer .fnote { margin: 10px 0 0; color: #7d92ab; }
 <body>
 <header class="hero">
   <div class="wrap">
-    <div class="eyebrow">Meshy GLB 64종 · Codex → Blender → Roblox</div>
-    <h1>수중 펫 64종 <span>AI 리깅 파이프라인</span></h1>
-    <p class="lede">리깅도 애니메이션도 AI가 합니다. <b>모델 파일을 AI에게 주고 → 본을 심는 스크립트로 {{TOTAL}}종을 한 번에 돌리고 → 포즈 사진을 보고 어색한 곳만 짚습니다.</b> 사람은 본을 직접 심지 않습니다.</p>
+    <div class="eyebrow">TalkFile GLB 63종 · Stage 1~10 · Codex → Blender → Roblox</div>
+    <h1>게임 몬스터 63종 <span>AI 리깅 파이프라인</span></h1>
+    <p class="lede">리깅도 애니메이션도 AI가 합니다. <b>새 데모 파일 63종을 stage1~stage10 폴더 그대로 AI에게 주고 → 본을 심는 스크립트로 한 번에 돌리고 → 포즈 사진을 보고 어색한 곳만 짚습니다.</b> 사람은 본을 직접 심지 않습니다.</p>
     <div class="stats">
       <span><b>{{TOTAL}}</b>종</span>
       <span class="k1"><b>{{N1}}</b>리깅 필수</span>
       <span class="k2"><b>{{N2}}</b>부분 리깅</span>
       <span class="k3"><b>{{N3}}</b>코드만</span>
-      <span>원본 {{SRC}} · 중복 {{DUP}} 제외</span>
+      <span><b>Stage 1~{{STAGES}}</b></span>
+      <span>원본 {{SRC}} · 중복 {{DUP}}</span>
       <span>사람 손은 <b>검수만</b></span>
     </div>
   </div>
@@ -323,7 +343,11 @@ footer .fnote { margin: 10px 0 0; color: #7d92ab; }
     </button>
   </div>
   <div class="wrap srow" id="srow">
-    <input id="q" type="search" placeholder="이름·파일명 검색 (예: 상어, crab, 모레이)" autocomplete="off" enterkeyhint="search">
+    <input id="q" type="search" placeholder="이름·파일명 검색 (예: 상어, crab, 곰치, stage3)" autocomplete="off" enterkeyhint="search">
+  </div>
+  <div class="wrap sbar">
+    <span class="stlab">STAGE</span>
+    <div class="stages" id="stages" role="group" aria-label="스테이지 필터"></div>
   </div>
 </div>
 
@@ -363,7 +387,7 @@ footer .fnote { margin: 10px 0 0; color: #7d92ab; }
         <div class="fbody">
           <h3>파일 넣기</h3>
           <p class="fline">작업 폴더에 <code>models/</code>를 만들고 <b>.glb {{TOTAL}}개</b>를 넣습니다.</p>
-          <p class="fsub">AI에게는 이 폴더 경로만 알려 주면 됩니다. 모델 파일을 통째로 붙이지 않습니다.</p>
+          <p class="fsub">받은 zip의 <code>models_korean/stage1~stage{{STAGES}}</code> 폴더를 그대로 <code>models/</code> 안에 넣으면 됩니다. AI에게는 이 폴더 경로만 알려 주고 모델 파일을 통째로 붙이지 않습니다.</p>
         </div>
       </li>
 
@@ -376,12 +400,13 @@ footer .fnote { margin: 10px 0 0; color: #7d92ab; }
           <div class="ask">
             <div class="ask-h"><b>① 구조 분석 + 본 심기 스크립트</b><button class="copy" type="button">복사</button></div>
             <p class="mdl"><span>Codex · gpt-6.2-sol · High</span><span>Claude · Opus 5.5 · high</span></p>
-            <pre><code>models/ 폴더의 .glb {{TOTAL}}개를 읽고, 본을 심는 Blender 파이썬 스크립트 rig/rig_batch.py 를 만들어 직접 실행해 줘.
+            <pre><code>models/stage1~stage{{STAGES}} 폴더의 .glb {{TOTAL}}개를 읽고, 본을 심는 Blender 파이썬 스크립트 rig/rig_batch.py 를 만들어 직접 실행해 줘.
 
+- 모델은 전부 1메시·1파츠·스킨 0개야. 아마추어를 새로 만들고 메시를 붙이는 것부터 시작
 - 모델마다 중심선을 뽑아 Spine1…N, 각 본 head는 앞 본 tail에 붙이기
-- 턱·집게·지느러미처럼 따로 움직일 파츠만 분리, 나머지는 합치기
+- 다리·촉수·지느러미처럼 따로 움직일 부위는 정점 묶음으로 먼저 나누기 (합칠 파츠는 없음)
 - 본 이름·스케일·FBX 설정은 rig_spec.json 값 그대로
-- 결과: out/모델이름.fbx, 포즈 렌더 2장(정면·측면), out/모델이름_report.json
+- 결과: out/모델이름.fbx (예: out/stage1-게.fbx), 포즈 렌더 2장(정면·측면), out/모델이름_report.json
 - 실패한 모델은 out/failed.json 에 이유와 함께, 멈추지 말고 끝까지
 - 애니메이션과 Studio 업로드는 아직 하지 마</code></pre>
           </div>
@@ -503,9 +528,9 @@ footer .fnote { margin: 10px 0 0; color: #7d92ab; }
 
 <footer>
   <div class="wrap">
-    <p><b>수중 펫 {{TOTAL}}종 · AI 리깅 파이프라인</b> · 썸네일 Three.js 렌더링(1024px → 512px WebP) · 분류는 GLB JSON 청크와 삼각형 연결 요소 기준입니다.</p>
-    <p>드라이브 원본 {{SRC}}개에서 SHA256 중복 {{DUP}}개를 제외한 {{TOTAL}}종 · GitHub: <a href="https://github.com/jaeoh07/roblox-models-rigging" target="_blank" rel="noopener">jaeoh07/roblox-models-rigging</a></p>
-    <p class="fnote">라벨: <b style="color:#ff8fa4">리깅 필수</b> = 본 체인 없으면 실루엣이 안 살아남 · <b style="color:#f5c165">부분 리깅</b> = 본 2~6개 또는 파츠 분리 · <b style="color:#5fe3d3">코드만</b> = Luau로 충분</p>
+    <p><b>게임 몬스터 {{TOTAL}}종 · AI 리깅 파이프라인</b> · 썸네일 Three.js 렌더링(1024px → 512px WebP) · 분류는 GLB 안의 메시·스킨·삼각형 수를 읽어 매긴 것입니다.</p>
+    <p>드라이브 <code>TalkFile_models_korean.zip</code>의 <code>models_korean/stage1~stage{{STAGES}}</code> 폴더에서 꺼낸 {{SRC}}개(SHA256 중복 {{DUP}}개) · GitHub: <a href="https://github.com/jaeoh07/roblox-models-rigging" target="_blank" rel="noopener">jaeoh07/roblox-models-rigging</a></p>
+    <p class="fnote">라벨: <b style="color:#ff8fa4">리깅 필수</b> = 본 7개 이상, 몸이 여러 마디로 꺾여야 실루엣이 살아남 · <b style="color:#f5c165">부분 리깅</b> = 본 2~6개 또는 파츠 분리(Motor6D) · <b style="color:#5fe3d3">코드만</b> = Luau 스크립트로 충분</p>
   </div>
 </footer>
 
@@ -516,7 +541,7 @@ footer .fnote { margin: 10px 0 0; color: #7d92ab; }
     <div class="dialog-inner">
       <div class="pic"><img id="m-img" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" alt=""></div>
       <div class="content">
-        <div><span class="app-badge" id="m-badge"></span></div>
+        <div><span class="app-badge" id="m-badge"></span><span class="stage-tag" id="m-stage"></span></div>
         <h3 id="m-title"></h3>
         <p class="en" id="m-en"></p>
         <p class="file" id="m-file"></p>
@@ -547,7 +572,7 @@ var CAT = { 1: ['리깅 필수', 'b1', 'ai-0'], 2: ['부분 리깅', 'b2', 'ai-1
   var stoggle = document.getElementById('stoggle');
   var countEl = document.getElementById('count');
   var emptyEl = document.getElementById('empty');
-  var filter = 'all', term = '';
+  var filter = 'all', stage = 'all', term = '';
   var visible = [];
 
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
@@ -560,35 +585,36 @@ var CAT = { 1: ['리깅 필수', 'b1', 'ai-0'], 2: ['부분 리깅', 'b2', 'ai-1
 
   // 이 모델을 AI에게 시키는 프롬프트 — 파일명과 본 설계가 자동으로 채워집니다
   function buildPrompt(m, rig) {
-    var s = m.s || 'model';
-    if (m.rc === 'code') {
-      return 'models/' + m.f + ' 은(는) 리깅 없이 Luau로만 움직여 줘.\n\n'
-        + '- Model의 PrimaryPart를 몸통으로, Anchored·CanCollide 해제\n'
-        + '- Script 하나로 math.sin 부유 + 살짝 기울임 (진폭은 모델 크기에 맞춰)\n'
-        + '- 결과: out/' + s + '_motion.lua 와 붙이는 순서 3줄\n'
-        + '- 본을 심거나 Studio 업로드는 아직 하지 마';
-    }
+    var base = m.f.replace(/\.glb$/i, '');
+    var head = '대상: Stage ' + m.g + ' · ' + m.n + ' — models/' + m.f + '\n\n';
     if (m.rc === 'shell') {
-      return 'models/' + m.f + ' 를 열고, 본 대신 껍데기를 위·아래 파츠로 나눠 경첩 Motor6D로 움직이게 해 줘.\n\n'
-        + '- 위 껍데기를 분리하고 원점을 경첩 위치로 옮기기\n'
+      return head + '본 대신 껍데기를 위·아래 파츠로 나눠 경첩 Motor6D로 움직이게 해 줘.\n\n'
+        + '- 위 껍데기(또는 몸통)를 분리하고 원점을 경첩 위치로 옮기기\n'
         + '- Studio에서 Motor6D: Part0=아래 껍데기, Part1=위 껍데기, C0에 경첩 위치\n'
         + '- Tween 또는 Animator로 0°↔-25° 열고 닫기\n'
-        + '- 결과: out/' + s + '_top.fbx · out/' + s + '_bottom.fbx, 스케일 0.01';
+        + '- 결과: out/' + base + '_top.fbx · out/' + base + '_bottom.fbx, 스케일 0.01';
     }
-    if (m.rc === 'goblinshark') {
-      return 'models/' + m.f + ' 를 열고 리깅해 줘. 턱만 떼어 Motor6D로 돌리는 쪽이 가볍습니다.\n\n'
-        + '- 아래턱·아가미 파츠만 분리(이빨은 턱에 합치기), 원점을 턱 관절로\n'
-        + '- 본을 심는다면 Tail 2 · Jaw 1 · 가슴지느러미 2 = 6본\n'
-        + '- Studio Motor6D: Part0=머리, Part1=턱, 0°↔25° 열고 닫기\n'
-        + '- 결과: out/' + s + '.fbx, 포즈 렌더 2장(턱 벌린 모습), out/' + s + '_report.json\n'
-        + '- 애니메이션과 Studio 업로드는 아직 하지 마';
+    if (m.rc === 'rigged') {
+      return head + '이 파일은 이미 리깅과 Idle 클립이 들어 있는 완성본이야. 새로 리깅하지 말고 기준으로만 확인해 줘.\n\n'
+        + '- Armature 본 이름·개수와 Leviathan_Idle 클립 길이 확인\n'
+        + '- 스케일 0.01 · Add Leaf Bones 꺼짐이 어떻게 적용됐는지 기록\n'
+        + '- 결과: out/' + base + '_spec.json (본 이름 목록·클립 길이·스케일)\n'
+        + '- 다른 모델 결과와 비교할 체크리스트 3줄';
     }
-    return 'models/' + m.f + ' 를 열고, 아래 설계대로 본을 심어서 out/' + s + '.fbx 로 내보내 줘.\n\n'
-      + '본 설계: ' + plain(rig.how, m) + (m.b ? '\n본 구조: ' + m.b : '') + '\n\n'
+    if (m.code) {
+      return head + '이 모델은 리깅 없이 Luau로만 움직여 줘.\n\n'
+        + '- Model의 PrimaryPart를 몸통으로, Anchored·CanCollide 해제\n'
+        + '- Script 하나로 math.sin 부유 + 살짝 기울임 (진폭은 모델 크기에 맞춰)\n'
+        + '- 결과: out/' + base + '_motion.lua 와 붙이는 순서 3줄\n'
+        + '- 본을 심거나 Studio 업로드는 아직 하지 마';
+    }
+    return head + '이 모델에 아래 설계대로 본을 심어서 out/' + base + '.fbx 로 내보내 줘.\n\n'
+      + '본 설계: ' + plain(rig.how, m) + '\n본 구조: ' + m.b + '\n\n'
+      + '- 이 파일은 1메시·1파츠·스킨 0개야. 아마추어를 새로 만들고 메시를 붙여서 시작\n'
       + '- 몸통 중심선을 따라 본을 놓고, 각 본 head는 앞 본 tail에 붙이기\n'
-      + '- 턱·집게·지느러미처럼 따로 움직일 파츠만 분리, 나머지는 합치기\n'
+      + '- 다리·촉수·지느러미처럼 따로 움직일 부위는 정점 묶음(vertex group)으로 먼저 나누기\n'
       + '- 자동 웨이트 후 관절을 15도씩 구부려 포즈 렌더 2장(정면·측면)\n'
-      + '- 결과: out/' + s + '.fbx, out/' + s + '_pose_front.png, out/' + s + '_pose_side.png, out/' + s + '_report.json\n'
+      + '- 결과: out/' + base + '.fbx, out/' + base + '_pose_front.png, out/' + base + '_pose_side.png, out/' + base + '_report.json\n'
       + '- 스케일 0.01 · Add Leaf Bones 해제, 애니메이션과 Studio 업로드는 아직 하지 마';
   }
 
@@ -605,7 +631,8 @@ var CAT = { 1: ['리깅 필수', 'b1', 'ai-0'], 2: ['부분 리깅', 'b2', 'ai-1
     el.setAttribute('aria-label', m.n + ' 상세 보기');
     el.innerHTML =
       '<div class="thumb"><img src="' + m.i + '" alt="' + esc(m.n) + ' 3D 렌더링" loading="lazy" decoding="async" width="512" height="512">' +
-        '<span class="badge ' + c[1] + '">' + c[0] + '</span></div>' +
+        '<span class="badge ' + c[1] + '">' + c[0] + '</span>' +
+        '<span class="stage-tag">Stage ' + m.g + '</span></div>' +
       '<div class="body"><h3>' + esc(m.n) + '</h3><p class="en">' + esc(m.e) + '</p>' +
         '<p class="why">' + esc(m.r) + '</p>' +
         '<p class="method">' + esc(m.m) + '</p>' +
@@ -622,11 +649,15 @@ var CAT = { 1: ['리깅 필수', 'b1', 'ai-0'], 2: ['부분 리깅', 'b2', 'ai-1
     cards.forEach(function (c, i) {
       var m = MODELS[i];
       var okCat = filter === 'all' || String(m.c) === filter;
+      var okStage = stage === 'all' || String(m.g) === stage;
       var okTerm = !term || m.k.indexOf(term) !== -1;
-      if (okCat && okTerm) { visible.push(i); c.hidden = false; } else { c.hidden = true; }
+      if (okCat && okStage && okTerm) { visible.push(i); c.hidden = false; } else { c.hidden = true; }
     });
     emptyEl.hidden = visible.length !== 0;
-    countEl.textContent = (filter === 'all' ? '전체 ' : '선택 ') + visible.length + '종';
+    var label = [];
+    if (stage !== 'all') label.push('Stage ' + stage);
+    if (filter !== 'all') label.push(CAT[filter][0]);
+    countEl.textContent = (label.length ? label.join(' · ') + ' · ' : '전체 ') + visible.length + '종';
   }
 
   tabs.forEach(function (t) {
@@ -638,6 +669,32 @@ var CAT = { 1: ['리깅 필수', 'b1', 'ai-0'], 2: ['부분 리깅', 'b2', 'ai-1
     });
   });
   q.addEventListener('input', apply);
+
+  // ── stage chips ──
+  var stgWrap = document.getElementById('stages');
+  var stgBtns = [];
+  (function () {
+    var all = document.createElement('button');
+    all.type = 'button'; all.className = 'stg active'; all.dataset.s = 'all'; all.textContent = '전체';
+    stgWrap.appendChild(all); stgBtns.push(all);
+    for (var st = 1; st <= 10; st++) {
+      var n = 0;
+      MODELS.forEach(function (m) { if (m.g === st) n++; });
+      if (!n) continue;
+      var b = document.createElement('button');
+      b.type = 'button'; b.className = 'stg'; b.dataset.s = String(st);
+      b.textContent = String(st);
+      b.setAttribute('aria-label', 'Stage ' + st + ' · ' + n + '종');
+      stgWrap.appendChild(b); stgBtns.push(b);
+    }
+  })();
+  stgBtns.forEach(function (b) {
+    b.addEventListener('click', function () {
+      stgBtns.forEach(function (x) { x.classList.remove('active'); });
+      b.classList.add('active');
+      stage = b.dataset.s; apply();
+    });
+  });
   stoggle.addEventListener('click', function () {
     var on = srow.classList.toggle('on');
     stoggle.setAttribute('aria-expanded', on ? 'true' : 'false');
@@ -657,6 +714,7 @@ var CAT = { 1: ['리깅 필수', 'b1', 'ai-0'], 2: ['부분 리깅', 'b2', 'ai-1
     badge.textContent = c[0];
     badge.className = 'app-badge ' + c[1];
     el('m-title').textContent = m.n;
+    el('m-stage').textContent = 'Stage ' + m.g;
     el('m-en').textContent = m.e;
     el('m-file').textContent = m.f;
     el('m-reason').textContent = m.r;

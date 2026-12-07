@@ -30,6 +30,9 @@ with sync_playwright() as p:
     page.wait_for_timeout(500)
 
     out['cards'] = page.eval_on_selector_all('.card', 'e => e.length')
+    out['stage_chips'] = page.eval_on_selector_all('.stg', 'e => e.map(x => x.textContent)')
+    out['stage_tags'] = page.eval_on_selector_all('.card .stage-tag', 'e => e.length')
+    out['stage_tag_sample'] = page.eval_on_selector_all('.card .stage-tag', 'e => e.slice(0,3).map(x => x.textContent)')
     out['body_m'] = page.evaluate('document.body.scrollHeight')
     out['guide_m'] = page.evaluate("Math.round(document.getElementById('guide').getBoundingClientRect().height)")
     out['guide_top_m'] = page.evaluate("Math.round(document.getElementById('guide').getBoundingClientRect().top+scrollY)")
@@ -41,12 +44,23 @@ with sync_playwright() as p:
     out['asks'] = page.eval_on_selector_all('.ask', 'e => e.length')
     out['ask_copy'] = page.eval_on_selector_all('.ask .copy', 'e => e.length')
     out['more'] = page.eval_on_selector_all('details.more-i', 'e => e.length')
-    out['more_open_default'] = page.eval_on_selector_all('details.more-i[open]', 'e => e.length')
-    out['dead_anchors'] = page.evaluate(
-        """() => ['p-prep','p-words','p-ask','p-check','p-where','p-table','p-model']
-            .filter(id => document.getElementById(id)).length""")
     out['strip'] = page.eval_on_selector_all('.strip a', 'e => e.map(x => x.textContent.trim())')
     out['body_overflow'] = page.evaluate("document.documentElement.scrollWidth + '/' + window.innerWidth")
+
+    # stage filter: Stage 3 → 5종
+    page.click('.stg[data-s="3"]')
+    page.wait_for_timeout(250)
+    out['stage3_visible'] = page.eval_on_selector_all('.card:not([hidden])', 'e => e.length')
+    out['stage3_count_text'] = page.eval_on_selector('#count', 'e => e.textContent')
+    # stage 3 + 리깅 필수
+    page.click('.tab[data-f="1"]')
+    page.wait_for_timeout(250)
+    out['stage3_rig1_visible'] = page.eval_on_selector_all('.card:not([hidden])', 'e => e.length')
+    out['stage3_rig1_names'] = page.eval_on_selector_all('.card:not([hidden]) h3', 'e => e.map(x => x.textContent)')
+    page.click('.tab[data-f="all"]')
+    page.click('.stg[data-s="all"]')
+    page.wait_for_timeout(250)
+    out['all_visible'] = page.eval_on_selector_all('.card:not([hidden])', 'e => e.length')
 
     # lazy images
     h = page.evaluate('document.body.scrollHeight')
@@ -57,10 +71,11 @@ with sync_playwright() as p:
         page.wait_for_timeout(90)
         h = page.evaluate('document.body.scrollHeight')
     page.wait_for_timeout(2000)
-    imgs = page.eval_on_selector_all('.card img', 'els => els.map(e => ({s:(e.currentSrc||"").split("/").pop(), ok: e.complete && e.naturalWidth>0}))')
+    imgs = page.eval_on_selector_all('.card img', 'els => els.map(e => ({s:(e.currentSrc||"").split("/").pop(), ok: e.complete && e.naturalWidth>0, w:e.naturalWidth}))')
     out['img_total'] = len(imgs)
     out['img_ok'] = sum(1 for i in imgs if i['ok'])
     out['img_bad'] = [i['s'] for i in imgs if not i['ok']]
+    out['img_size'] = sorted({i['w'] for i in imgs})
 
     # flow copy button
     page.evaluate("window.scrollTo(0,0)")
@@ -70,9 +85,7 @@ with sync_playwright() as p:
     cps[0].click()
     page.wait_for_timeout(250)
     out['flow_copy_label'] = cps[0].inner_text()
-    out['flow_clip_head'] = page.evaluate('navigator.clipboard.readText()').split('\n')[0][:70] if False else 'skip'
     page.screenshot(path=OUT + '/n-flow-m.png')
-    page.screenshot(path=OUT + '/n-flow-m2.png', full_page=False)
 
     # 더보기 열기
     page.evaluate("document.getElementById('p-spec').open = true")
@@ -90,12 +103,14 @@ with sync_playwright() as p:
     page.click('.card:not([hidden])')
     page.wait_for_timeout(600)
     out['modal_title'] = page.eval_on_selector('#m-title', 'e => e.textContent')
+    out['modal_stage'] = page.eval_on_selector('#m-stage', 'e => e.textContent')
     out['modal_fields'] = page.eval_on_selector_all('#m-body h4', 'e => e.map(x => x.textContent)')
     pr = page.eval_on_selector('#m-pr', 'e => e.textContent')
     out['prompt_len'] = len(pr)
-    out['prompt_head'] = pr.split('\n')[:4]
-    out['prompt_has_file'] = 'Crimson_Jormungandr' in pr
-    out['prompt_has_23'] = '23본' in pr
+    out['prompt_head'] = pr.split('\n')[:5]
+    out['prompt_has_file'] = 'models/stage10-요르문간드.glb' in pr
+    out['prompt_has_bones'] = '20본' in pr
+    out['prompt_has_out'] = 'out/stage10-요르문간드.fbx' in pr
     page.click('#m-body .prompt .copy')
     page.wait_for_timeout(300)
     out['modal_copy_label'] = page.eval_on_selector('#m-body .prompt .copy', 'e => e.textContent')
@@ -105,13 +120,15 @@ with sync_playwright() as p:
     page.keyboard.press('Escape')
     page.wait_for_timeout(250)
 
-    # 코드 모델 모달
-    page.fill('#q', '복어')
+    # 코드 모델 모달 (불가사리 — Luau)
+    page.fill('#q', '불가사리')
     page.wait_for_timeout(350)
     page.click('.card:not([hidden])')
     page.wait_for_timeout(500)
     out['code_modal'] = page.eval_on_selector('#m-title', 'e => e.textContent')
     out['code_prompt_head'] = page.eval_on_selector('#m-pr', 'e => e.textContent').split('\n')[0]
+    out['code_has_luau'] = page.eval_on_selector_all('#m-body .code code', 'e => e.length')
+    page.screenshot(path=OUT + '/n-modal-code-m.png')
     page.keyboard.press('Escape')
     page.wait_for_timeout(200)
 
@@ -124,37 +141,47 @@ with sync_playwright() as p:
     page.keyboard.press('Escape')
     page.wait_for_timeout(200)
 
+    # 팽귄 모달 (새 레시피)
+    page.fill('#q', '팽귄')
+    page.wait_for_timeout(350)
+    page.click('.card:not([hidden])')
+    page.wait_for_timeout(500)
+    out['penguin_bones'] = page.eval_on_selector('#m-body .bones', 'e => e.textContent')[:120]
+    page.keyboard.press('Escape')
+    page.wait_for_timeout(200)
+
     out['console_errors'] = errors
     out['failed_requests'] = failed
 
     # desktop
     ctx2 = b.new_context(viewport={'width': 1280, 'height': 900})
     p2 = ctx2.new_page()
-    e2 = []
+    e2, f2 = [], []
     p2.on('console', lambda m: e2.append(m.type + ': ' + m.text) if m.type == 'error' else None)
     p2.on('pageerror', lambda e: e2.append('pageerror: ' + str(e)))
+    p2.on('requestfailed', lambda r: f2.append(r.url))
     p2.goto('http://127.0.0.1:8899/index.html', wait_until='networkidle')
     p2.wait_for_timeout(500)
     out['body_d'] = p2.evaluate('document.body.scrollHeight')
     out['guide_d'] = p2.evaluate("Math.round(document.getElementById('guide').getBoundingClientRect().height)")
     out['flow_d'] = p2.evaluate("Math.round(document.getElementById('p-flow').getBoundingClientRect().height)")
     out['desk_overflow'] = p2.evaluate("document.documentElement.scrollWidth + '/' + window.innerWidth")
+    out['desk_cards_row'] = p2.evaluate("getComputedStyle(document.getElementById('grid')).gridTemplateColumns.split(' ').length")
     p2.evaluate("document.getElementById('guide').scrollIntoView({block:'start'})")
     p2.wait_for_timeout(400)
     p2.screenshot(path=OUT + '/n-flow-d.png')
-    p2.evaluate("document.getElementById('p-flow').scrollIntoView({block:'start'})")
-    p2.wait_for_timeout(300)
-    p2.screenshot(path=OUT + '/n-flow-d2.png')
     p2.evaluate('window.scrollTo(0,0)')
     p2.wait_for_timeout(300)
     p2.screenshot(path=OUT + '/n-top-d.png')
     out['desk_errors'] = e2
+    out['desk_failed'] = f2
 
     # 320px
     ctx3 = b.new_context(viewport={'width': 320, 'height': 700}, is_mobile=True, has_touch=True)
     p3 = ctx3.new_page()
     p3.goto('http://127.0.0.1:8899/index.html', wait_until='networkidle')
     out['w320_overflow'] = p3.evaluate("document.documentElement.scrollWidth + '/' + window.innerWidth")
+    p3.screenshot(path=OUT + '/n-top-320.png')
     p3.evaluate("document.getElementById('p-flow').scrollIntoView({block:'start'})")
     p3.wait_for_timeout(300)
     p3.screenshot(path=OUT + '/n-flow-320.png')

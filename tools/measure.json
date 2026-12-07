@@ -1,0 +1,1140 @@
+{
+ "stage1-게.glb": {
+  "tris": 10428,
+  "verts": 7456,
+  "parts": 1,
+  "size": [
+   0.95,
+   0.305,
+   0.702
+  ],
+  "skins": 0,
+  "joints": [],
+  "anims": [],
+  "sha": "2fa7e5697f7bb9a2a7b34a48e77d44e1b19c858888d7f5b46505d36601019d3b",
+  "bytes": 1412368,
+  "gen": "https://github.com/mikedh/trimesh",
+  "stage": 1,
+  "file": "stage1-게.glb"
+ },
+ "stage1-톱상어.glb": {
+  "tris": 9897,
+  "verts": 8035,
+  "parts": 1,
+  "size": [
+   0.958,
+   0.253,
+   0.272
+  ],
+  "skins": 0,
+  "joints": [],
+  "anims": [],
+  "sha": "4eecb15dd21e4a79015186ffe058d284262d02717bda875a17c6c411f117b295",
+  "bytes": 1291344,
+  "gen": "https://github.com/mikedh/trimesh",
+  "stage": 1,
+  "file": "stage1-톱상어.glb"
+ },
+ "stage1-망둑어.glb": {
+  "tris": 9270,
+  "verts": 7908,
+  "parts": 1,
+  "size": [
+   0.324,
+   0.329,
+   0.956
+  ],
+  "skins": 0,
+  "joints": [],
+  "anims": [],
+  "sha": "0d029ceb757efc29ddaa071fec335bd2d4ef42731021d59e94e2522065d40b94",
+  "bytes": 1315856,
+  "gen": "https://github.com/mikedh/trimesh",
+  "stage": 1,
+  "file": "stage1-망둑어.glb"
+ },
+ "stage1-넙치.glb": {
+  "tris": 10202,
+  "verts": 7473,
+  "parts": 1,
+  "size": [
+   0.95,
+   0.478,
+   0.148
+  ],
+  "skins": 0,
+  "joints": [],
+  "anims": [],
+  "sha": "902f0c63a4f031a8b992598d30d243aa93df63462d29daa32ef8bb5d57991651",
+  "bytes": 1492284,
+  "gen": "https://github.com/mikedh/trimesh",
+  "stage": 1,
+  "file": "stage1-넙치.glb"
+ },
+ "stage1-조개.glb": {
+  "tris": 12336,
+  "verts": 8861,
+  "parts": 1,
+  "size": [
+   0.951,
+   0.614,
+   0.947
+  ],
+  "skins": 0,
+  "joints": [],
+  "anims": [],
+  "sha": "c89aed5d79ccdcf0423752f7325a8f7d5bf7a9d60a3a17d0bf543307b5caa968",
+  "bytes": 1340164,
+  "gen": "https://github.com/mikedh/trimesh",
+  "stage": 1,
+  "file": "stage1-조개.glb"
+ },
+ "stage2-흰동가리.glb": {
+  "tris": 10291,
+  "verts": 7780,
+  "parts": 1,
+  "size": [
+   0.566,
+   0.566,
+   0.956
+  ],
+  "skins": 0,
+  "joints": [],
+  "anims": [],
+  "sha": "a4e7717f0d083e41723ef05f86498ee0f042d90f0364413ab36d84dce63e3f71",
+  "bytes": 1289036,
+  "gen": "https://github.com/mikedh/trimesh",
+  "stage": 2,
+  "file": "stage2-흰동가리.glb"
+ },
+ "stage2-바다뱀.glb": {
+  "tris": 10420,
+  "verts": 7952,
+  "parts": 1,
+  "size": [
+   0.433,
+   0.29,
+   0.952
+  ],
+  "skins": 0,
+  "joints": [],
+  "anims": [],
+  "sha": "f4fa642065433878e1a82fe3ee5c10ada7818dcab0058580f64bddbc8f855513",
+  "bytes": 1335168,
+  "gen": "https://github.com/mikedh/trimesh",
+  "stage": 2,
+  "file": "stage2-바다뱀.glb"
+ },
+ "stage2-복어.glb": {
+  "tris": 16278,
+  "verts": 13025,
+  "parts": 1,
+  "size": [
+   1.685,
+   1.612,
+   1.903
+  ],
+  "skins": 0,
+  "joints": [],
+  "anims": [],
+  "sha": "9a99a3317362b1cb64274126f09f10ccf7e5a3a52224f1ba62f0ba016b85c1c8",
+  "bytes": 726688,
+  "gen": "glTF-Transform v4.5.1",
+  "stage": 2,
+  "file": "stage2-복어.glb"
+ },
+ "stage2-비취 가오리.glb": {
+  "tris": 10209,
+  "verts": 8263,
+  "parts": 1,
+  "size": [
+   0.77,
+   0.137,
+   0.951
+  ],
+  "skins": 0,
+  "joints": [],
+  "anims": [],
+  "sha": "a6a920c1c0ed1cdd7264da6ea833709c9753ee40e50181cadaf97c9bd26dd1c3",
+  "bytes": 1498888,
+  "gen": "https://github.com/mikedh/trimesh",
+  "stage": 2,
+  "file": "stage2-비취 가오리.glb"
+ },
+ "stage2-앵무고기.glb": {
+  "tris": 9621,
+  "verts": 7654,
+  "parts": 1,
+  "size": [
+   0.462,
+   0.483,
+   0.956
+  ],
+  "skins": 0,
+  "joints": [],
+  "anims": [],
+  "sha": "5272f3c2091338314eeaa90f53becd1ab4737a0fb688aafc487a8538a482ff89",
+  "bytes": 1307464,
+  "gen": "https://github.com/mikedh/trimesh",
+  "stage": 2,
+  "file": "stage2-앵무고기.glb"
+ },
+ "stage3-켈프 거북.glb": {
+  "tris": 17496,
+  "verts": 15243,
+  "parts": 1,
+  "size": [
+   1.528,
+   1.095,
+   1.9
+  ],
+  "skins": 0,
+  "joints": [],
+  "anims": [],
+  "sha": "7d722befa84bfb754971af160e2ac25bb8cf755743e5d1e72de8ff38fd43782a",
+  "bytes": 961336,
+  "gen": "glTF-Transform v4.5.1",
+  "stage": 3,
+  "file": "stage3-켈프 거북.glb"
+ },
+ "stage3-곰치.glb": {
+  "tris": 10866,
+  "verts": 7766,
+  "parts": 1,
+  "size": [
+   0.581,
+   0.297,
+   0.953
+  ],
+  "skins": 0,
+  "joints": [],
+  "anims": [],
+  "sha": "8a359c8fc76954c9a86ac0129d6e2ea7eabc9e04715f92554cdcb1f273cfc4ad",
+  "bytes": 1333024,
+  "gen": "https://github.com/mikedh/trimesh",
+  "stage": 3,
+  "file": "stage3-곰치.glb"
+ },
+ "stage3-피라냐.glb": {
+  "tris": 17500,
+  "verts": 14980,
+  "parts": 1,
+  "size": [
+   0.823,
+   1.055,
+   1.903
+  ],
+  "skins": 0,
+  "joints": [],
+  "anims": [],
+  "sha": "6d19c01628007473028fcc4949a41113a2b6481da835ae0fe44a95de213b9bd8",
+  "bytes": 854488,
+  "gen": "glTF-Transform v4.5.1",
+  "stage": 3,
+  "file": "stage3-피라냐.glb"
+ },
+ "stage3-불가사리.glb": {
+  "tris": 12534,
+  "verts": 9131,
+  "parts": 1,
+  "size": [
+   0.951,
+   0.781,
+   0.167
+  ],
+  "skins": 0,
+  "joints": [],
+  "anims": [],
+  "sha": "cd395e7e1015d43c5bb1d321df0821cc720e4e067ac84c77933ff6f1a0d3c69e",
+  "bytes": 1277700,
+  "gen": "https://github.com/mikedh/trimesh",
+  "stage": 3,
+  "file": "stage3-불가사리.glb"
+ },
+ "stage3-나뭇잎해마.glb": {
+  "tris": 17500,
+  "verts": 14412,
+  "parts": 1,
+  "size": [
+   0.695,
+   1.671,
+   1.903
+  ],
+  "skins": 0,
+  "joints": [],
+  "anims": [],
+  "sha": "616ab4cf22a5ce957f8be613805d9deaafedb1b9a772fc692548c23201e8e629",
+  "bytes": 829404,
+  "gen": "glTF-Transform v4.5.1",
+  "stage": 3,
+  "file": "stage3-나뭇잎해마.glb"
+ },
+ "stage4-참치.glb": {
+  "tris": 11900,
+  "verts": 8160,
+  "parts": 1,
+  "size": [
+   0.787,
+   1.066,
+   2.0
+  ],
+  "skins": 0,
+  "joints": [],
+  "anims": [],
+  "sha": "d2b17001576855e234045c670e9629cfc851c1873fd84253e8fdd28019fb3ccb",
+  "bytes": 1664140,
+  "gen": "pygltflib@v1.16.5",
+  "stage": 4,
+  "file": "stage4-참치.glb"
+ },
+ "stage4-갑주 실러켄스.glb": {
+  "tris": 13880,
+  "verts": 10104,
+  "parts": 1,
+  "size": [
+   0.965,
+   1.178,
+   2.0
+  ],
+  "skins": 0,
+  "joints": [],
+  "anims": [],
+  "sha": "67cc6d9e0dc9ad3cb49f56c2db909a66044b95917a11a624c414d85c1f42300e",
+  "bytes": 2196928,
+  "gen": "pygltflib@v1.16.5",
+  "stage": 4,
+  "file": "stage4-갑주 실러켄스.glb"
+ },
+ "stage4-개복치.glb": {
+  "tris": 17493,
+  "verts": 15893,
+  "parts": 1,
+  "size": [
+   1.114,
+   1.732,
+   2.0
+  ],
+  "skins": 0,
+  "joints": [],
+  "anims": [],
+  "sha": "2eff7704a371b2fee97ac3924026f45c73c1c45d7c35b6dc612824d9e18a5649",
+  "bytes": 2144700,
+  "gen": "glTF-Transform v4.5.1",
+  "stage": 4,
+  "file": "stage4-개복치.glb"
+ },
+ "stage4-푸른 등불어.glb": {
+  "tris": 17499,
+  "verts": 16780,
+  "parts": 1,
+  "size": [
+   1.254,
+   1.163,
+   1.999
+  ],
+  "skins": 0,
+  "joints": [],
+  "anims": [],
+  "sha": "fcb8beff312fd0b53c07f98f8ee74bde5af77998e253d3992815b33efeefc840",
+  "bytes": 2178508,
+  "gen": "glTF-Transform v4.5.1",
+  "stage": 4,
+  "file": "stage4-푸른 등불어.glb"
+ },
+ "stage4-석주고래.glb": {
+  "tris": 13449,
+  "verts": 10502,
+  "parts": 1,
+  "size": [
+   0.649,
+   0.443,
+   0.953
+  ],
+  "skins": 0,
+  "joints": [],
+  "anims": [],
+  "sha": "a6d6052a83d74877832e270799058571b5a31d2b7d47c902b104c28e7f70d19a",
+  "bytes": 1925080,
+  "gen": "https://github.com/mikedh/trimesh",
+  "stage": 4,
+  "file": "stage4-석주고래.glb"
+ },
+ "stage4-앵무조개.glb": {
+  "tris": 17499,
+  "verts": 15925,
+  "parts": 1,
+  "size": [
+   1.12,
+   1.345,
+   1.998
+  ],
+  "skins": 0,
+  "joints": [],
+  "anims": [],
+  "sha": "87b2e41388e830a4f1ee9c7cf247ceb83d3fbd0f12322e5baf7f096860e1960f",
+  "bytes": 2230056,
+  "gen": "glTF-Transform v4.5.1",
+  "stage": 4,
+  "file": "stage4-앵무조개.glb"
+ },
+ "stage5-철갑달팽이.glb": {
+  "tris": 15568,
+  "verts": 11529,
+  "parts": 1,
+  "size": [
+   1.528,
+   1.297,
+   2.0
+  ],
+  "skins": 0,
+  "joints": [],
+  "anims": [],
+  "sha": "4e011930a2493520bbc51a64e9b58b260713d2d1633a7d792b16328f1232a60d",
+  "bytes": 2457556,
+  "gen": "pygltflib@v1.16.5",
+  "stage": 5,
+  "file": "stage5-철갑달팽이.glb"
+ },
+ "stage5-철문어.glb": {
+  "tris": 15404,
+  "verts": 11116,
+  "parts": 1,
+  "size": [
+   2.0,
+   1.037,
+   1.944
+  ],
+  "skins": 0,
+  "joints": [],
+  "anims": [],
+  "sha": "acd6f6d21b9e2408e0b4f47d675d6a7aeba3d644116703c5cb582823b06983de",
+  "bytes": 2470740,
+  "gen": "pygltflib@v1.16.5",
+  "stage": 5,
+  "file": "stage5-철문어.glb"
+ },
+ "stage5-황철 만타.glb": {
+  "tris": 15410,
+  "verts": 11347,
+  "parts": 1,
+  "size": [
+   2.0,
+   0.67,
+   1.989
+  ],
+  "skins": 0,
+  "joints": [],
+  "anims": [],
+  "sha": "8c6317e9d159ab9fdfaae75337b6c861abb7f1d4fcfc0ba9c9656e55b94fb3aa",
+  "bytes": 2568604,
+  "gen": "pygltflib@v1.16.5",
+  "stage": 5,
+  "file": "stage5-황철 만타.glb"
+ },
+ "stage5-황철상어.glb": {
+  "tris": 15032,
+  "verts": 10926,
+  "parts": 1,
+  "size": [
+   1.066,
+   0.829,
+   2.0
+  ],
+  "skins": 0,
+  "joints": [],
+  "anims": [],
+  "sha": "2f095d266885e8be5f76d4f36f1f5ff13a13701150ab9807ae8fd9ceddd51f71",
+  "bytes": 2398580,
+  "gen": "pygltflib@v1.16.5",
+  "stage": 5,
+  "file": "stage5-황철상어.glb"
+ },
+ "stage5-열수 새우.glb": {
+  "tris": 14707,
+  "verts": 10777,
+  "parts": 1,
+  "size": [
+   0.747,
+   0.676,
+   2.0
+  ],
+  "skins": 0,
+  "joints": [],
+  "anims": [],
+  "sha": "00a3dea350700dcde3c0bb6646dc03fb7ebcb9dd11baa5ded6f180eb8975dfab",
+  "bytes": 2152156,
+  "gen": "pygltflib@v1.16.5",
+  "stage": 5,
+  "file": "stage5-열수 새우.glb"
+ },
+ "stage5-예티게.glb": {
+  "tris": 15195,
+  "verts": 11310,
+  "parts": 1,
+  "size": [
+   2.0,
+   1.09,
+   1.697
+  ],
+  "skins": 0,
+  "joints": [],
+  "anims": [],
+  "sha": "6ffeb5574f922fa1ab92e44b3cefa4b862982f51244eccaa5a0605d5e8e3aec1",
+  "bytes": 2474020,
+  "gen": "pygltflib@v1.16.5",
+  "stage": 5,
+  "file": "stage5-예티게.glb"
+ },
+ "stage6-청새치.glb": {
+  "tris": 15334,
+  "verts": 11107,
+  "parts": 1,
+  "size": [
+   0.672,
+   0.757,
+   2.0
+  ],
+  "skins": 0,
+  "joints": [],
+  "anims": [],
+  "sha": "b8485e9ad325fcab88011075819ab94d5d24a00ee338ef2dbd94a1e8ae59818d",
+  "bytes": 2085148,
+  "gen": "pygltflib@v1.16.5",
+  "stage": 6,
+  "file": "stage6-청새치.glb"
+ },
+ "stage6-대왕오징어.glb": {
+  "tris": 15220,
+  "verts": 10622,
+  "parts": 1,
+  "size": [
+   0.643,
+   0.605,
+   2.0
+  ],
+  "skins": 0,
+  "joints": [],
+  "anims": [],
+  "sha": "a7defa229a452eb3c5680560eba205d502f3fedd119c39b83bea7955fa848f69",
+  "bytes": 1806164,
+  "gen": "pygltflib@v1.16.5",
+  "stage": 6,
+  "file": "stage6-대왕오징어.glb"
+ },
+ "stage6-펠리컨장어.glb": {
+  "tris": 13851,
+  "verts": 12663,
+  "parts": 1,
+  "size": [
+   1.153,
+   1.331,
+   2.0
+  ],
+  "skins": 0,
+  "joints": [],
+  "anims": [],
+  "sha": "f88d0fdcea3783e99dc4c5151ec4ba9d3d0390437f7e159950bc10a2b6ddf567",
+  "bytes": 2240456,
+  "gen": "pygltflib@v1.16.5",
+  "stage": 6,
+  "file": "stage6-펠리컨장어.glb"
+ },
+ "stage6-바티노무스.glb": {
+  "tris": 13117,
+  "verts": 11988,
+  "parts": 1,
+  "size": [
+   1.137,
+   0.673,
+   2.0
+  ],
+  "skins": 0,
+  "joints": [],
+  "anims": [],
+  "sha": "27b2e9c54aa4fef9cd49475e6248957fffd6ea5ef3f50fbc53cc5a0287e765d5",
+  "bytes": 2232572,
+  "gen": "pygltflib@v1.16.5",
+  "stage": 6,
+  "file": "stage6-바티노무스.glb"
+ },
+ "stage6-수정 향유고래.glb": {
+  "tris": 9811,
+  "verts": 8557,
+  "parts": 1,
+  "size": [
+   0.852,
+   0.751,
+   2.0
+  ],
+  "skins": 0,
+  "joints": [],
+  "anims": [],
+  "sha": "4c8cadd7c7f0cabd84c5dcc9f9f5b33f65041f7def6172fe3da5eab744307045",
+  "bytes": 2163976,
+  "gen": "pygltflib@v1.16.5",
+  "stage": 6,
+  "file": "stage6-수정 향유고래.glb"
+ },
+ "stage6-자수정 해파리.glb": {
+  "tris": 15698,
+  "verts": 10731,
+  "parts": 1,
+  "size": [
+   1.761,
+   2.0,
+   1.418
+  ],
+  "skins": 0,
+  "joints": [],
+  "anims": [],
+  "sha": "6527fe19b4792b86ced57fca4e0fa4689061fe51c0eca4b27dbe7292c43dd9e4",
+  "bytes": 2185924,
+  "gen": "pygltflib@v1.16.5",
+  "stage": 6,
+  "file": "stage6-자수정 해파리.glb"
+ },
+ "stage7-하프물범.glb": {
+  "tris": 15340,
+  "verts": 10796,
+  "parts": 1,
+  "size": [
+   1.207,
+   0.955,
+   2.0
+  ],
+  "skins": 0,
+  "joints": [],
+  "anims": [],
+  "sha": "087d94c92284705ad0373d0dc56e79845df1a704dbea17c401dfd5255f4b986c",
+  "bytes": 1999044,
+  "gen": "pygltflib@v1.16.5",
+  "stage": 7,
+  "file": "stage7-하프물범.glb"
+ },
+ "stage7-그린란드 상어.glb": {
+  "tris": 15065,
+  "verts": 10802,
+  "parts": 1,
+  "size": [
+   0.777,
+   0.706,
+   2.0
+  ],
+  "skins": 0,
+  "joints": [],
+  "anims": [],
+  "sha": "ac58f61e9905c88891534b83c88a1a3eafdb7fa479f72a2c3ffc134c77f7184a",
+  "bytes": 2711320,
+  "gen": "pygltflib@v1.16.5",
+  "stage": 7,
+  "file": "stage7-그린란드 상어.glb"
+ },
+ "stage7-팽귄.glb": {
+  "tris": 15252,
+  "verts": 10395,
+  "parts": 1,
+  "size": [
+   1.722,
+   1.689,
+   2.0
+  ],
+  "skins": 0,
+  "joints": [],
+  "anims": [],
+  "sha": "8f6ef4266ab14d3da7e95edbcd78b3203f0151897526c06da50f24cc396318fd",
+  "bytes": 1831180,
+  "gen": "pygltflib@v1.16.5",
+  "stage": 7,
+  "file": "stage7-팽귄.glb"
+ },
+ "stage7-바다코끼리.glb": {
+  "tris": 15208,
+  "verts": 11508,
+  "parts": 1,
+  "size": [
+   1.32,
+   1.24,
+   2.0
+  ],
+  "skins": 0,
+  "joints": [],
+  "anims": [],
+  "sha": "3d8fa4c324afbdbd211df0cbac933cf2c262bfca27a588a1cf032ff9412b7e32",
+  "bytes": 2663976,
+  "gen": "pygltflib@v1.16.5",
+  "stage": 7,
+  "file": "stage7-바다코끼리.glb"
+ },
+ "stage7-빙결 오징어.glb": {
+  "tris": 13940,
+  "verts": 13419,
+  "parts": 1,
+  "size": [
+   1.352,
+   0.748,
+   2.0
+  ],
+  "skins": 0,
+  "joints": [],
+  "anims": [],
+  "sha": "551afa42d44121e43d17c303c02207210417f2ae060df1ca31899c774257c4f8",
+  "bytes": 4181688,
+  "gen": "pygltflib@v1.16.5",
+  "stage": 7,
+  "file": "stage7-빙결 오징어.glb"
+ },
+ "stage7-남극빙어.glb": {
+  "tris": 15687,
+  "verts": 10554,
+  "parts": 1,
+  "size": [
+   0.726,
+   0.937,
+   2.0
+  ],
+  "skins": 0,
+  "joints": [],
+  "anims": [],
+  "sha": "34721fb7c06148f28d6691478f292c8c4aa7d4b9bf30c6eaae723ef60bee1f45",
+  "bytes": 2335008,
+  "gen": "pygltflib@v1.16.5",
+  "stage": 7,
+  "file": "stage7-남극빙어.glb"
+ },
+ "stage7-일각고래.glb": {
+  "tris": 15154,
+  "verts": 11423,
+  "parts": 1,
+  "size": [
+   1.165,
+   0.715,
+   2.0
+  ],
+  "skins": 0,
+  "joints": [],
+  "anims": [],
+  "sha": "d1af92ab262e5755bafb5bfd2cffff1b0522f6a7e1704d264fe28040e86d37f9",
+  "bytes": 2491312,
+  "gen": "pygltflib@v1.16.5",
+  "stage": 7,
+  "file": "stage7-일각고래.glb"
+ },
+ "stage8-화산 문어.glb": {
+  "tris": 15500,
+  "verts": 11542,
+  "parts": 1,
+  "size": [
+   2,
+   1.037,
+   1.88
+  ],
+  "skins": 0,
+  "joints": [],
+  "anims": [],
+  "sha": "e23ba0d5e430e8c4ccec157992de0529792ad98a68daa1954f4789abc51600ed",
+  "bytes": 2063208,
+  "gen": "Khronos glTF Blender I/O v5.2.41",
+  "stage": 8,
+  "file": "stage8-화산 문어.glb"
+ },
+ "stage8-흑요석 가재.glb": {
+  "tris": 15500,
+  "verts": 11988,
+  "parts": 1,
+  "size": [
+   0.881,
+   0.672,
+   2
+  ],
+  "skins": 0,
+  "joints": [],
+  "anims": [],
+  "sha": "74142ef8c47bda54b4310e7c1a2145700b455e7a939c837ca294e25b35c1f7d4",
+  "bytes": 2526164,
+  "gen": "Khronos glTF Blender I/O v5.2.41",
+  "stage": 8,
+  "file": "stage8-흑요석 가재.glb"
+ },
+ "stage8-둔클레오스테우스.glb": {
+  "tris": 15500,
+  "verts": 11653,
+  "parts": 1,
+  "size": [
+   0.771,
+   0.9,
+   2
+  ],
+  "skins": 0,
+  "joints": [],
+  "anims": [],
+  "sha": "7df191ee66f586af95c3a3568fc3f98276240ba29a31a29d35f55994ca3b3772",
+  "bytes": 2407096,
+  "gen": "Khronos glTF Blender I/O v5.2.41",
+  "stage": 8,
+  "file": "stage8-둔클레오스테우스.glb"
+ },
+ "stage8-마그마 상어.glb": {
+  "tris": 14401,
+  "verts": 10614,
+  "parts": 1,
+  "size": [
+   0.638,
+   0.812,
+   2
+  ],
+  "skins": 0,
+  "joints": [],
+  "anims": [],
+  "sha": "e4bf87a1ec185084d154e420bb0deb71a3b20638b32445e941111a74c04b67b0",
+  "bytes": 2291368,
+  "gen": "Khronos glTF Blender I/O v5.2.41",
+  "stage": 8,
+  "file": "stage8-마그마 상어.glb"
+ },
+ "stage8-불꽃 성게.glb": {
+  "tris": 15132,
+  "verts": 11368,
+  "parts": 1,
+  "size": [
+   2,
+   1.918,
+   1.761
+  ],
+  "skins": 0,
+  "joints": [],
+  "anims": [],
+  "sha": "1bd219f8a79a58d827ba73a89bc437898cc4f76196336d5295d5518071918c7d",
+  "bytes": 2291148,
+  "gen": "Khronos glTF Blender I/O v5.2.41",
+  "stage": 8,
+  "file": "stage8-불꽃 성게.glb"
+ },
+ "stage8-붉은 돌고래.glb": {
+  "tris": 15499,
+  "verts": 11215,
+  "parts": 1,
+  "size": [
+   0.86,
+   0.862,
+   2.205
+  ],
+  "skins": 0,
+  "joints": [],
+  "anims": [],
+  "sha": "dba9e5f7f148879610d46f76b893c439f0b19bb0f1d7469ab0ae2c63c5c4bef8",
+  "bytes": 3503084,
+  "gen": "Khronos glTF Blender I/O v5.2.41",
+  "stage": 8,
+  "file": "stage8-붉은 돌고래.glb"
+ },
+ "stage8-블롭피쉬.glb": {
+  "tris": 15298,
+  "verts": 11342,
+  "parts": 1,
+  "size": [
+   1.625,
+   0.766,
+   2
+  ],
+  "skins": 0,
+  "joints": [],
+  "anims": [],
+  "sha": "5fe28b440c364a424ef88a8ae7f9603ffd04e1a8b77bb17b466348e1fb7cd0d9",
+  "bytes": 2105488,
+  "gen": "Khronos glTF Blender I/O v5.2.41",
+  "stage": 8,
+  "file": "stage8-블롭피쉬.glb"
+ },
+ "stage9-킹크랩.glb": {
+  "tris": 15787,
+  "verts": 11602,
+  "parts": 1,
+  "size": [
+   1.738,
+   0.766,
+   2.0
+  ],
+  "skins": 0,
+  "joints": [],
+  "anims": [],
+  "sha": "3a08e1f2e440cd79ba5de82b6c09dc7129cabe8399cdb051a04baa14e4c91f78",
+  "bytes": 2679939,
+  "gen": "pygltflib@v1.16.5",
+  "stage": 9,
+  "file": "stage9-킹크랩.glb"
+ },
+ "stage9-공허 히드라.glb": {
+  "tris": 15804,
+  "verts": 11463,
+  "parts": 1,
+  "size": [
+   0.269,
+   1.084,
+   2.0
+  ],
+  "skins": 0,
+  "joints": [],
+  "anims": [],
+  "sha": "21923ab1069c621e9f1006faae6413fe071b4d68de2bc1707459347e7396eb7f",
+  "bytes": 2268199,
+  "gen": "pygltflib@v1.16.5",
+  "stage": 9,
+  "file": "stage9-공허 히드라.glb"
+ },
+ "stage9-메갈로돈.glb": {
+  "tris": 15411,
+  "verts": 10655,
+  "parts": 1,
+  "size": [
+   0.823,
+   0.591,
+   2.0
+  ],
+  "skins": 0,
+  "joints": [],
+  "anims": [],
+  "sha": "796f625baf04391335d77b226493eddd02702f4cdf73b2d81aa23b34c82eebe4",
+  "bytes": 2128041,
+  "gen": "pygltflib@v1.16.5",
+  "stage": 9,
+  "file": "stage9-메갈로돈.glb"
+ },
+ "stage9-플레시오사우르스.glb": {
+  "tris": 15823,
+  "verts": 11082,
+  "parts": 1,
+  "size": [
+   1.178,
+   0.747,
+   2.0
+  ],
+  "skins": 0,
+  "joints": [],
+  "anims": [],
+  "sha": "956d2913870fef03992a8e180d5a31c1799ff4a73732e7bc409f36524a767e5a",
+  "bytes": 1981279,
+  "gen": "pygltflib@v1.16.5",
+  "stage": 9,
+  "file": "stage9-플레시오사우르스.glb"
+ },
+ "stage9-블룹.glb": {
+  "tris": 15483,
+  "verts": 10035,
+  "parts": 1,
+  "size": [
+   0.999,
+   0.724,
+   2.0
+  ],
+  "skins": 0,
+  "joints": [],
+  "anims": [],
+  "sha": "ddfd8c2a458677e11df5bda5bd947815d0e888f64dd173e219860be737a65dcd",
+  "bytes": 1647667,
+  "gen": "pygltflib@v1.16.5",
+  "stage": 9,
+  "file": "stage9-블룹.glb"
+ },
+ "stage9-세이렌.glb": {
+  "tris": 15288,
+  "verts": 12005,
+  "parts": 1,
+  "size": [
+   0.326,
+   0.938,
+   2.0
+  ],
+  "skins": 0,
+  "joints": [],
+  "anims": [],
+  "sha": "ad900272b24b63249776ebe3f7e8499e13dcbb9fc7f8103505627648497221c9",
+  "bytes": 2574246,
+  "gen": "pygltflib@v1.16.5",
+  "stage": 9,
+  "file": "stage9-세이렌.glb"
+ },
+ "stage9-유령해파리.glb": {
+  "tris": 15717,
+  "verts": 11069,
+  "parts": 1,
+  "size": [
+   1.698,
+   2.0,
+   1.705
+  ],
+  "skins": 0,
+  "joints": [],
+  "anims": [],
+  "sha": "ef5905d342b6a63d9ecc760267dbd960ee7a9a4835b94803938239834d8dd10e",
+  "bytes": 1778615,
+  "gen": "pygltflib@v1.16.5",
+  "stage": 9,
+  "file": "stage9-유령해파리.glb"
+ },
+ "stage10-클리오네.glb": {
+  "tris": 15153,
+  "verts": 12312,
+  "parts": 1,
+  "size": [
+   2.0,
+   1.088,
+   1.363
+  ],
+  "skins": 0,
+  "joints": [],
+  "anims": [],
+  "sha": "b7077383926cb57304120c6e6533d823dcbb14db6c8c33177bce6fc22c1b059b",
+  "bytes": 2017188,
+  "gen": "pygltflib@v1.16.5",
+  "stage": 10,
+  "file": "stage10-클리오네.glb"
+ },
+ "stage10-흡혈오징어.glb": {
+  "tris": 15213,
+  "verts": 11743,
+  "parts": 1,
+  "size": [
+   0.897,
+   0.975,
+   2.0
+  ],
+  "skins": 0,
+  "joints": [],
+  "anims": [],
+  "sha": "ec12c70869967f58fdb9ad62e2a6943a362e0a1a170eabf473e206882be2129d",
+  "bytes": 2064629,
+  "gen": "pygltflib@v1.16.5",
+  "stage": 10,
+  "file": "stage10-흡혈오징어.glb"
+ },
+ "stage10-마귀상어.glb": {
+  "tris": 14445,
+  "verts": 11312,
+  "parts": 1,
+  "size": [
+   0.455,
+   0.63,
+   2.0
+  ],
+  "skins": 0,
+  "joints": [],
+  "anims": [],
+  "sha": "9220c2457b21275599da6286c5f72e049fd0284907eed76a4fc95aa4cd09c03e",
+  "bytes": 2000910,
+  "gen": "pygltflib@v1.16.5",
+  "stage": 10,
+  "file": "stage10-마귀상어.glb"
+ },
+ "stage10-모사사우르스.glb": {
+  "tris": 15740,
+  "verts": 11581,
+  "parts": 1,
+  "size": [
+   0.55,
+   0.507,
+   2.0
+  ],
+  "skins": 0,
+  "joints": [],
+  "anims": [],
+  "sha": "e225a7220ba9a73a19bd93551884195a293859e5f36fa51f4e69fa1e46aeafc7",
+  "bytes": 2238781,
+  "gen": "pygltflib@v1.16.5",
+  "stage": 10,
+  "file": "stage10-모사사우르스.glb"
+ },
+ "stage10-핏빛 레비아탄-애니메이션.glb": {
+  "tris": 15800,
+  "verts": 12395,
+  "parts": 1,
+  "size": [
+   1.093,
+   0.495,
+   2
+  ],
+  "skins": 1,
+  "joints": [
+   13
+  ],
+  "anims": [
+   "Leviathan_Idle"
+  ],
+  "sha": "87b9cb882b5d3d66a8e901afbfacef3b51a9542fa72f404e618111b48d7de834",
+  "bytes": 2745836,
+  "gen": "Khronos glTF Blender I/O v5.3.43",
+  "stage": 10,
+  "file": "stage10-핏빛 레비아탄-애니메이션.glb"
+ },
+ "stage10-핏빛 레비아탄.glb": {
+  "tris": 15800,
+  "verts": 12389,
+  "parts": 1,
+  "size": [
+   1.093,
+   0.495,
+   2.0
+  ],
+  "skins": 0,
+  "joints": [],
+  "anims": [],
+  "sha": "994103df69dfac3a3a07fa802cd35d4583515c90f69f8693a85d405b8430c443",
+  "bytes": 2560070,
+  "gen": "pygltflib@v1.16.5",
+  "stage": 10,
+  "file": "stage10-핏빛 레비아탄.glb"
+ },
+ "stage10-쏠배감펭.glb": {
+  "tris": 14793,
+  "verts": 11148,
+  "parts": 1,
+  "size": [
+   1.372,
+   1.13,
+   2.0
+  ],
+  "skins": 0,
+  "joints": [],
+  "anims": [],
+  "sha": "3d458505ab48cd49561e0e2a1b2dca1d11fbf964f3911420bbf5de535c7223e3",
+  "bytes": 2231696,
+  "gen": "pygltflib@v1.16.5",
+  "stage": 10,
+  "file": "stage10-쏠배감펭.glb"
+ },
+ "stage10-산갈치.glb": {
+  "tris": 14896,
+  "verts": 10316,
+  "parts": 1,
+  "size": [
+   0.28,
+   0.803,
+   2.0
+  ],
+  "skins": 0,
+  "joints": [],
+  "anims": [],
+  "sha": "71b9bf52f75314caebffa324684fb895524179851c974abe8a8e328edb819b0e",
+  "bytes": 2178493,
+  "gen": "pygltflib@v1.16.5",
+  "stage": 10,
+  "file": "stage10-산갈치.glb"
+ },
+ "stage10-요르문간드.glb": {
+  "tris": 12778,
+  "verts": 10609,
+  "parts": 1,
+  "size": [
+   1.584,
+   1.89,
+   2.0
+  ],
+  "skins": 0,
+  "joints": [],
+  "anims": [],
+  "sha": "2b820625162d8f218af07e028d32908fa220e1887407a0184103c5065aa338a0",
+  "bytes": 2416469,
+  "gen": "pygltflib@v1.16.5",
+  "stage": 10,
+  "file": "stage10-요르문간드.glb"
+ }
+}
